@@ -72,3 +72,7 @@ android {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    implementation(project(":keyboard"))
+}

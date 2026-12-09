@@ -13,6 +13,13 @@ tierces :
 | Playfair Display | Police du catalogue (premium) | SIL Open Font License 1.1 | github.com/google/fonts (ofl/playfairdisplay) | `assets/fonts/catalog/PlayfairDisplay-OFL.txt` |
 | Pacifico | Police du catalogue (premium) et stickers « mots » | SIL Open Font License 1.1 | github.com/google/fonts (ofl/pacifico) | `assets/fonts/catalog/Pacifico-OFL.txt` |
 
+| Dictionnaires anglais, français, italien | Suggestions et correction du clavier (sur l'appareil) | Apache License 2.0 | AOSP LatinIME `dictionaries/*.combined.gz`, commit figé dans `infrastructure/scripts/dictionaries/build-dictionaries.mjs` | `mobile/android/keyboard/src/main/assets/keyboard/dictionaries/NOTICE.txt` |
+
+Les dictionnaires sont convertis (mot, fréquence) par `npm run dictionaries` : chaque fichier
+l'indique dans son en-tête, comme l'exige l'Apache 2.0 pour un fichier modifié. Leur avis
+(NOTICE) mentionne « Dictionaries © Lexiteria LLC, used by permission » ; il est livré avec
+l'application et repris dans l'écran « À propos ».
+
 Inter et Plus Jakarta Sans, embarquées dans l'app, sont réduites aux alphabets latins (fontTools)
 et instanciées en graisses statiques : l'OFL l'autorise, ces polices n'ayant pas de nom réservé.
 Les polices du catalogue sont livrées **sans modification** (ADR-018) : Comfortaa, Orbitron et

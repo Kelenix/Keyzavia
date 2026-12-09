@@ -7,6 +7,64 @@
 
 ---
 
+## ADR-022 — Performances du clavier mesurées par rapport au clavier du système
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : performance-engineer)
+- **Contexte** : H17 fixe l'ouverture du clavier à moins de 300 ms et sa mémoire à moins de 60 Mo.
+  L'émulateur de développement est lent (12 s pour démarrer l'application) : un seuil absolu y
+  échouerait quel que soit le clavier.
+- **Décision** : le test instrumenté compare l'ouverture de Keyzavia à celle du clavier du système
+  sur le même appareil et échoue au-delà de 300 ms **et** de 20 % de plus que lui. La mémoire est
+  mesurée sur la version release. Les valeurs absolues sont validées sur un vrai téléphone
+  d'entrée de gamme (tâche manuelle).
+- **Alternatives écartées** : seuil absolu (faux échecs sur émulateur) ; aucune mesure (régressions
+  invisibles).
+- **Conséquences** : mesures du 2026-12-09 dans `docs/keyboard.md` (ouverture équivalente à
+  Gboard, 44 à 47 Mo contre 173 Mo pour Gboard).
+- **Impact** : technique (faible).
+
+---
+
+## ADR-021 — Barre d'outils du clavier : emojis, stickers et polices avec Inc-6
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : product-manager)
+- **Contexte** : §6.2 prévoit une barre d'outils (emojis, stickers, polices, thèmes, langue,
+  réglages). Les contenus emojis, stickers et polices sont livrés par Inc-6.
+- **Décision** : Inc-3 livre Thèmes (ouvre l'app sur Explorer), Langue et Réglages (ouvre l'app sur
+  Profil). Les trois autres boutons arrivent avec leurs contenus en Inc-6, en même temps que la mise
+  à jour des aperçus de thèmes générés (virgule, rangée AZERTY, barre d'outils).
+- **Alternatives écartées** : boutons visibles mais inactifs (frustrant, refusé en revue Play).
+- **Conséquences** : aucun bouton sans fonction dans le clavier.
+- **Impact** : fonctionnel (faible, temporaire).
+
+---
+
+## ADR-020 — Dictionnaires AOSP et correction automatique prudente
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : mobile-engineer)
+- **Contexte** : §6.1 (suggestions, correction, apprentissage) et §19 (rien ne quitte l'appareil) ;
+  hypothèse H13.
+- **Décision** : listes de mots AOSP LatinIME (Apache 2.0) en anglais, français et italien (91 000 à
+  140 000 mots avec fréquences), converties en texte `mot<TAB>fréquence` et embarquées dans le
+  clavier. Correction par distance d'édition pondérée par la disposition (une touche voisine coûte
+  moins cher), appliquée seulement si le meilleur candidat devance nettement le suivant ; jamais
+  sur un mot en majuscules ou à casse mixte (sigles, marques) ; un mot valide n'est remplacé que par
+  sa variante accentuée nettement plus fréquente (« ecole » → « école », mais « a », « ou », « la »
+  restent). Effacer annule la correction et apprend le mot.
+- **Alternatives écartées** : Hunspell (pas de fréquences, suggestions mal classées) ; moteur natif
+  AOSP en C++ (JNI, taille, maintenance) ; service en ligne (interdit par §19).
+- **Conséquences** : pas de prédiction du mot suivant dans le MVP ; ≈ 8 Mo de mémoire pour le
+  dictionnaire actif ; seuils réglables dans `Suggester` selon les retours.
+- **Impact** : fonctionnel (moyen) / légal (faible, licence respectée — `docs/licenses.md`).
+
+---
+
 ## ADR-019 — Données de démonstration générées, idempotentes et désactivables
 
 - **Date** : 2026-12-09

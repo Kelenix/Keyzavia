@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spoken by screen readers (TalkBack) on the keyboard keys. -->
+<resources>
+    <string name="kz_key_shift">Maiuscolo</string>
+    <string name="kz_key_shift_on">Maiuscolo attivo</string>
+    <string name="kz_key_caps_lock">Blocco maiuscole</string>
+    <string name="kz_key_delete">Elimina</string>
+    <string name="kz_key_space">Spazio</string>
+    <string name="kz_key_symbols">Simboli</string>
+    <string name="kz_key_more_symbols">Altri simboli</string>
+    <string name="kz_key_letters">Lettere</string>
+    <string name="kz_key_numbers">Numeri</string>
+    <string name="kz_key_enter">Invio</string>
+    <string name="kz_action_go">Vai</string>
+    <string name="kz_action_search">Cerca</string>
+    <string name="kz_action_send">Invia</string>
+    <string name="kz_action_next">Avanti</string>
+    <string name="kz_action_previous">Indietro</string>
+    <string name="kz_action_done">Fine</string>
+    <string name="kz_toolbar_themes">Temi</string>
+    <string name="kz_toolbar_language">Cambia lingua</string>
+    <string name="kz_toolbar_settings">Impostazioni tastiera</string>
+</resources>

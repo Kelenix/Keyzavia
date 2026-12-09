@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spoken by screen readers (TalkBack) on the keyboard keys. -->
+<resources>
+    <string name="kz_keyboard_name" translatable="false">Keyzavia</string>
+    <string name="kz_key_shift">Shift</string>
+    <string name="kz_key_shift_on">Shift on</string>
+    <string name="kz_key_caps_lock">Caps lock</string>
+    <string name="kz_key_delete">Delete</string>
+    <string name="kz_key_space">Space</string>
+    <string name="kz_key_symbols">Symbols</string>
+    <string name="kz_key_more_symbols">More symbols</string>
+    <string name="kz_key_letters">Letters</string>
+    <string name="kz_key_numbers">Numbers</string>
+    <string name="kz_key_enter">Enter</string>
+    <string name="kz_action_go">Go</string>
+    <string name="kz_action_search">Search</string>
+    <string name="kz_action_send">Send</string>
+    <string name="kz_action_next">Next</string>
+    <string name="kz_action_previous">Previous</string>
+    <string name="kz_action_done">Done</string>
+    <string name="kz_toolbar_themes">Themes</string>
+    <string name="kz_toolbar_language">Change language</string>
+    <string name="kz_toolbar_settings">Keyboard settings</string>
+</resources>

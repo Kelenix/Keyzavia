@@ -1,0 +1,93 @@
+package com.keyzavia.keyboard.store
+
+import android.content.Context
+import android.graphics.Typeface
+import com.keyzavia.keyboard.engine.Language
+import com.keyzavia.keyboard.theme.KeyboardTheme
+import java.io.File
+import java.io.InputStream
+import java.util.Locale
+
+/** The active theme and the folder holding its files (background image), if any. */
+class ThemeSource(val theme: KeyboardTheme, val directory: File?) {
+    val backgroundFile: File?
+        get() = theme.backgroundImage?.let { name -> directory?.let { File(it, name) } }?.takeIf { it.isFile }
+}
+
+/**
+ * Local files shared with the app (contract in docs/keyboard.md). The app writes them, the keyboard
+ * only reads them, except the learned words and the current language, which belong to the keyboard.
+ * The keyboard works with none of them: it then uses its bundled default theme (INTAKE §18).
+ */
+class KeyboardStore(private val context: Context) {
+    private val root = File(context.filesDir, "keyboard")
+    private val settingsFile = File(root, "settings.json")
+    private val themeFile = File(root, "theme/theme.json")
+    private val state = context.getSharedPreferences("kz_keyboard_state", Context.MODE_PRIVATE)
+    private val typefaces = HashMap<String, Typeface>()
+
+    private var settingsStamp = Long.MIN_VALUE
+    private var settings = KeyboardSettings.defaults(deviceLanguage())
+    private var themeStamp = Long.MIN_VALUE
+    private var themeNight = false
+    private var theme: ThemeSource? = null
+
+    /** Learned words stay on the device and out of backups (noBackupFilesDir). */
+    val learnedWordsFile = File(context.noBackupFilesDir, "keyboard/learned-words.txt")
+
+    fun settings(): KeyboardSettings {
+        val stamp = settingsFile.stamp()
+        if (stamp != settingsStamp) {
+            settingsStamp = stamp
+            settings = if (stamp < 0) {
+                KeyboardSettings.defaults(deviceLanguage())
+            } else {
+                KeyboardSettings.parse(settingsFile.readText(), deviceLanguage())
+            }
+        }
+        return settings
+    }
+
+    /** The theme chosen in the app, else the bundled light or dark default. */
+    fun theme(night: Boolean): ThemeSource {
+        val stamp = themeFile.stamp()
+        val cached = theme
+        if (cached != null && stamp == themeStamp && (stamp >= 0 || night == themeNight)) return cached
+        themeStamp = stamp
+        themeNight = night
+        val chosen = if (stamp >= 0) KeyboardTheme.parse(themeFile.readText())?.let { ThemeSource(it, themeFile.parentFile) } else null
+        return (chosen ?: defaultTheme(night)).also { theme = it }
+    }
+
+    fun defaultTheme(night: Boolean): ThemeSource {
+        val json = asset(if (night) "keyboard/default-dark.json" else "keyboard/default-light.json").bufferedReader().use { it.readText() }
+        return ThemeSource(requireNotNull(KeyboardTheme.parse(json)), null)
+    }
+
+    /** Inter ships with the app (Flutter assets); catalog fonts are copied by the app. */
+    fun typeface(slug: String): Typeface = typefaces.getOrPut(slug) {
+        val file = File(root, "fonts/$slug.ttf")
+        runCatching {
+            if (slug != "inter" && file.isFile) {
+                Typeface.createFromFile(file)
+            } else {
+                Typeface.createFromAsset(context.assets, "flutter_assets/assets/fonts/Inter-Regular.ttf")
+            }
+        }.getOrDefault(Typeface.DEFAULT)
+    }
+
+    /** Key sound of a catalog sound pack, copied by the app. */
+    fun soundFile(id: String): File? = File(root, "sounds/$id.wav").takeIf { it.isFile }
+
+    fun dictionary(language: Language): InputStream = asset("keyboard/dictionaries/${language.code}.txt")
+
+    var currentLanguage: String?
+        get() = state.getString("language", null)
+        set(value) = state.edit().putString("language", value).apply()
+
+    private fun asset(path: String): InputStream = context.assets.open(path)
+
+    private fun deviceLanguage() = Locale.getDefault().language
+
+    private fun File.stamp(): Long = if (isFile) lastModified() else -1L
+}

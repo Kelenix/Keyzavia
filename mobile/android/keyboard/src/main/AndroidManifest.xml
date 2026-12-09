@@ -1,0 +1,22 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Key-press vibrations (INTAKE §6.1). The keyboard needs no other permission. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application>
+        <!-- Own process: typing never loads Flutter or the advertising SDK of the app (H15). -->
+        <service
+            android:name=".KeyzaviaInputMethodService"
+            android:exported="true"
+            android:label="@string/kz_keyboard_name"
+            android:permission="android.permission.BIND_INPUT_METHOD"
+            android:process=":keyboard">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/kz_method" />
+        </service>
+    </application>
+</manifest>
