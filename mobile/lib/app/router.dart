@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/about/presentation/about_screen.dart';
+import '../features/catalog/presentation/collection_screen.dart';
+import '../features/catalog/presentation/theme_details_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/keyboard/presentation/keyboard_settings_screen.dart';
@@ -28,6 +30,10 @@ abstract final class Routes {
   static const privacy = '/profile/privacy';
   static const support = '/profile/support';
   static const about = '/profile/about';
+
+  /// Full-screen pages above the tabs.
+  static String themeOf(String slug) => '/theme/$slug';
+  static String collectionOf(String slug) => '/collection/$slug';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -57,6 +63,14 @@ final routerProvider = Provider<GoRouter>((ref) {
             _child(Routes.about, const AboutScreen()),
           ]),
         ],
+      ),
+      GoRoute(
+        path: '/theme/:slug',
+        builder: (context, state) => ThemeDetailsScreen(slug: state.pathParameters['slug']!),
+      ),
+      GoRoute(
+        path: '/collection/:slug',
+        builder: (context, state) => CollectionScreen(slug: state.pathParameters['slug']!),
       ),
     ],
   );

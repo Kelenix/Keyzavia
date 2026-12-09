@@ -18,12 +18,18 @@ class KeyboardStatus {
 class PlatformInfo {
   const PlatformInfo({
     required this.keyboardDirectory,
+    required this.filesDirectory,
+    required this.cacheDirectory,
     required this.version,
     required this.hasVibrator,
   });
 
   /// Folder shared with the keyboard (contract in docs/keyboard.md).
   final String keyboardDirectory;
+
+  /// The app's private folders: kept files (downloaded themes) and re-downloadable ones (images).
+  final String filesDirectory;
+  final String cacheDirectory;
   final String version;
   final bool hasVibrator;
 }
@@ -52,10 +58,15 @@ class KeyboardBridge {
     final info = await _channel.invokeMapMethod<String, Object>('info') ?? const {};
     return PlatformInfo(
       keyboardDirectory: info['directory']! as String,
+      filesDirectory: info['files']! as String,
+      cacheDirectory: info['cache']! as String,
       version: info['version'] as String? ?? '',
       hasVibrator: info['hasVibrator'] as bool? ?? false,
     );
   }
+
+  /// Bytes still free for the app's files, checked before a download.
+  Future<int> freeSpace() async => await _channel.invokeMethod<int>('freeSpace') ?? 0;
 
   /// Deletes the words the keyboard learned (H13); false if the file could not be deleted.
   Future<bool> forgetLearnedWords() async =>

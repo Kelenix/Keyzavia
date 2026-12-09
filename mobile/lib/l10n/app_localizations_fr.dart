@@ -33,9 +33,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get emptyTitle => 'Rien ici pour l\'instant';
 
   @override
-  String get myThemesEmptyMessage => 'Les thèmes que tu télécharges ou crées apparaîtront ici.';
-
-  @override
   String get errorGeneric => 'Un problème est survenu. Réessaie.';
 
   @override
@@ -349,4 +346,197 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aboutLicenses => 'Licences open source';
+
+  @override
+  String get premium => 'Premium';
+
+  @override
+  String get free => 'Gratuit';
+
+  @override
+  String get seeAll => 'Tout voir';
+
+  @override
+  String get catalogUnavailable => 'Catalogue indisponible';
+
+  @override
+  String get catalogUnavailableHint =>
+      'Vérifie ta connexion. Les thèmes déjà sur ton téléphone restent utilisables.';
+
+  @override
+  String get retry => 'Réessayer';
+
+  @override
+  String catalogOffline(String date) {
+    return 'Hors ligne · catalogue du $date';
+  }
+
+  @override
+  String sizeKb(String size) {
+    return '$size Ko';
+  }
+
+  @override
+  String sizeMb(String size) {
+    return '$size Mo';
+  }
+
+  @override
+  String get searchHint => 'Rechercher un thème';
+
+  @override
+  String get popularCategories => 'Catégories populaires';
+
+  @override
+  String get sortTrending => 'Tendances';
+
+  @override
+  String get sortNewest => 'Nouveautés';
+
+  @override
+  String get sortPopular => 'Les plus populaires';
+
+  @override
+  String get freeThemes => 'Thèmes gratuits';
+
+  @override
+  String get premiumThemes => 'Collection premium';
+
+  @override
+  String get studioTitle => 'Crée ton propre thème';
+
+  @override
+  String get studioText => 'Ta photo, tes couleurs, ton style.';
+
+  @override
+  String get clearSearch => 'Effacer la recherche';
+
+  @override
+  String get allCategories => 'Toutes';
+
+  @override
+  String get filterAll => 'Tous';
+
+  @override
+  String get sortBy => 'Trier';
+
+  @override
+  String get noResults => 'Aucun thème trouvé';
+
+  @override
+  String get noResultsHint => 'Essaie un autre mot ou retire un filtre.';
+
+  @override
+  String get resetFilters => 'Réinitialiser les filtres';
+
+  @override
+  String themeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count thèmes',
+      one: '1 thème',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get themeUnavailable => 'Ce thème n\'est plus disponible';
+
+  @override
+  String get collectionUnavailable => 'Cette collection n\'est plus disponible';
+
+  @override
+  String get addFavorite => 'Ajouter aux favoris';
+
+  @override
+  String get removeFavorite => 'Retirer des favoris';
+
+  @override
+  String themePreview(String name) {
+    return 'Aperçu de $name';
+  }
+
+  @override
+  String downloadCount(int count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString téléchargements',
+      one: '1 téléchargement',
+      zero: 'Pas encore téléchargé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String themeVersion(int version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get premiumIncluded => 'Inclus dans Keyzavia Plus';
+
+  @override
+  String notEnoughSpace(String size) {
+    return 'Espace insuffisant : libère $size sur ton téléphone.';
+  }
+
+  @override
+  String get corruptedFile => 'Un fichier reçu était abîmé. Réessaie.';
+
+  @override
+  String get offlineDownload => 'Pas de connexion. Réessaie une fois en ligne.';
+
+  @override
+  String downloading(int percent) {
+    return 'Téléchargement… $percent %';
+  }
+
+  @override
+  String get downloadAndApply => 'Télécharger et appliquer';
+
+  @override
+  String get updateTheme => 'Mettre à jour';
+
+  @override
+  String get themeInUse => 'Utilisé par le clavier';
+
+  @override
+  String get onMyPhone => 'Sur mon téléphone';
+
+  @override
+  String get favorites => 'Favoris';
+
+  @override
+  String deleteThemeConfirm(String name) {
+    return 'Supprimer « $name » de ton téléphone ? Tu pourras le télécharger à nouveau.';
+  }
+
+  @override
+  String get delete => 'Supprimer';
+
+  @override
+  String get themeDeleted => 'Thème supprimé';
+
+  @override
+  String get downloadedThemes => 'Téléchargés';
+
+  @override
+  String get downloadedEmpty =>
+      'Les thèmes que tu télécharges depuis Explorer apparaissent ici et fonctionnent sans Internet.';
+
+  @override
+  String storageUsed(String size) {
+    return 'Espace utilisé : $size';
+  }
+
+  @override
+  String get favoritesEmpty => 'Aucun favori';
+
+  @override
+  String get favoritesEmptyHint => 'Touche le cœur d\'un thème pour le retrouver ici.';
 }

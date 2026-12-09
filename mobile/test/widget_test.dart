@@ -18,7 +18,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.text('Your keys. Your style.'), findsOneWidget);
+    expect(find.text('Search for a theme'), findsOneWidget);
 
     for (final label in ['Explore', 'Create', 'My themes', 'Profile']) {
       await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
@@ -34,7 +34,7 @@ void main() {
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
 
-    expect(find.text('Ton clavier. Ton style.'), findsOneWidget);
+    expect(find.text('Rechercher un thème'), findsOneWidget);
     expect(find.text('Mes thèmes'), findsOneWidget);
   });
 

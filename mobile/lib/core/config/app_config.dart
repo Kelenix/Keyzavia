@@ -5,11 +5,19 @@ enum AppEnvironment { dev, prod }
 /// Build-time configuration. Each entry point (`main.dart` for dev, `main_prod.dart` for prod)
 /// provides its own instance, so development-only code is never compiled into production.
 class AppConfig {
-  const AppConfig({required this.environment});
+  const AppConfig({required this.environment, this.serverUrl = '', this.serverKey = ''});
 
   final AppEnvironment environment;
 
+  /// Keyzavia server and its public key, given with `--dart-define-from-file=env/<flavor>.json`.
+  /// The public key is meant to ship in apps: every access is checked by the server (RLS).
+  final String serverUrl;
+  final String serverKey;
+
   bool get isDev => environment == AppEnvironment.dev;
+
+  /// False in a build made without a server (CI): the catalog then says it is unavailable.
+  bool get hasServer => serverUrl.isNotEmpty && serverKey.isNotEmpty;
 }
 
 final appConfigProvider = Provider<AppConfig>(

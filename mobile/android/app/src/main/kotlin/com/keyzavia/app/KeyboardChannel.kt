@@ -5,6 +5,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.StatFs
 import android.os.Vibrator
 import android.os.VibratorManager
 import android.provider.Settings
@@ -15,7 +16,7 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * What the Flutter app needs from Android about its keyboard (lib/core/platform/keyboard_bridge.dart):
- * whether it is enabled and selected, the system screens to change that, and the shared folder.
+ * whether it is enabled and selected, the system screens to change that, the folders and free space.
  */
 class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCallHandler {
     private val inputMethods = activity.getSystemService(InputMethodManager::class.java)
@@ -34,10 +35,13 @@ class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCall
             "info" -> result.success(
                 mapOf(
                     "directory" to KeyboardStore.directoryOf(activity).path,
+                    "files" to activity.filesDir.path,
+                    "cache" to activity.cacheDir.path,
                     "version" to version(),
                     "hasVibrator" to hasVibrator(),
                 ),
             )
+            "freeSpace" -> result.success(StatFs(activity.filesDir.path).availableBytes)
             "forgetLearnedWords" -> {
                 val file = KeyboardStore.learnedWordsFileOf(activity)
                 result.success(!file.exists() || file.delete())

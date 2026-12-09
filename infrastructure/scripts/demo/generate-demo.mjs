@@ -131,6 +131,12 @@ const soundRows = SOUNDS.map((sound, index) => {
   };
 });
 
+// A theme is downloaded with its sound and font (function theme-download): its size counts them.
+const sizeOf = (rows, slug) => rows.find((row) => row.slug === slug)?.size_bytes ?? 0;
+for (const row of themeRows) {
+  row.size_bytes += sizeOf(soundRows, row.config.sound?.id) + sizeOf(fontRows, row.config.text?.font);
+}
+
 // --- Starter themes bundled in the app (ADR-023) --------------------------------------------
 // The keyboard's own defaults are pure-white (light) and graphite (dark).
 const STARTER_DIR = 'mobile/assets/starter-themes';

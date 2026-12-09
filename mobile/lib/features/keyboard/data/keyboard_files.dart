@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../../../core/storage/files.dart';
+import '../../themes/domain/downloaded_theme.dart';
 import '../../themes/domain/starter_theme.dart';
 import '../domain/keyboard_settings.dart';
 
@@ -16,7 +18,6 @@ class KeyboardFiles {
   final AssetBundle _assets;
 
   File get _settings => File('${root.path}/settings.json');
-  Directory get _theme => Directory('${root.path}/theme');
 
   Future<KeyboardSettings> readSettings(String deviceLanguage) async {
     try {
@@ -27,39 +28,53 @@ class KeyboardFiles {
   }
 
   Future<void> writeSettings(KeyboardSettings settings) =>
-      _write(_settings, utf8.encode(jsonEncode(settings.toJson())));
+      writeAtomically(_settings, utf8.encode(jsonEncode(settings.toJson())));
 
-  /// Copies a bundled theme for the keyboard. `theme.json` goes last: the keyboard reloads the
-  /// theme when that file changes, and by then the image and the sound are in place.
-  Future<void> applyStarter(StarterTheme theme) async {
+  /// Copies a theme bundled in the app.
+  Future<void> applyStarter(StarterTheme theme) {
     final source = '${StarterTheme.folder}/${theme.slug}';
     final sound = theme.sound;
-    if (sound != null) {
-      await _write(
-        File('${root.path}/sounds/$sound.wav'),
-        await _bytes('${StarterTheme.folder}/sounds/$sound.wav'),
-      );
-    }
-    for (final file in theme.files.where((file) => file != 'theme.json')) {
-      await _write(File('${_theme.path}/$file'), await _bytes('$source/$file'));
-    }
-    await _write(File('${_theme.path}/theme.json'), await _bytes('$source/theme.json'));
-    await for (final old in _theme.list()) {
-      if (!theme.files.contains(old.uri.pathSegments.last)) await old.delete(recursive: true);
-    }
+    return _apply({
+      if (sound != null)
+        'sounds/$sound.wav': () => _asset('${StarterTheme.folder}/sounds/$sound.wav'),
+      for (final file in theme.files) 'theme/$file': () => _asset('$source/$file'),
+    });
   }
 
-  /// Back to the keyboard's own default theme, which follows the phone's light or dark mode.
+  /// Copies a theme downloaded from the catalog: its sound and font go to their own folders.
+  Future<void> applyDownloaded(DownloadedTheme theme) => _apply({
+    for (final file in theme.files)
+      file.startsWith('sounds/') || file.startsWith('fonts/') ? file : 'theme/$file': () =>
+          File('${theme.directory.path}/$file').readAsBytes(),
+  });
+
+  /// Back to the keyboard's own default theme, which follows the phone's light or dark mode and
+  /// needs neither sound nor font file: those of the previous theme go too.
   Future<void> resetTheme() async {
-    if (await _theme.exists()) await _theme.delete(recursive: true);
+    for (final folder in ['theme', 'sounds', 'fonts']) {
+      final directory = Directory('${root.path}/$folder');
+      if (await directory.exists()) await directory.delete(recursive: true);
+    }
   }
 
-  Future<List<int>> _bytes(String asset) async => (await _assets.load(asset)).buffer.asUint8List();
-
-  Future<void> _write(File target, List<int> bytes) async {
-    await target.parent.create(recursive: true);
-    final temporary = File('${target.path}.tmp');
-    await temporary.writeAsBytes(bytes, flush: true);
-    await temporary.rename(target.path);
+  /// [files] maps a path of the shared folder to its content. `theme/theme.json` goes last: the
+  /// keyboard reloads the theme when that file changes, and by then the rest is in place. What
+  /// the previous theme left (image, sound, font) is removed afterwards.
+  Future<void> _apply(Map<String, Future<List<int>> Function()> files) async {
+    const config = 'theme/theme.json';
+    for (final MapEntry(key: path, value: read) in files.entries) {
+      if (path != config) await writeAtomically(File('${root.path}/$path'), await read());
+    }
+    await writeAtomically(File('${root.path}/$config'), await files[config]!());
+    for (final folder in ['theme', 'sounds', 'fonts']) {
+      final directory = Directory('${root.path}/$folder');
+      if (!await directory.exists()) continue;
+      await for (final old in directory.list()) {
+        final name = old.uri.pathSegments.where((segment) => segment.isNotEmpty).last;
+        if (!files.containsKey('$folder/$name')) await old.delete(recursive: true);
+      }
+    }
   }
+
+  Future<List<int>> _asset(String asset) async => (await _assets.load(asset)).buffer.asUint8List();
 }

@@ -142,12 +142,6 @@ abstract class AppLocalizations {
   /// **'Nothing here yet'**
   String get emptyTitle;
 
-  /// No description provided for @myThemesEmptyMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Themes you download or create will appear here.'**
-  String get myThemesEmptyMessage;
-
   /// No description provided for @errorGeneric.
   ///
   /// In en, this message translates to:
@@ -729,6 +723,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open source licenses'**
   String get aboutLicenses;
+
+  /// No description provided for @premium.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium'**
+  String get premium;
+
+  /// No description provided for @free.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get free;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @catalogUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog unavailable'**
+  String get catalogUnavailable;
+
+  /// No description provided for @catalogUnavailableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection. The themes already on your phone still work.'**
+  String get catalogUnavailableHint;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// No description provided for @catalogOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · catalog of {date}'**
+  String catalogOffline(String date);
+
+  /// No description provided for @sizeKb.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} KB'**
+  String sizeKb(String size);
+
+  /// No description provided for @sizeMb.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String sizeMb(String size);
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for a theme'**
+  String get searchHint;
+
+  /// No description provided for @popularCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular categories'**
+  String get popularCategories;
+
+  /// No description provided for @sortTrending.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending'**
+  String get sortTrending;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get sortNewest;
+
+  /// No description provided for @sortPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Most popular'**
+  String get sortPopular;
+
+  /// No description provided for @freeThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Free themes'**
+  String get freeThemes;
+
+  /// No description provided for @premiumThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium collection'**
+  String get premiumThemes;
+
+  /// No description provided for @studioTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your own theme'**
+  String get studioTitle;
+
+  /// No description provided for @studioText.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo, your colors, your style.'**
+  String get studioText;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allCategories;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sortBy;
+
+  /// No description provided for @noResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No theme found'**
+  String get noResults;
+
+  /// No description provided for @noResultsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another word or remove a filter.'**
+  String get noResultsHint;
+
+  /// No description provided for @resetFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset filters'**
+  String get resetFilters;
+
+  /// No description provided for @themeCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 theme} other{{count} themes}}'**
+  String themeCount(int count);
+
+  /// No description provided for @themeUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This theme is no longer available'**
+  String get themeUnavailable;
+
+  /// No description provided for @collectionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This collection is no longer available'**
+  String get collectionUnavailable;
+
+  /// No description provided for @addFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get addFavorite;
+
+  /// No description provided for @removeFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get removeFavorite;
+
+  /// No description provided for @themePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview of {name}'**
+  String themePreview(String name);
+
+  /// No description provided for @downloadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Not downloaded yet} =1{1 download} other{{count} downloads}}'**
+  String downloadCount(int count);
+
+  /// No description provided for @themeVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String themeVersion(int version);
+
+  /// No description provided for @premiumIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Included in Keyzavia Plus'**
+  String get premiumIncluded;
+
+  /// No description provided for @notEnoughSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough space: free up {size} on your phone.'**
+  String notEnoughSpace(String size);
+
+  /// No description provided for @corruptedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'A downloaded file was damaged. Please try again.'**
+  String get corruptedFile;
+
+  /// No description provided for @offlineDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Try again once you are online.'**
+  String get offlineDownload;
+
+  /// No description provided for @downloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading… {percent}%'**
+  String downloading(int percent);
+
+  /// No description provided for @downloadAndApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and apply'**
+  String get downloadAndApply;
+
+  /// No description provided for @updateTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateTheme;
+
+  /// No description provided for @themeInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use by the keyboard'**
+  String get themeInUse;
+
+  /// No description provided for @onMyPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'On my phone'**
+  String get onMyPhone;
+
+  /// No description provided for @favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get favorites;
+
+  /// No description provided for @deleteThemeConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}” from your phone? You can download it again later.'**
+  String deleteThemeConfirm(String name);
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @themeDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme deleted'**
+  String get themeDeleted;
+
+  /// No description provided for @downloadedThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded'**
+  String get downloadedThemes;
+
+  /// No description provided for @downloadedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Themes you download from Explore appear here and work offline.'**
+  String get downloadedEmpty;
+
+  /// No description provided for @storageUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Space used: {size}'**
+  String storageUsed(String size);
+
+  /// No description provided for @favoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorites yet'**
+  String get favoritesEmpty;
+
+  /// No description provided for @favoritesEmptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on a theme to find it here.'**
+  String get favoritesEmptyHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

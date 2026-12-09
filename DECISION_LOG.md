@@ -7,6 +7,147 @@
 
 ---
 
+## ADR-031 — Permission Internet pour l'application, trafic en clair limité au serveur local
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : security-engineer)
+- **Contexte** : le catalogue (Inc-5) exige le réseau. Android accorde les permissions par
+  application : le processus du clavier en hérite (limite déjà décrite dans `docs/keyboard.md`).
+  En développement, le serveur Docker est joint en HTTP sur `10.0.2.2`.
+- **Décision** : `INTERNET` déclarée dans le manifeste de l'application seulement ; le manifeste du
+  clavier n'en déclare aucune et `PrivacyTest` interdit toute API réseau dans son code et ses
+  dépendances. `network_security_config` refuse le trafic en clair ; la variante `dev` l'autorise
+  uniquement pour `10.0.2.2`, `localhost` et `127.0.0.1`. Pas de `ACCESS_NETWORK_STATE` : l'absence de
+  connexion se déduit de l'échec de la requête.
+- **Alternatives écartées** : clavier dans un APK séparé sans Internet (deux applications à
+  installer et à activer) ; HTTP en clair autorisé partout en dev (risque de fuite vers la prod).
+- **Conséquences** : la garantie « le clavier ne contacte jamais Internet » repose sur le code et
+  ses tests, à rappeler dans la fiche « Sécurité des données » (Inc-13).
+- **Impact** : sécurité (moyen).
+
+---
+
+## ADR-030 — Favoris et choix de confidentialité gardés sur l'appareil jusqu'à l'Inc-11
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté — modifie ADR-024
+- **Décideur** : Claude (rôle : security-engineer)
+- **Contexte** : ADR-024 prévoyait d'envoyer la tranche d'âge et le consentement aux statistiques
+  au serveur avec la session anonyme (Inc-5). Aucune fonction serveur ne s'en sert avant les
+  statistiques et le compte (Inc-11). Le serveur a déjà `favorites`, `profiles` et `consents`.
+- **Décision** : les favoris (`favorites.themes`) et les choix de confidentialité restent dans les
+  préférences de l'appareil. Ils seront envoyés en Inc-11, avec la liaison du compte et les
+  statistiques qui les utilisent.
+- **Alternatives écartées** : envoi dès maintenant (donnée personnelle conservée sans usage,
+  contraire à la minimisation, RGPD art. 5.1.c).
+- **Conséquences** : les favoris ne suivent pas encore l'utilisateur d'un téléphone à l'autre ;
+  l'Inc-11 envoie l'état local au premier lien avec le serveur.
+- **Impact** : légal (faible).
+
+---
+
+## ADR-029 — Fiche d'un thème : aperçu image, essai du vrai clavier, premium sans bouton
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : product-manager)
+- **Contexte** : §8.2 demande un aperçu réel. Afficher le vrai clavier dans la page (vue native
+  intégrée) n'est utile qu'avec un thème modifiable, c'est-à-dire dans le Studio (Inc-7). Les
+  achats et l'abonnement arrivent en Inc-9 et Inc-10.
+- **Décision** : la fiche montre l'aperçu `preview.png`, rendu depuis la configuration exacte du
+  thème par le générateur ; dès que le thème est appliqué, un champ « Essaie le clavier ici » ouvre
+  le vrai clavier. Un thème premium affiche « Inclus dans Keyzavia Plus » avec un cadenas, sans
+  bouton, jusqu'à l'Inc-9/10. Un thème aussi inclus dans l'application (ADR-023) s'applique sans
+  téléchargement : sa copie est mise à jour avec l'application.
+- **Alternatives écartées** : clavier natif intégré dès l'Inc-5 (vue Android dans Flutter, coûteuse
+  pour un résultat identique à l'image) ; bouton « Débloquer » qui ne mène nulle part.
+- **Conséquences** : la vue native du clavier est construite en Inc-7 et réutilisée ici.
+- **Impact** : fonctionnel (faible).
+
+---
+
+## ADR-028 — Tendances : téléchargements des 7 derniers jours
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : backend-engineer)
+- **Contexte** : §11 demande une section « Tendances » distincte de « Populaires » (total des
+  téléchargements). `downloads` n'est lisible que par son propriétaire (RLS).
+- **Décision** : fonction `public.theme_trends(days default 7)`, `security definer`, qui ne renvoie
+  que des comptes par thème (jamais d'utilisateur), pour les thèmes publiés, période bornée à 1-90
+  jours, 50 lignes au plus. L'app trie « Tendances » par ce compte puis par popularité.
+- **Alternatives écartées** : colonne recalculée par `pg_cron` (une tâche de plus pour la même
+  information) ; lecture de `downloads` ouverte à tous (exposerait l'activité de chacun).
+- **Conséquences** : testée par `04_catalog.sql` (5 tests pgTAP).
+- **Impact** : technique (faible).
+
+---
+
+## ADR-027 — Téléchargement des thèmes : fonction `theme-download`, reprise et installation atomique
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : backend-engineer + flutter-engineer)
+- **Contexte** : §8.2 et §18 : téléchargement repris après coupure, intégrité vérifiée, espace
+  disque géré, thème utilisable hors ligne ; les fichiers du bucket `content` sont privés.
+- **Décision** :
+  - Edge Function `theme-download` (`POST {slug}`, session de l'utilisateur) : vérifie le droit
+    (gratuit ; premium avec droit `plus` ou `content` ; achat avec droit `content`), puis renvoie la
+    configuration et, pour chaque fichier (fond, son, police non embarquée), une URL signée de
+    10 minutes, son SHA-256 et sa taille. Le son et la police suivent les droits du thème.
+    Téléchargement compté une fois par utilisateur, thème et version.
+  - L'app télécharge dans `themes/.staging/<slug>-v<version>` : reprise par en-tête `Range` sur un
+    fichier `.part`, contrôle de taille et de SHA-256 (fichier abîmé supprimé), espace demandé
+    = 2 × taille + 20 Mo, `package.json` écrit en dernier puis renommage du dossier.
+  - La taille annoncée d'un thème (`themes.size_bytes`) compte le fond, le son et la police.
+- **Alternatives écartées** : URLs publiques (contenus premium copiables) ; archive ZIP par thème
+  (pas de reprise partielle, décompression sur un téléphone d'entrée de gamme).
+- **Conséquences** : un thème n'apparaît dans « Mes thèmes » qu'une fois complet ; un thème
+  premium acheté reste utilisable hors ligne (jetons hors ligne signés en Inc-9).
+- **Impact** : sécurité et fonctionnel (moyen).
+
+---
+
+## ADR-026 — Session anonyme : package `supabase` en Dart et stockage chiffré
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : security-engineer + flutter-engineer)
+- **Contexte** : ADR-006 et ADR-023 : session anonyme ouverte avec le catalogue. `supabase_flutter`
+  impose `app_links` et un stockage de session en préférences non chiffrées.
+- **Décision** : package `supabase` (Dart pur) ; session gardée dans le Keystore Android
+  (`flutter_secure_storage`). Au démarrage, la session est reprise **sans réseau** ; un jeton expiré
+  est renouvelé à la requête suivante ; une nouvelle identité anonyme n'est créée que s'il n'y a
+  aucune session enregistrée, et elle est enregistrée avant toute autre requête.
+- **Alternatives écartées** : `supabase_flutter` (dépendances inutiles, session non chiffrée) ;
+  nouvelle session à chaque démarrage hors ligne (les droits rattachés seraient perdus).
+- **Conséquences** : URL et clé publique du serveur passées à la compilation
+  (`--dart-define-from-file=env/dev.json`, créé par `npm run env`) ; sans elles, l'app fonctionne
+  avec ses thèmes inclus et affiche « Catalogue indisponible ».
+- **Impact** : sécurité (moyen).
+
+---
+
+## ADR-025 — Catalogue hors ligne : copie JSON et cache d'images sur l'appareil
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : flutter-engineer)
+- **Contexte** : le plan prévoyait `drift` (SQLite) pour le cache. Le catalogue complet tient en
+  quelques dizaines de Ko et se lit en entier.
+- **Décision** : la dernière réponse du serveur est enregistrée telle quelle dans
+  `files/catalog/catalog.json` (écriture atomique) ; recherche, filtres et tris se font en mémoire.
+  L'app affiche d'abord la copie enregistrée puis la rafraîchit (au lancement, et au retour dans
+  l'app après 30 minutes) ; hors ligne, une bannière donne la date de la copie. Les miniatures et
+  aperçus déjà vus sont gardés dans le cache Android (`cache/catalog/`), que le système peut vider.
+- **Alternatives écartées** : `drift` (schéma, migrations et génération de code pour une seule
+  liste) ; `cached_network_image` (dépendances pour un besoin couvert en 20 lignes).
+- **Conséquences** : à revoir si le catalogue dépasse quelques milliers de thèmes (pagination).
+- **Impact** : technique (faible).
+
+---
+
 ## ADR-024 — Statistiques d'usage : jamais pour les mineurs, désactivées par défaut
 
 - **Date** : 2026-12-09

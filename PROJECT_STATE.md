@@ -7,8 +7,8 @@
 
 - **Phase courante** : 4 — Implémentation (mode AUTONOME)
 - **Dernière mise à jour** : 2026-12-09
-- **Santé** : 🟢 Inc-1 à Inc-4 livrés, vérifiés et fusionnés dans `main`
-- **Prochaine action** : Inc-5 (catalogue et thèmes, avec la session anonyme, ADR-023) sur une branche `feat/inc-5-catalog` partie de `main`. Démarrer le serveur local avec `npm run up`.
+- **Santé** : 🟢 Inc-1 à Inc-5 livrés, vérifiés et fusionnés dans `main`
+- **Prochaine action** : Inc-6 (emojis, stickers, polices, sons) sur une branche `feat/inc-6-emoji-stickers` partie de `main`. Démarrer le serveur local avec `npm run up`.
 
 ## Avancement par phase
 
@@ -35,7 +35,7 @@
 | Inc-2 | Docker, modèle de données, données de démo | §16, §20, §22 | L | ✅ |
 | Inc-3 | Clavier système Android | §6, §18, §19 | XL | ✅ |
 | Inc-4 | Onboarding et navigation | §7, §11 | L | ✅ |
-| Inc-5 | Catalogue et thèmes | §8, §11, §18 | L | ⬜ |
+| Inc-5 | Catalogue et thèmes | §8, §11, §18 | L | ✅ |
 | Inc-6 | Emojis, stickers, polices, sons | §10 | L | ⬜ |
 | Inc-7 | Keyzavia Studio | §9 | L | ⬜ |
 | Inc-8 | Back-office | §15 | L | ⬜ |
@@ -67,6 +67,7 @@
 
 ## Journal de session (résumé court, le plus récent en haut)
 
+- 2026-12-09 — Inc-5 livré sur `feat/inc-5-catalog` puis fusionné dans `main` : Accueil (bannières, catégories populaires, tendances, nouveautés, collections), Explorer (recherche par nom ou mot-clé sans tenir compte des accents, filtres catégorie et gratuit/premium, tris), fiche d'un thème (aperçu, essai du clavier, favori), téléchargement (fonction `theme-download`, URL signées, reprise, SHA-256, espace disque), application immédiate au clavier avec son son et sa police, Mes thèmes (sur mon téléphone, favoris, suppression, espace utilisé), catalogue et miniatures disponibles hors ligne, session anonyme gardée dans le Keystore. Décisions ADR-025 à ADR-031. Vérifié : `flutter analyze` sans remarque, 42 tests Flutter verts, 5 nouveaux tests pgTAP ; sur l'émulateur en français : thème téléchargé, appliqué et visible dans le clavier (police comprise), un seul téléchargement compté côté serveur, mode avion (bannière avec la date, miniatures, favoris, message « Pas de connexion », thème du clavier conservé), suppression. Six défauts trouvés et corrigés : interblocage du cache d'images, session anonyme enregistrée trop tard (deux identités créées), reprise de téléchargement cassée sous Windows, taille annoncée sans le son ni la police (49,6 Ko au lieu de 247,6 Ko), message générique au lieu de « Pas de connexion » hors ligne, son et police de l'ancien thème laissés en place au retour à « Automatique ». Reste : mots-clés des thèmes de démo en anglais seulement ; boutons d'achat en Inc-9/10 (ADR-029) ; favoris envoyés au serveur en Inc-11 (ADR-030).
 - 2026-12-09 — Inc-2 vérifié sur Docker et Inc-2, Inc-3, Inc-4 fusionnés dans `main` (un commit par incrément). Depuis une base vierge : 9 migrations, 195 fichiers de démo envoyés (fichiers payants refusés sans droits, aperçus publics), 57 tests pgTAP verts ; sauvegarde puis restauration avec mêmes données, mêmes fichiers et 185 protections identiques. Trois défauts trouvés et corrigés : `is_i18n` laissait passer un nom traduit sans anglais (résultat NULL accepté par la contrainte) ; la restauration rendait aux rôles de l'API les droits retirés par les migrations (colonnes de `profiles`, `consents` en ajout seul) ; une requête de test invalide. Le script n'affiche plus le mot de passe local dans ses erreurs.
 - 2026-12-09 — Inc-4 livré sur `feat/inc-4-onboarding` (partie d'Inc-3, fusion après Inc-2 et Inc-3) : onboarding en 7 étapes sans compte (confidentialité avec tranche d'âge et statistiques facultatives, activation et choix du clavier détectés seuls, premier thème parmi 6 thèmes inclus, essai), 5 onglets, Profil › Clavier (pont app ↔ clavier : `settings.json`, thème, effacement des mots appris), Confidentialité, Aide (FAQ), À propos (licences, dont l'avis des dictionnaires). Décisions ADR-023 (thèmes inclus, session anonyme en Inc-5) et ADR-024 (pas de statistiques pour les mineurs). Vérifié : `flutter analyze` sans remarque, 16 tests Flutter et 60 tests Kotlin verts ; parcours complet sur l'émulateur en français (activation, sélecteur, thème copié et affiché par le clavier, réglages appliqués au clavier, roue dentée du clavier → Profil › Clavier depuis une autre app, effacement des mots appris, licences). Trois défauts trouvés sur l'émulateur et corrigés : libellé « Mes thèmes » coupé dans la barre d'onglets, barre d'état grise sur l'onboarding, consigne de l'étape 3 (Android affiche deux messages). Reste : contact de l'écran Aide (Q5) ; essai de l'onboarding sur un vrai téléphone (tâche 12).
 - 2026-12-09 — Inc-3 livré sur `feat/inc-3-keyboard` (partie d'Inc-2, fusion dans `main` après Inc-2) : clavier Kotlin dans son propre processus, dispositions EN/FR/IT, adaptation aux champs, suggestions et correction sur l'appareil (dictionnaires AOSP), apprentissage local, thèmes du catalogue, accessibilité, barre Thèmes/Langue/Réglages. Vérifié : 59 tests unitaires et 3 tests instrumentés verts sur l'émulateur (frappe réelle, champ mot de passe, ouverture aussi rapide que Gboard) ; mémoire 44-47 Mo en release (Gboard 173 Mo) ; version release essayée à la main. Reste : confirmer les 300 ms sur un vrai téléphone (tâche 12) ; boutons emojis, stickers, polices en Inc-6 (ADR-021).

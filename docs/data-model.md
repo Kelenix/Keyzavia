@@ -16,6 +16,7 @@ Base PostgreSQL (Supabase auto-hébergé, ADR-003). Source de vérité : les mig
 | `…0600_engagement` | `notifications`, `app_settings`, `analytics_event_types`, `analytics_events` | Notifications, configuration à distance, statistiques pseudonymes. |
 | `…0700_storage` | buckets `catalog`, `content` | Fichiers : images publiques / contenus téléchargeables privés. |
 | `…0800_scheduled_jobs` | tâches `pg_cron` | Publication programmée, fin des abonnements résiliés, purge des statistiques (13 mois). |
+| `…0900_theme_trends` | fonction `theme_trends(days)` | Téléchargements récents par thème publié (section « Tendances », ADR-028) : des comptes, jamais d'utilisateur. |
 
 ## Règles transverses
 
@@ -51,5 +52,14 @@ Base PostgreSQL (Supabase auto-hébergé, ADR-003). Source de vérité : les mig
 | `content` | privé | fonds de thèmes, polices, stickers, sons | `themes/<slug>/v<n>/background.png`, `fonts/<slug>/<fichier>`, `stickers/<pack>/<slug>.png`, `sounds/<slug>.wav` |
 
 Les fichiers privés sont servis par URL signée de courte durée, après vérification du droit par
-une Edge Function. Aucun fichier n'est jamais envoyé par les utilisateurs (photos du Studio
+une Edge Function.
+
+`themes.size_bytes` = fond + son + police du thème : ce que le téléphone télécharge réellement.
+
+## Edge Functions
+
+| Fonction | Appel | Rôle |
+|---|---|---|
+| `health` | `GET` | Vérifie que les fonctions répondent. |
+| `theme-download` | `POST {slug}` avec la session (anonyme ou non) | Vérifie le droit au thème, renvoie sa configuration et, pour chaque fichier, une URL signée de 10 minutes, son SHA-256 et sa taille ; compte un téléchargement par utilisateur, thème et version (ADR-027). | Aucun fichier n'est jamais envoyé par les utilisateurs (photos du Studio
 conservées sur le téléphone).
