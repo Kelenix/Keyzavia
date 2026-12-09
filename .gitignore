@@ -41,3 +41,6 @@ captures/
 infrastructure/backups/*
 !infrastructure/backups/.gitkeep
 .claude/settings.local.json
+
+# Configuration locale générée par npm run env
+mobile/env/*.json

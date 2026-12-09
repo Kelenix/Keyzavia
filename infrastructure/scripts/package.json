@@ -7,7 +7,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "brand": "node brand/generate-brand.mjs"
+    "brand": "node brand/generate-brand.mjs",
+    "demo": "node demo/generate-demo.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",

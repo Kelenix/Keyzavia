@@ -7,6 +7,80 @@
 
 ---
 
+## ADR-019 — Données de démonstration générées, idempotentes et désactivables
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : backend-engineer)
+- **Contexte** : §22 (contenus et utilisateurs de démo clairement identifiés) et §31 (simulations
+  impossibles à activer en production).
+- **Décision** : un générateur Node (`npm run demo`) produit images, stickers, sons, aperçus de
+  polices, un manifeste des fichiers et le SQL du catalogue (identifiants UUID déterministes).
+  Utilisateurs et activité sont écrits à la main en SQL. Chaque ligne porte `is_demo`, chaque
+  transaction `environment = mock`. L'activité de démo est reconstruite à chaque exécution,
+  relativement à la date du jour. Le service `migrate` refuse `DEMO_DATA=true` en production.
+- **Alternatives écartées** : dump SQL figé (dates périmées, illisible en revue) ; données créées
+  via l'API (lent, dépend de services démarrés).
+- **Conséquences** : `npm run reset` restaure la démo à tout moment ; les fichiers générés sont
+  versionnés (16 Mo) pour que `docker compose up` suffise sans étape de génération.
+- **Impact** : technique (faible).
+
+---
+
+## ADR-018 — Polices du catalogue livrées non modifiées
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : security-engineer / licences)
+- **Contexte** : Comfortaa, Orbitron et Playfair Display déclarent des noms réservés (Reserved
+  Font Name) dans leur licence OFL : une version modifiée (sous-ensemble, instance statique) ne
+  peut pas garder ce nom.
+- **Décision** : ces polices (et Pacifico) sont distribuées telles que publiées par leurs auteurs,
+  fichiers variables complets, avec leur texte de licence. Seule Inter, embarquée dans l'app et
+  sans nom réservé, reste réduite.
+- **Alternatives écartées** : renommer les polices modifiées (confusion pour l'utilisateur) ;
+  sous-ensemble malgré tout (non conforme).
+- **Conséquences** : ~950 Ko téléchargés à la demande. L'OFL interdisant de vendre une police
+  seule, les polices premium ne sont pas vendues à l'unité : elles sont incluses dans Keyzavia Plus.
+  Leurs textes de licence sont affichés dans l'écran « À propos » de l'app.
+- **Impact** : légal (faible, conforme).
+
+---
+
+## ADR-017 — Stickers en PNG (écart à l'hypothèse H12)
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : mobile-architect)
+- **Contexte** : H12 prévoyait des stickers WebP. L'insertion directe (`commitContent`) et le
+  partage Android acceptent PNG partout ; WebP n'est exigé que pour les packs WhatsApp, hors
+  périmètre.
+- **Décision** : stickers PNG 512×512 avec transparence (35 Ko en moyenne). Le bucket accepte aussi
+  WebP pour une évolution ultérieure.
+- **Alternatives écartées** : WebP (dépendance d'encodage supplémentaire, compatibilité
+  d'insertion moindre sur les anciennes applications).
+- **Conséquences** : aucune pour l'utilisateur.
+- **Impact** : technique (faible, réversible).
+
+---
+
+## ADR-016 — Historique des commandes d'abonnement (`subscription_events`)
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : backend-engineer)
+- **Contexte** : le modèle §16 a une table `subscriptions` (état courant). Chaque renouvellement
+  Google Play est pourtant une transaction (revenu, statistiques §15.6), et les notifications
+  temps réel (RTDN) peuvent arriver plusieurs fois.
+- **Décision** : table ajoutée `subscription_events` : une ligne par commande ou changement d'état,
+  `order_id` et `notification_id` uniques (traitement idempotent).
+- **Alternatives écartées** : réécrire `subscriptions` à chaque événement (revenus des
+  renouvellements perdus) ; journal générique (requêtes de statistiques complexes).
+- **Conséquences** : le chiffre d'affaires = achats + commandes d'abonnement.
+- **Impact** : technique / financier (moyen).
+
+---
+
 ## ADR-015 — Public cible : 13 ans et plus, avec tranche d'âge
 
 - **Date** : 2026-12-09

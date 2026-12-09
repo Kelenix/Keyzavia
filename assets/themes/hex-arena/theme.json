@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "background": {
+    "type": "image",
+    "image": "background.png"
+  },
+  "keys": {
+    "shape": "outline",
+    "color": "#2D8CFF",
+    "border": {
+      "width": 1.5
+    }
+  },
+  "specialKeys": {
+    "color": "#FF3D7F",
+    "textColor": "#FFFFFF"
+  },
+  "text": {
+    "color": "#E6F0FF"
+  },
+  "effects": {
+    "press": "glow"
+  },
+  "sound": {
+    "id": "soft-click",
+    "volume": 0.6
+  }
+}

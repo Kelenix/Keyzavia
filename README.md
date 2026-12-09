@@ -20,8 +20,43 @@ avec un backend centralisé et un back-office d'administration privé.
 | Flutter | 3.41.7 (Dart 3.11) |
 | Java | 17 |
 | Android SDK | API 36, émulateur ou téléphone Android 7.0+ |
-| Docker Desktop | 29 |
+| Docker Desktop | 29 (prévoir ~3 Go de mémoire pour la pile locale) |
 | Node.js | 20+ (scripts de génération) |
+
+## Lancer le backend local (Docker)
+
+```powershell
+npm run env
+docker compose up -d --build
+```
+
+`npm run env` (une seule fois) crée `.env` avec des secrets aléatoires et `mobile/env/dev.json`.
+Au premier démarrage, le service `migrate` crée la base et charge les données de démonstration,
+puis `seed-assets` envoie les fichiers de démo (16 Mo) dans le stockage.
+
+| Service | Adresse |
+|---|---|
+| API (Kong : auth, REST, stockage, fonctions) | http://localhost:8000 (émulateur : http://10.0.2.2:8000) |
+| E-mails de test (Mailpit) | http://localhost:8025 |
+| PostgreSQL | localhost:5433 |
+| Studio Supabase (optionnel) | `docker compose --profile tools up -d`, puis http://localhost:3010 |
+
+Comptes de test : `admin@keyzavia.test` (super-admin) et `editor@keyzavia.test` (admin), mot de
+passe `ADMIN_SEED_PASSWORD` dans `.env`. Les 50 utilisateurs et 100 transactions de démo sont
+simulés (`is_demo`, `environment = mock`) : aucun paiement réel n'est possible en local.
+
+| Commande | Effet |
+|---|---|
+| `npm run up` / `npm run down` | Démarrer / arrêter les services |
+| `npm run restart [service]` | Redémarrer |
+| `npm run logs [service]` | Suivre les journaux |
+| `npm run test:db` | Tests de la base (pgTAP : RLS, contraintes, démo) |
+| `npm run reset` | Remettre les données de démonstration à leur état initial |
+| `npm run backup` | Sauvegarder base et fichiers dans `infrastructure/backups/<date>/` |
+| `npm run restore -- <dossier> --yes` | Restaurer une sauvegarde (remplace les données locales) |
+| `npm run wipe -- --yes` | Tout effacer (base et fichiers) |
+
+Modèle de données : [`docs/data-model.md`](docs/data-model.md).
 
 ## Lancer l'application
 
@@ -45,15 +80,16 @@ flutter analyze
 flutter test
 ```
 
-## Régénérer le brand kit
+## Régénérer le brand kit et les contenus de démo
 
-Logo, icônes Android et splash sont produits à partir de vecteurs par
-`infrastructure/scripts/brand/generate-brand.mjs` :
+Logo, icônes, splash et contenus de démonstration sont produits par code
+(`infrastructure/scripts/brand/`, `infrastructure/scripts/demo/`) :
 
 ```powershell
 cd infrastructure/scripts
 npm install
-npm run brand
+npm run brand   # logo, icônes Android, splash
+npm run demo    # thèmes, stickers, sons, aperçus de polices, SQL du catalogue
 ```
 
 ## Documentation
