@@ -18,6 +18,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
   suggestions, correction automatique annulable et apprentissage, entièrement sur l'appareil ;
   accents par appui long ; thèmes du catalogue (couleur, dégradé, image, formes, effets, sons,
   vibrations) ; barre Thèmes, Langue, Réglages ; compatible TalkBack.
+- Serveur Supabase auto-hébergé dans Docker : modèle de données avec sécurité ligne par ligne sur
+  toutes les tables, stockage des fichiers (aperçus publics, contenus payants protégés), tâches
+  planifiées, données de démo désactivables, commandes `npm run` (démarrage, tests de la base,
+  sauvegarde et restauration).
 - Brand kit Keyzavia : logo (horizontal, vertical, monochrome, fond clair, fond sombre), icône
   adaptative Android avec icône thématique, splash natif clair/sombre.
 - Application Flutter : variantes `dev` et `prod`, interface FR/EN/IT, thèmes clair et sombre aux
