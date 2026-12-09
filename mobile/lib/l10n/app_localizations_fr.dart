@@ -539,4 +539,158 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get favoritesEmptyHint => 'Touche le cœur d\'un thème pour le retrouver ici.';
+
+  @override
+  String get contentUnavailable => 'Ce contenu n\'est plus disponible';
+
+  @override
+  String get contentSection => 'Emojis, stickers, polices et sons';
+
+  @override
+  String get download => 'Télécharger';
+
+  @override
+  String get emojisTitle => 'Emojis';
+
+  @override
+  String get emojisSubtitle => 'Favoris affichés en premier dans le clavier';
+
+  @override
+  String get emojisHint => 'Touche un emoji pour l\'ajouter aux favoris du clavier.';
+
+  @override
+  String get emojiSearchHint => 'Rechercher un emoji';
+
+  @override
+  String get emojiNoResults => 'Aucun emoji trouvé';
+
+  @override
+  String get emojiFavoritesEmpty => 'Tes emojis favoris apparaîtront ici et dans le clavier.';
+
+  @override
+  String get emojiGroupSmileys => 'Visages et émotions';
+
+  @override
+  String get emojiGroupPeople => 'Personnes';
+
+  @override
+  String get emojiGroupAnimals => 'Animaux et nature';
+
+  @override
+  String get emojiGroupFood => 'Nourriture et boissons';
+
+  @override
+  String get emojiGroupTravel => 'Voyages et lieux';
+
+  @override
+  String get emojiGroupActivities => 'Activités';
+
+  @override
+  String get emojiGroupObjects => 'Objets';
+
+  @override
+  String get emojiGroupSymbols => 'Symboles';
+
+  @override
+  String get emojiGroupFlags => 'Drapeaux';
+
+  @override
+  String get emojiSkinTones => 'Teintes de peau';
+
+  @override
+  String get stickersTitle => 'Stickers';
+
+  @override
+  String get stickersSubtitle => 'Des packs à envoyer dans tes conversations';
+
+  @override
+  String get stickersHint =>
+      'Les packs téléchargés sont dans le clavier et fonctionnent sans Internet.';
+
+  @override
+  String get stickersEmpty => 'Aucun pack de stickers pour l\'instant';
+
+  @override
+  String stickerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stickers',
+      one: '1 sticker',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stickerPackHint => 'Touche un sticker pour l\'ajouter aux favoris du clavier.';
+
+  @override
+  String get stickerPackDownloadHint =>
+      'Télécharge le pack pour voir tous ses stickers et les envoyer depuis le clavier.';
+
+  @override
+  String get stickerPackDownloaded => 'Pack téléchargé : retrouve-le dans le clavier';
+
+  @override
+  String deletePackConfirm(String name) {
+    return 'Supprimer « $name » de ton téléphone ? Ses stickers quittent le clavier ; tu pourras le télécharger à nouveau.';
+  }
+
+  @override
+  String get packDeleted => 'Pack supprimé';
+
+  @override
+  String get fontsTitle => 'Polices';
+
+  @override
+  String get fontsSubtitle => 'Police des touches et texte stylisé';
+
+  @override
+  String get keyFontSection => 'Police des touches';
+
+  @override
+  String get keyFontHint =>
+      'Change l\'apparence des touches de Keyzavia. Les autres applications gardent leur propre police.';
+
+  @override
+  String get themeFont => 'Police du thème';
+
+  @override
+  String get styledTextSection => 'Texte stylisé';
+
+  @override
+  String get styledTextHint =>
+      'Avec le bouton Aa du clavier, écris avec des caractères Unicode qui ressemblent à du gras, de l\'italique… Ce sont des caractères, pas une police : certaines applications les affichent en carrés, les lecteurs d\'écran peuvent mal les lire, et ils ne sont jamais proposés dans les champs de mot de passe.';
+
+  @override
+  String get styleBold => 'Gras';
+
+  @override
+  String get styleItalic => 'Italique';
+
+  @override
+  String get styleScript => 'Calligraphie';
+
+  @override
+  String get styleCircled => 'Bulles';
+
+  @override
+  String get styleMono => 'Machine à écrire';
+
+  @override
+  String get styleDouble => 'Contour';
+
+  @override
+  String get soundsTitle => 'Sons';
+
+  @override
+  String get soundsSubtitle => 'Effets sonores des touches';
+
+  @override
+  String get themeSound => 'Son du thème';
+
+  @override
+  String playSound(String name) {
+    return 'Écouter $name';
+  }
 }

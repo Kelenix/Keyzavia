@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/platform/keyboard_bridge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/section_header.dart';
+import '../../content/presentation/content_links.dart';
 import '../application/keyboard_providers.dart';
 import '../domain/keyboard_settings.dart';
 import 'keyboard_status_card.dart';
@@ -36,6 +38,15 @@ class KeyboardSettingsScreen extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: TextField(decoration: InputDecoration(labelText: l10n.tryField)),
                 ),
+                SectionHeader(l10n.contentSection),
+                for (final (icon, title, subtitle, route) in contentLinks(l10n))
+                  ListTile(
+                    leading: Icon(icon),
+                    title: Text(title),
+                    subtitle: Text(subtitle),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => context.push(route),
+                  ),
                 SectionHeader(l10n.languagesSection),
                 for (final MapEntry(key: code, value: name) in _languageNames.entries)
                   SwitchListTile(

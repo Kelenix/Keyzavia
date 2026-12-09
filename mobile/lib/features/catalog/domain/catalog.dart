@@ -1,3 +1,5 @@
+import '../../../core/text/fold.dart';
+
 /// A text in the catalog's languages; English is always there and serves as the fallback.
 extension type const LocalizedText(Map<String, String> values) {
   factory LocalizedText.fromJson(Object? json) =>
@@ -389,14 +391,14 @@ class Catalog {
   }
 
   List<CatalogTheme> find(ThemeQuery query, String language) {
-    final words = _fold(query.text).split(' ').where((word) => word.isNotEmpty).toList();
+    final words = foldText(query.text).split(' ').where((word) => word.isNotEmpty).toList();
     final found = themes.where((theme) {
       if (query.category != null && theme.category != query.category) return false;
       if (query.access == AccessFilter.free && !theme.isFree) return false;
       if (query.access == AccessFilter.premium && theme.isFree) return false;
       if (words.isEmpty) return true;
       // Name in the user's language and in English, and keywords.
-      final text = _fold(
+      final text = foldText(
         '${theme.name.of(language)} ${theme.name.of('en')} ${theme.tags.join(' ')}',
       );
       return words.every(text.contains);
@@ -420,14 +422,4 @@ class Catalog {
   int _trendRank(CatalogTheme theme) => _trendRanks[theme.id] ?? trending.length;
 
   static final _epoch = DateTime.utc(2000);
-
-  static const _accents = {
-    'à': 'a', 'â': 'a', 'ä': 'a', 'á': 'a', 'ç': 'c', 'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', //
-    'î': 'i', 'ï': 'i', 'í': 'i', 'ì': 'i', 'ô': 'o', 'ö': 'o', 'ó': 'o', 'ò': 'o', 'ù': 'u', //
-    'û': 'u', 'ü': 'u', 'ú': 'u', 'ÿ': 'y', 'œ': 'oe', 'æ': 'ae', '-': ' ', '_': ' ',
-  };
-
-  /// Lower case without accents, so that "Été" finds "ete".
-  static String _fold(String text) =>
-      text.toLowerCase().split('').map((char) => _accents[char] ?? char).join().trim();
 }

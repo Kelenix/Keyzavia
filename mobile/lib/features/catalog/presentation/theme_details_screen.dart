@@ -4,10 +4,9 @@ import 'package:intl/intl.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/kz_colors.dart';
-import '../../../core/backend/backend.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/empty_state.dart';
-import '../../content/domain/downloaded_content.dart';
+import '../../content/presentation/content_widgets.dart';
 import '../../themes/application/theme_providers.dart';
 import '../../themes/presentation/theme_tile.dart';
 import '../application/catalog_providers.dart';
@@ -127,26 +126,14 @@ class _MainButton extends ConsumerWidget {
 
   final CatalogTheme theme;
 
-  Future<void> _use(BuildContext context, WidgetRef ref) async {
+  Future<void> _use(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    String message;
-    try {
-      await ref.read(appliedThemeProvider.notifier).use(theme);
-      message = l10n.themeApplied;
-    } on Exception catch (error) {
-      message = switch (error) {
-        EntitlementRequired() => l10n.premiumIncluded,
-        ContentUnavailable() => l10n.themeUnavailable,
-        NotEnoughSpace(:final neededBytes) => l10n.notEnoughSpace(formatSize(l10n, neededBytes)),
-        CorruptedFile() => l10n.corruptedFile,
-        _ when isOffline(error) => l10n.offlineDownload,
-        _ => l10n.errorGeneric,
-      };
-    }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    return runContentAction(
+      context,
+      () => ref.read(appliedThemeProvider.notifier).use(theme),
+      done: l10n.themeApplied,
+      unavailable: l10n.themeUnavailable,
+    );
   }
 
   @override

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Paint
 import android.media.MediaPlayer
 import android.os.Build
 import android.os.StatFs
@@ -45,6 +46,8 @@ class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCall
             )
             "freeSpace" -> result.success(StatFs(activity.filesDir.path).availableBytes)
             "playSound" -> result.success(play(call.argument<String>("path")!!))
+            // Emojis newer than the phone's font are not shown (same check as the keyboard).
+            "hasGlyphs" -> result.success(call.argument<List<String>>("texts")!!.map(Paint()::hasGlyph))
             "forgetLearnedWords" -> {
                 val file = KeyboardStore.learnedWordsFileOf(activity)
                 result.success(!file.exists() || file.delete())

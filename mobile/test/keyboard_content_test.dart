@@ -58,11 +58,10 @@ void main() {
     expect(files.installed, ['sounds/bubble.wav']);
     expect((files.saved!.soundId, files.saved!.soundEnabled), ('bubble', true));
 
-    // Deleting the sound in use goes back to the theme's sound, sounds stay on.
-    final copy = downloader.of(ContentKind.sound).single;
-    await content().delete(copy);
+    // Back to the theme's sound: key sounds stay on, the copy stays for next time.
+    await content().useSound(null);
     expect((files.saved!.soundId, files.saved!.soundEnabled), (null, true));
-    expect(downloader.of(ContentKind.sound), isEmpty);
+    expect(downloader.of(ContentKind.sound), hasLength(1));
   });
 
   test('favorites are saved for the keyboard', () async {

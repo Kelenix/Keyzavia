@@ -533,4 +533,156 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get favoritesEmptyHint => 'Tap the heart on a theme to find it here.';
+
+  @override
+  String get contentUnavailable => 'This content is no longer available';
+
+  @override
+  String get contentSection => 'Emojis, stickers, fonts and sounds';
+
+  @override
+  String get download => 'Download';
+
+  @override
+  String get emojisTitle => 'Emojis';
+
+  @override
+  String get emojisSubtitle => 'Favorites shown first in the keyboard';
+
+  @override
+  String get emojisHint => 'Tap an emoji to add it to the keyboard\'s favorites.';
+
+  @override
+  String get emojiSearchHint => 'Search an emoji';
+
+  @override
+  String get emojiNoResults => 'No emoji found';
+
+  @override
+  String get emojiFavoritesEmpty => 'Your favorite emojis will appear here and in the keyboard.';
+
+  @override
+  String get emojiGroupSmileys => 'Smileys & emotions';
+
+  @override
+  String get emojiGroupPeople => 'People';
+
+  @override
+  String get emojiGroupAnimals => 'Animals & nature';
+
+  @override
+  String get emojiGroupFood => 'Food & drink';
+
+  @override
+  String get emojiGroupTravel => 'Travel & places';
+
+  @override
+  String get emojiGroupActivities => 'Activities';
+
+  @override
+  String get emojiGroupObjects => 'Objects';
+
+  @override
+  String get emojiGroupSymbols => 'Symbols';
+
+  @override
+  String get emojiGroupFlags => 'Flags';
+
+  @override
+  String get emojiSkinTones => 'Skin tones';
+
+  @override
+  String get stickersTitle => 'Stickers';
+
+  @override
+  String get stickersSubtitle => 'Packs to send in your conversations';
+
+  @override
+  String get stickersHint => 'Downloaded packs are in the keyboard and work without Internet.';
+
+  @override
+  String get stickersEmpty => 'No sticker pack yet';
+
+  @override
+  String stickerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stickers',
+      one: '1 sticker',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stickerPackHint => 'Tap a sticker to add it to the keyboard\'s favorites.';
+
+  @override
+  String get stickerPackDownloadHint =>
+      'Download the pack to see all its stickers and send them from the keyboard.';
+
+  @override
+  String get stickerPackDownloaded => 'Pack downloaded: find it in the keyboard';
+
+  @override
+  String deletePackConfirm(String name) {
+    return 'Delete “$name” from your phone? Its stickers leave the keyboard; you can download it again.';
+  }
+
+  @override
+  String get packDeleted => 'Pack deleted';
+
+  @override
+  String get fontsTitle => 'Fonts';
+
+  @override
+  String get fontsSubtitle => 'Font of the keys and styled text';
+
+  @override
+  String get keyFontSection => 'Font of the keys';
+
+  @override
+  String get keyFontHint => 'Changes how Keyzavia\'s keys look. Other apps keep their own font.';
+
+  @override
+  String get themeFont => 'Font of the theme';
+
+  @override
+  String get styledTextSection => 'Styled text';
+
+  @override
+  String get styledTextHint =>
+      'With the Aa button of the keyboard, write with Unicode characters that look bold, italic… They are characters, not a font: some apps show them as boxes, screen readers may read them badly, and they are never offered in password fields.';
+
+  @override
+  String get styleBold => 'Bold';
+
+  @override
+  String get styleItalic => 'Italic';
+
+  @override
+  String get styleScript => 'Script';
+
+  @override
+  String get styleCircled => 'Bubbles';
+
+  @override
+  String get styleMono => 'Typewriter';
+
+  @override
+  String get styleDouble => 'Outline';
+
+  @override
+  String get soundsTitle => 'Sounds';
+
+  @override
+  String get soundsSubtitle => 'Sound effects of the keys';
+
+  @override
+  String get themeSound => 'Sound of the theme';
+
+  @override
+  String playSound(String name) {
+    return 'Listen to $name';
+  }
 }

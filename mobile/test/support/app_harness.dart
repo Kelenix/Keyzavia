@@ -14,6 +14,8 @@ import 'package:keyzavia/features/catalog/domain/catalog.dart';
 import 'package:keyzavia/features/content/application/content_providers.dart';
 import 'package:keyzavia/features/content/data/content_downloader.dart';
 import 'package:keyzavia/features/content/domain/downloaded_content.dart';
+import 'package:keyzavia/features/emoji/application/emoji_providers.dart';
+import 'package:keyzavia/features/emoji/domain/emoji_catalog.dart';
 import 'package:keyzavia/features/keyboard/application/keyboard_providers.dart';
 import 'package:keyzavia/features/keyboard/data/keyboard_files.dart';
 import 'package:keyzavia/features/keyboard/domain/keyboard_favorites.dart';
@@ -46,6 +48,9 @@ class FakeKeyboardBridge implements KeyboardBridge {
 
   @override
   Future<int> freeSpace() async => 1 << 30;
+
+  @override
+  Future<List<bool>> hasGlyphs(List<String> texts) async => [for (final _ in texts) true];
 
   @override
   Future<bool> playSound(String path) async {
@@ -179,6 +184,12 @@ class FakeContentDownloader extends ContentDownloader {
   Future<void> delete(DownloadedContent item) async => items.remove(item);
 }
 
+/// The real emoji files in English, read once.
+final _emojis = EmojiCatalog.parse(
+  File('${EmojiCatalog.folder}/emoji.txt').readAsStringSync(),
+  [File('${EmojiCatalog.folder}/en.txt').readAsStringSync()],
+);
+
 class AppHarness {
   final bridge = FakeKeyboardBridge();
   final files = FakeKeyboardFiles();
@@ -212,6 +223,7 @@ class AppHarness {
       catalogRepositoryProvider.overrideWithValue(catalog),
       catalogImagesProvider.overrideWithValue(FakeCatalogImages()),
       contentDownloaderProvider.overrideWithValue(downloader),
+      emojiCatalogProvider.overrideWithValue(AsyncData(_emojis)),
       // The real list, read here: assets loaded inside a widget test may never arrive.
       starterThemesProvider.overrideWithValue(
         AsyncData(

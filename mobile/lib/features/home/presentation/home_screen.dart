@@ -10,10 +10,11 @@ import '../../../shared/widgets/kz_wordmark.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/domain/catalog.dart';
 import '../../catalog/presentation/catalog_widgets.dart';
+import '../../content/presentation/content_links.dart';
 import '../../keyboard/application/keyboard_providers.dart';
 
-/// Home (INTAKE §11): search, collections, popular categories, trending, new, free and premium
-/// themes, and a shortcut to the Studio. Keyzavia Plus gets its button with the offer (Inc-10).
+/// Home (INTAKE §11): search, emojis, stickers, fonts and sounds, collections, popular
+/// categories, trending, new, free and premium themes, and a shortcut to the Studio. Keyzavia Plus gets its button with the offer (Inc-10).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -59,6 +60,38 @@ class HomeScreen extends ConsumerWidget {
                 elevation: const WidgetStatePropertyAll(0),
                 textInputAction: TextInputAction.search,
                 onSubmitted: (text) => explore(context, ref, ThemeQuery(text: text.trim())),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              child: Row(
+                children: [
+                  for (final (icon, title, _, route) in contentLinks(l10n))
+                    Expanded(
+                      child: Card(
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => context.push(route),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            child: Column(
+                              children: [
+                                Icon(icon, color: theme.colorScheme.primary),
+                                const SizedBox(height: 4),
+                                Text(
+                                  title,
+                                  style: theme.textTheme.labelMedium,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
             ...switch (catalog) {

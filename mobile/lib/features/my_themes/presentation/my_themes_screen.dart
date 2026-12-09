@@ -9,6 +9,7 @@ import '../../../shared/widgets/section_header.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/presentation/catalog_widgets.dart';
 import '../../content/domain/downloaded_content.dart';
+import '../../content/presentation/content_widgets.dart';
 import '../../themes/application/theme_providers.dart';
 import '../../themes/domain/starter_theme.dart';
 import '../../themes/presentation/starter_theme_grid.dart';
@@ -41,45 +42,17 @@ class MyThemesScreen extends StatelessWidget {
 }
 
 /// Shows a message for the outcome of [action].
-Future<void> _run(BuildContext context, Future<void> Function() action, String done) async {
-  final l10n = AppLocalizations.of(context);
-  final messenger = ScaffoldMessenger.of(context);
-  String message;
-  try {
-    await action();
-    message = done;
-  } on Exception {
-    message = l10n.errorGeneric;
-  }
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
-}
-
 class _OnPhone extends ConsumerWidget {
   const _OnPhone();
 
   Future<void> _delete(BuildContext context, WidgetRef ref, DownloadedContent theme) async {
     final l10n = AppLocalizations.of(context);
     final name = theme.name.of(Localizations.localeOf(context).languageCode);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(l10n.deleteThemeConfirm(name)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.actionCancel),
-          ),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.delete)),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-    await _run(
+    if (!await confirmDelete(context, l10n.deleteThemeConfirm(name)) || !context.mounted) return;
+    await runContentAction(
       context,
       () => ref.read(appliedThemeProvider.notifier).delete(theme),
-      l10n.themeDeleted,
+      done: l10n.themeDeleted,
     );
   }
 
@@ -134,10 +107,10 @@ class _OnPhone extends ConsumerWidget {
                               child: Icon(Icons.palette_rounded),
                             ),
                           ),
-                          onTap: () => _run(
+                          onTap: () => runContentAction(
                             context,
                             () => notifier.applyDownloaded(theme),
-                            l10n.themeApplied,
+                            done: l10n.themeApplied,
                           ),
                           onDelete: () => _delete(context, ref, theme),
                           deleteTooltip: l10n.delete,
@@ -164,7 +137,7 @@ class _OnPhone extends ConsumerWidget {
           child: StarterThemeGrid(
             selected: applied,
             onSelected: (StarterTheme? theme) =>
-                _run(context, () => notifier.apply(theme), l10n.themeApplied),
+                runContentAction(context, () => notifier.apply(theme), done: l10n.themeApplied),
           ),
         ),
       ],

@@ -68,6 +68,10 @@ class KeyboardBridge {
   /// Bytes still free for the app's files, checked before a download.
   Future<int> freeSpace() async => await _channel.invokeMethod<int>('freeSpace') ?? 0;
 
+  /// For each of [texts], whether the phone's fonts can draw it (emojis newer than them cannot).
+  Future<List<bool>> hasGlyphs(List<String> texts) async =>
+      await _channel.invokeListMethod<bool>('hasGlyphs', {'texts': texts}) ?? const [];
+
   /// Plays a key sound once (Sounds screen); false if Android could not read the file.
   Future<bool> playSound(String path) async =>
       await _channel.invokeMethod<bool>('playSound', {'path': path}) ?? false;

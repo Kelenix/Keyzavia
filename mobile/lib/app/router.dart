@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../features/about/presentation/about_screen.dart';
 import '../features/catalog/presentation/collection_screen.dart';
 import '../features/catalog/presentation/theme_details_screen.dart';
+import '../features/emoji/presentation/emoji_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
+import '../features/fonts/presentation/fonts_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/keyboard/presentation/keyboard_settings_screen.dart';
 import '../features/my_themes/presentation/my_themes_screen.dart';
@@ -14,6 +16,8 @@ import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/privacy/presentation/privacy_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/shell/presentation/app_shell.dart';
+import '../features/sounds/presentation/sounds_screen.dart';
+import '../features/stickers/presentation/stickers_screen.dart';
 import '../features/studio/presentation/studio_screen.dart';
 import '../features/support/presentation/support_screen.dart';
 
@@ -31,9 +35,14 @@ abstract final class Routes {
   static const support = '/profile/support';
   static const about = '/profile/about';
 
-  /// Full-screen pages above the tabs.
+  /// Full-screen pages above the tabs; the keyboard's toolbar opens the last four.
   static String themeOf(String slug) => '/theme/$slug';
   static String collectionOf(String slug) => '/collection/$slug';
+  static const emojis = '/emojis';
+  static const stickers = '/stickers';
+  static const fonts = '/fonts';
+  static const sounds = '/sounds';
+  static String stickerPackOf(String slug) => '$stickers/$slug';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -72,6 +81,19 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/collection/:slug',
         builder: (context, state) => CollectionScreen(slug: state.pathParameters['slug']!),
       ),
+      GoRoute(path: Routes.emojis, builder: (context, state) => const EmojiScreen()),
+      GoRoute(
+        path: Routes.stickers,
+        builder: (context, state) => const StickersScreen(),
+        routes: [
+          GoRoute(
+            path: ':slug',
+            builder: (context, state) => StickerPackScreen(slug: state.pathParameters['slug']!),
+          ),
+        ],
+      ),
+      GoRoute(path: Routes.fonts, builder: (context, state) => const FontsScreen()),
+      GoRoute(path: Routes.sounds, builder: (context, state) => const SoundsScreen()),
     ],
   );
   ref.onDispose(router.dispose);
