@@ -16,14 +16,16 @@ export interface RenderOptions {
 const DP_PER_WIDTH = 400; // the preview stands for a 400 dp wide phone keyboard
 const ROWS = {
   qwerty: ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'],
-  azerty: ['azertyuiop', 'qsdfghjklm', 'wxcvbn'],
+  azerty: ['azertyuiop', 'qsdfghjklm', "wxcvbn'"],
 };
+/** The language shown on the toolbar for each layout. */
+const LANGUAGE = { qwerty: 'EN', azerty: 'FR' };
 
 interface Key {
   x: number;
   w: number;
   label?: string;
-  icon?: 'shift' | 'delete' | 'enter' | 'emoji';
+  icon?: 'shift' | 'delete' | 'enter';
   special?: boolean;
 }
 
@@ -38,12 +40,13 @@ export function renderKeyboardSvg(theme: ThemeConfig, options: RenderOptions = {
   const height = Math.round(toolbarH + 4 * rowH + 2 * pad);
   const unit = (width - 2 * pad) / 10;
 
-  const rows: Key[][] = buildRows(options.layout ?? 'qwerty', unit, pad);
+  const layout = options.layout ?? 'qwerty';
+  const rows: Key[][] = buildRows(layout, unit, pad);
   const parts: string[] = [];
   const defs: string[] = [];
 
   parts.push(background(theme, width, height, options.backgroundHref, defs));
-  parts.push(toolbar(theme, width, toolbarH, dp));
+  parts.push(toolbar(theme, width, toolbarH, dp, LANGUAGE[layout]));
   rows.forEach((row, i) => {
     const y = toolbarH + pad + i * rowH;
     for (const key of row) parts.push(renderKey(theme, key, y, rowH, gapX, gapY, dp));
@@ -70,7 +73,7 @@ function buildRows(layout: 'qwerty' | 'azerty', unit: number, pad: number): Key[
     ],
     [
       { x: pad, w: 1.5 * unit, label: '?123', special: true },
-      { x: pad + 1.5 * unit, w: unit, icon: 'emoji', special: true },
+      { x: pad + 1.5 * unit, w: unit, label: ',' },
       { x: pad + 2.5 * unit, w: 4.5 * unit, label: ' ' },
       { x: pad + 7 * unit, w: unit, label: '.' },
       { x: pad + 8 * unit, w: 2 * unit, icon: 'enter', special: true },
@@ -104,21 +107,30 @@ function background(theme: ThemeConfig, w: number, h: number, href: string | und
   return `<rect width="${w}" height="${h}" fill="${fill}"/>${layer}${tint}`;
 }
 
-function toolbar(theme: ThemeConfig, w: number, h: number, dp: number): string {
+/** As in the keyboard: emoji, sticker, « Aa » (styled text), themes, language, settings. */
+function toolbar(theme: ThemeConfig, w: number, h: number, dp: number, language: string): string {
   const bar = theme.toolbar?.background ? `<rect width="${w}" height="${h}" fill="${color(theme.toolbar.background)}"/>` : '';
   const ink = color(theme.toolbar?.iconColor ?? theme.text.color);
   const s = 22 * dp;
   const cy = h / 2;
+  const line = (width: number) => `fill="none" stroke="${ink}" stroke-width="${width * dp}" stroke-linejoin="round"`;
+  const family = FONT_FAMILIES[theme.text.font ?? 'inter'] ?? 'Inter';
+  const bold = (size: number, cx: number, value: string) =>
+    `<text x="${cx}" y="${cy}" dy="0.35em" text-anchor="middle" font-family="${family}" font-weight="bold" font-size="${size * dp}" fill="${ink}">${value}</text>`;
+  const dot = (cx: number, dx: number, dy: number) => `<circle cx="${cx + dx * s}" cy="${cy + dy * s}" r="${s * 0.09}" fill="${ink}"/>`;
   const icons = [
-    // grid (menu), smiley (emoji), sticker, palette, gear
-    (x: number) => [0, 1].flatMap((r) => [0, 1].map((c) => `<rect x="${x + c * s * 0.55}" y="${cy - s / 2 + r * s * 0.55}" width="${s * 0.45}" height="${s * 0.45}" rx="${s * 0.1}" fill="${ink}"/>`)).join(''),
-    (x: number) => emojiIcon(x + s / 2, cy, s / 2, ink, dp),
-    (x: number) => `<path d="M${x} ${cy - s / 2}h${s * 0.62}l${s * 0.38} ${s * 0.38}v${s * 0.62}h-${s}z" fill="none" stroke="${ink}" stroke-width="${2 * dp}" stroke-linejoin="round"/>`,
-    (x: number) => `<circle cx="${x + s / 2}" cy="${cy}" r="${s / 2}" fill="none" stroke="${ink}" stroke-width="${2 * dp}"/><circle cx="${x + s * 0.32}" cy="${cy - s * 0.12}" r="${s * 0.09}" fill="${ink}"/><circle cx="${x + s * 0.6}" cy="${cy - s * 0.22}" r="${s * 0.09}" fill="${ink}"/>`,
-    (x: number) => `<circle cx="${x + s / 2}" cy="${cy}" r="${s * 0.32}" fill="none" stroke="${ink}" stroke-width="${3.5 * dp}" stroke-dasharray="${3 * dp} ${2.2 * dp}"/><circle cx="${x + s / 2}" cy="${cy}" r="${s * 0.12}" fill="${ink}"/>`,
+    (cx: number) => emojiIcon(cx, cy, s / 2, ink, dp),
+    (cx: number) => `<path d="M${cx - s / 2} ${cy - s / 2}h${s * 0.62}l${s * 0.38} ${s * 0.38}v${s * 0.62}h-${s}z" ${line(2)}/>`,
+    (cx: number) => bold(17, cx, 'Aa'),
+    (cx: number) =>
+      `<circle cx="${cx}" cy="${cy}" r="${s / 2}" ${line(2)}/>` + dot(cx, -0.18, -0.12) + dot(cx, 0.1, -0.22) + dot(cx, 0.2, 0.08),
+    (cx: number) =>
+      `<rect x="${cx - 14 * dp}" y="${cy - 10 * dp}" width="${28 * dp}" height="${20 * dp}" rx="${5 * dp}" ${line(1.6)}/>` + bold(11, cx, language),
+    (cx: number) =>
+      `<circle cx="${cx}" cy="${cy}" r="${s * 0.32}" ${line(3.5)} stroke-dasharray="${3 * dp} ${2.2 * dp}"/><circle cx="${cx}" cy="${cy}" r="${s * 0.12}" fill="${ink}"/>`,
   ];
   const step = (w - 2 * 16 * dp - s) / (icons.length - 1);
-  return bar + `<g opacity="0.9">${icons.map((icon, i) => icon(16 * dp + i * step)).join('')}</g>`;
+  return bar + `<g opacity="0.9">${icons.map((icon, i) => icon(16 * dp + s / 2 + i * step)).join('')}</g>`;
 }
 
 function renderKey(theme: ThemeConfig, key: Key, rowY: number, rowH: number, gapX: number, gapY: number, dp: number): string {
@@ -175,8 +187,6 @@ function icon(kind: NonNullable<Key['icon']>, cx: number, cy: number, s: number,
       return `<path d="M${cx - s * 1.2} ${cy}l${s * 0.6} ${-s * 0.8}h${s * 1.8}v${s * 1.6}h${-s * 1.8}z M${cx} ${cy - s * 0.35}l${s * 0.7} ${s * 0.7}m0 ${-s * 0.7}l${-s * 0.7} ${s * 0.7}" ${stroke}/>`;
     case 'enter':
       return `<path d="M${cx + s} ${cy - s * 0.8}v${s * 0.8}h${-s * 2}m${s * 0.6} ${-s * 0.6}l${-s * 0.6} ${s * 0.6}l${s * 0.6} ${s * 0.6}" ${stroke}/>`;
-    case 'emoji':
-      return emojiIcon(cx, cy, s, ink, dp);
   }
 }
 

@@ -56,6 +56,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (done && onboarding) return Routes.home;
       return null;
     },
+    // A link to a screen that does not exist (an old or mistyped one) opens Home.
+    onException: (context, state, router) => router.go(Routes.home),
     routes: [
       GoRoute(path: Routes.onboarding, builder: (context, state) => const OnboardingScreen()),
       StatefulShellRoute.indexedStack(

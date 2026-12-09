@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keyzavia/app/router.dart';
 import 'package:keyzavia/core/platform/keyboard_bridge.dart';
 
 import 'support/app_harness.dart';
@@ -103,5 +105,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Version 1.0.0-dev'), findsOneWidget);
     expect(find.text('Open source licenses'), findsOneWidget);
+  });
+
+  testWidgets('an unknown link opens Home', (tester) async {
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    ProviderScope.containerOf(tester.element(find.byType(NavigationBar))).read(routerProvider).go('/themes/nowhere');
+    await tester.pumpAndSettle();
+    expect(find.text('Search for a theme'), findsOneWidget);
   });
 }
