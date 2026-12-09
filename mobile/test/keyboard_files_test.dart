@@ -3,8 +3,10 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:keyzavia/features/catalog/domain/catalog.dart';
 import 'package:keyzavia/features/keyboard/data/keyboard_files.dart';
 import 'package:keyzavia/features/keyboard/domain/keyboard_settings.dart';
+import 'package:keyzavia/features/themes/domain/downloaded_theme.dart';
 import 'package:keyzavia/features/themes/domain/starter_theme.dart';
 
 /// Real files in a temporary folder, with the real bundled themes.
@@ -66,4 +68,41 @@ void main() {
       expect(Directory('${root.path}/theme').existsSync(), isFalse);
     },
   );
+
+  test('a downloaded theme brings its own sound and font, removed with it', () async {
+    final source = await Directory.systemTemp.createTemp('downloaded');
+    addTearDown(() => source.delete(recursive: true));
+    final names = ['theme.json', 'background.png', 'sounds/bubble.wav', 'fonts/comfortaa.ttf'];
+    for (final name in names) {
+      File('${source.path}/$name')
+        ..createSync(recursive: true)
+        ..writeAsStringSync(name);
+    }
+    List<String> folder(String name) =>
+        Directory('${root.path}/$name').listSync().map((f) => f.uri.pathSegments.last).toList()
+          ..sort();
+
+    await files.applyStarter(themes.firstWhere((t) => t.slug == 'sakura-breeze'));
+    await files.applyDownloaded(
+      DownloadedTheme(
+        id: 't1',
+        slug: 'kawaii-stars',
+        name: const LocalizedText({'en': 'Kawaii Stars'}),
+        version: 1,
+        files: names,
+        sizeBytes: 4,
+        directory: source,
+      ),
+    );
+    expect(themeFolder(), ['background.png', 'theme.json']);
+    expect(File('${root.path}/theme/theme.json').readAsStringSync(), 'theme.json');
+    expect(folder('sounds'), ['bubble.wav']);
+    expect(folder('fonts'), ['comfortaa.ttf']);
+
+    // Back to the keyboard's default: nothing of the theme stays in the shared folder.
+    await files.resetTheme();
+    for (final name in ['theme', 'sounds', 'fonts']) {
+      expect(Directory('${root.path}/$name').existsSync(), isFalse);
+    }
+  });
 }

@@ -31,7 +31,7 @@ fichier.
 |---|---|
 | `settings.json` | réglages (ci-dessous) |
 | `theme/theme.json` + image | thème actif, format unique ADR-005 (`schemaVersion: 1`) ; image référencée par `background.image` |
-| `fonts/<slug>.ttf` | police du thème (Inter embarquée par défaut) |
+| `fonts/<slug>.ttf` | police du thème téléchargé (Inter embarquée sinon) |
 | `sounds/<id>.wav` | son de touche du thème |
 
 ```json
@@ -58,7 +58,10 @@ modification a changé.
 L'application écrit chaque fichier dans un fichier temporaire puis le renomme, et `theme.json` en
 dernier : le clavier ne lit jamais un thème à moitié copié. Les thèmes inclus dans l'application
 (ADR-023) viennent de `mobile/assets/starter-themes` ; « Mes thèmes » ou l'onboarding les copient
-dans `theme/` (avec l'image et le son), en supprimant l'image du thème précédent.
+dans `theme/` (avec l'image et le son). Un thème téléchargé (ADR-027) est copié depuis
+`files/themes/<slug>/` : son fond dans `theme/`, son son dans `sounds/`, sa police dans `fonts/`.
+Après chaque copie, l'image, le son et la police du thème précédent sont supprimés. Revenir au
+thème « Automatique » (ou supprimer le thème appliqué) vide `theme/`, `sounds/` et `fonts/`.
 
 Données propres au clavier : mots appris dans `noBackupFilesDir/keyboard/learned-words.txt`, langue
 courante dans les préférences `kz_keyboard_state`.

@@ -63,8 +63,14 @@ Modèle de données : [`docs/data-model.md`](docs/data-model.md).
 ```powershell
 cd mobile
 flutter pub get
-flutter run --flavor dev
+flutter run --flavor dev --dart-define-from-file=env/dev.json
 ```
+
+`env/dev.json` (créé par `npm run env`) donne à l'application l'adresse du serveur local et sa clé
+publique. Sans ce fichier, l'application fonctionne avec ses 6 thèmes inclus et affiche
+« Catalogue indisponible ». L'adresse `10.0.2.2` ne vaut que pour l'émulateur : pour un téléphone
+branché en USB, lancer `adb reverse tcp:8000 tcp:8000` et mettre `http://localhost:8000` dans
+`env/dev.json`.
 
 Version de production (sans aucun code de simulation) :
 
