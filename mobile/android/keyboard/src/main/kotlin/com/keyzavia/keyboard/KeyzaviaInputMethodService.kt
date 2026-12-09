@@ -523,11 +523,12 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
             main.post {
                 if (state.panel != Panel.STICKERS) return@post
                 stickerPacks = packs
-                stickerTabs = firstTabs + tabs
+                // Without packs there is nothing to pick from: no tabs, only the message.
+                stickerTabs = if (packs.isEmpty()) emptyList() else firstTabs + tabs
                 tab = when {
                     stickerItems(store.favorites().stickers).isNotEmpty() -> FAVORITES_TAB
                     stickerItems(recentStickers.items).isNotEmpty() -> RECENT_TAB
-                    else -> FIRST_PACK_TAB.coerceAtMost(stickerTabs.size - 1)
+                    else -> FIRST_PACK_TAB
                 }
                 showPanel()
             }
