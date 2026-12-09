@@ -238,7 +238,7 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         feedback.configure(
             soundFile = soundId?.let(store::soundFile),
             volume = if (sound) settings.soundVolume * soundVolume else 0f,
-            vibrationIntensity = if (vibrate) settings.vibrationIntensity ?: theme.hapticsIntensity ?: DEFAULT_VIBRATION else null,
+            vibrationIntensity = if (vibrate) settings.vibrationIntensity ?: theme.hapticsIntensity ?: KeyFeedback.DEFAULT_VIBRATION else null,
         )
         render()
     }
@@ -698,7 +698,6 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
     }
 
     private companion object {
-        const val DEFAULT_VIBRATION = 0.5f
         const val FAVORITES_TAB = 0
         const val RECENT_TAB = 1
         const val FIRST_GROUP_TAB = 2

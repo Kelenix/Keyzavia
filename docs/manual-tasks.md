@@ -140,6 +140,10 @@
      (ADR-035). Noter pour chaque application si le sticker arrive directement dans la conversation
      ou passe par l'écran de partage. L'émulateur n'a que Google Messages, où l'insertion directe
      fonctionne.
+  6. Dans Créer : faire un thème avec une vraie photo prise par le téléphone (grande, en portrait),
+     la recadrer, l'enregistrer et l'appliquer (ADR-038). Le sélecteur de photos change selon la
+     version d'Android et la marque.
 - **Coût** : aucun.
 - **Vérification** : le test `opensAsFastAsTheSystemKeyboard` passe sur le téléphone avec une
-  ouverture médiane inférieure à 300 ms ; un sticker part dans chacune des applications essayées.
+  ouverture médiane inférieure à 300 ms ; un sticker part dans chacune des applications essayées ;
+  la photo du thème créé apparaît droite et bien cadrée dans le clavier.

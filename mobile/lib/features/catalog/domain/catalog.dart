@@ -337,6 +337,7 @@ class Catalog {
     this.stickerPacks = const [],
     this.fonts = const [],
     this.sounds = const [],
+    this.settings = const {},
   });
 
   /// Rows as the server returns them (catalog_repository.dart), also the format of the cache.
@@ -352,6 +353,7 @@ class Catalog {
       stickerPacks: rows('sticker_packs').map(CatalogStickerPack.fromJson).toList(),
       fonts: rows('fonts').map(CatalogFont.fromJson).toList(),
       sounds: rows('sounds').map(CatalogSound.fromJson).toList(),
+      settings: {for (final row in rows('settings')) row['key']! as String: row['value']},
     );
   }
 
@@ -369,6 +371,9 @@ class Catalog {
   final List<CatalogStickerPack> stickerPacks;
   final List<CatalogFont> fonts;
   final List<CatalogSound> sounds;
+
+  /// Public settings of the back-office (§15.6) by key, e.g. `free_limits`.
+  final Map<String, Object?> settings;
 
   late final Map<String, CatalogTheme> _byId = {for (final theme in themes) theme.id: theme};
   late final Map<String, CatalogTheme> _bySlug = {for (final theme in themes) theme.slug: theme};

@@ -77,7 +77,9 @@ dernier : le clavier ne lit jamais un thème à moitié copié. Les thèmes incl
 (ADR-023) viennent de `mobile/assets/starter-themes` ; « Mes thèmes » ou l'onboarding les copient
 dans `theme/` (avec l'image et le son). Un thème téléchargé (ADR-027) est copié depuis
 `files/themes/<slug>/` : son fond dans `theme/`, son son dans `sounds/`, sa police dans `fonts/`.
-Après chaque copie, l'image, le son et la police du thème précédent sont supprimés. Revenir au
+Un thème créé dans le Studio (ADR-038) est copié depuis `files/studio/<id>/` : `theme.json` est
+écrit par l'application, `background.jpg` copié s'il a une photo. Après chaque copie, l'image, le
+son et la police du thème précédent sont supprimés. Revenir au
 thème « Automatique » (ou supprimer le thème appliqué) vide `theme/`, `sounds/` et `fonts/`.
 
 Données propres au clavier, dans `noBackupFilesDir/keyboard/` (exclu des sauvegardes) : mots appris
@@ -104,6 +106,15 @@ L'application Flutter (`lib/core/platform/keyboard_bridge.dart`) demande à Andr
 | `playSound` | fait écouter un son de touche dans l'écran Sons (lecteur de l'application, pas du clavier) |
 | `hasGlyphs` | dit quels emojis la police du téléphone sait dessiner ; les autres sont masqués, comme dans le clavier |
 | `dictionaryLicense` | avis et licence Apache 2.0 des dictionnaires, affichés dans À propos › Licences |
+| `pickPhoto` | Studio : ouvre le sélecteur de photos d'Android (sans permission), copie la photo choisie réduite à 2 048 px et redressée ; rend sa taille, rien si l'utilisateur ferme le sélecteur |
+| `cropPhoto` | Studio : découpe une partie de la photo et l'agrandit ou la réduit à la taille du clavier (JPEG) |
+| `renderTheme` | Studio : dessine un thème avec la vue du clavier et l'enregistre en PNG de 540 px de large |
+
+Le Studio affiche aussi la vue du clavier dans l'application (`PlatformView`
+`keyzavia/keyboard_preview`, `KeyboardPreview.kt`) : même dessin, mêmes sons et vibrations
+(`KeyFeedback`) que le clavier, pour un thème qui n'est pas encore appliqué. Les lettres touchées
+reviennent à l'application par le canal `keyzavia/keyboard_preview/<id>` pour être affichées
+au-dessus ; elles ne sont jamais enregistrées.
 
 Android affiche deux messages quand on active un clavier tiers : un avertissement (« ce clavier
 peut recueillir le texte saisi ») puis une note sur le redémarrage (le clavier ne démarre qu'après
@@ -120,6 +131,8 @@ d'Android ».
   l'utilisateur peut couper l'apprentissage et tout effacer (ADR-034). La recherche d'emojis reste
   en mémoire.
 - Emojis, stickers et texte stylisé ne sont jamais proposés dans un mot de passe ou un code.
+- Les photos du Studio restent dans les fichiers privés de l'application ; elle n'est pas
+  sauvegardée sur Google Drive (`allowBackup="false"`, ADR-038).
 - Garanties vérifiées par `PrivacyTest` à chaque build : aucune API réseau, de journalisation, de
   presse-papiers ou de télémétrie dans le code du clavier ; aucune permission Internet dans son
   manifeste ; seules les dépendances `androidx.core` et `androidx.customview` sont autorisées.

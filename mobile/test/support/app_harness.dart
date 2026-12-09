@@ -21,6 +21,9 @@ import 'package:keyzavia/features/keyboard/data/keyboard_files.dart';
 import 'package:keyzavia/features/keyboard/domain/keyboard_favorites.dart';
 import 'package:keyzavia/features/keyboard/domain/keyboard_settings.dart';
 import 'package:keyzavia/features/onboarding/application/onboarding_provider.dart';
+import 'package:keyzavia/features/studio/application/studio_providers.dart';
+import 'package:keyzavia/features/studio/data/studio_repository.dart';
+import 'package:keyzavia/features/studio/domain/studio_theme.dart';
 import 'package:keyzavia/features/themes/application/theme_providers.dart';
 import 'package:keyzavia/features/themes/domain/starter_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -69,6 +72,26 @@ class FakeKeyboardBridge implements KeyboardBridge {
 
   @override
   Future<String> dictionaryLicense() async => 'NOTICE';
+
+  /// What the photo picker gives next; null as if the user closed it.
+  Size? photo;
+  final cropped = <Rect>[];
+  final rendered = <PreviewTheme>[];
+
+  @override
+  Future<Size?> pickPhoto(String out) async => photo;
+
+  @override
+  Future<bool> cropPhoto(String source, String out, Rect area, Size size) async {
+    cropped.add(area);
+    return true;
+  }
+
+  @override
+  Future<bool> renderTheme(PreviewTheme theme, String out) async {
+    rendered.add(theme);
+    return true;
+  }
 }
 
 /// The shared folder in memory: widget tests cannot wait for real file operations.
@@ -106,6 +129,35 @@ class FakeKeyboardFiles extends KeyboardFiles {
 
   @override
   Future<void> install(String path, File source) async => installed.add(path);
+
+  /// The configuration of the last theme applied from the Studio.
+  Map<String, Object?>? studioConfig;
+
+  @override
+  Future<void> applyStudio(Map<String, Object?> config, Map<String, File> files) async {
+    studioConfig = config;
+    applied = 'studio';
+    installed.addAll(files.keys);
+  }
+}
+
+/// Themes of the Studio in memory.
+class FakeStudioRepository extends StudioRepository {
+  FakeStudioRepository() : super(Directory('unused/studio'));
+
+  final themes = <StudioTheme>[];
+
+  @override
+  Future<List<StudioTheme>> list() async =>
+      [...themes]..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+
+  @override
+  Future<void> save(StudioTheme theme, {File? photo, File? background}) async => themes
+    ..removeWhere((other) => other.id == theme.id)
+    ..add(theme);
+
+  @override
+  Future<void> delete(String id) async => themes.removeWhere((theme) => theme.id == id);
 }
 
 /// The server: [server] is what it returns, null when the phone is offline.
@@ -195,6 +247,7 @@ class AppHarness {
   final files = FakeKeyboardFiles();
   final catalog = FakeCatalogRepository();
   final downloader = FakeContentDownloader();
+  final studio = FakeStudioRepository();
   late final SharedPreferencesWithCache preferences;
 
   Future<void> init({bool onboardingDone = false}) async {
@@ -223,6 +276,7 @@ class AppHarness {
       catalogRepositoryProvider.overrideWithValue(catalog),
       catalogImagesProvider.overrideWithValue(FakeCatalogImages()),
       contentDownloaderProvider.overrideWithValue(downloader),
+      studioRepositoryProvider.overrideWithValue(studio),
       emojiCatalogProvider.overrideWithValue(AsyncData(_emojis)),
       // The real list, read here: assets loaded inside a widget test may never arrive.
       starterThemesProvider.overrideWithValue(

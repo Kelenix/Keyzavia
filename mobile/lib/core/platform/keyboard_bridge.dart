@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -32,6 +34,42 @@ class PlatformInfo {
   final String cacheDirectory;
   final String version;
   final bool hasVibrator;
+}
+
+/// A theme the keyboard draws without it being applied (Studio): its configuration
+/// (shared/theme-schema) and the files it uses. Contract of KeyboardPreviewFactory.show (Android).
+class PreviewTheme {
+  const PreviewTheme({
+    required this.config,
+    required this.language,
+    this.background,
+    this.font,
+    this.sound,
+  });
+
+  final Map<String, Object?> config;
+
+  /// Keyboard language code: its layout and the name on the space bar.
+  final String language;
+  final String? background;
+  final String? font;
+  final String? sound;
+
+  Map<String, Object?> toMap() => {
+    'theme': jsonEncode(config),
+    'background': background,
+    'font': font,
+    'sound': sound,
+    'language': language,
+  };
+
+  /// Equal when the keyboard would draw the same thing: the preview is then left as it is.
+  @override
+  bool operator ==(Object other) =>
+      other is PreviewTheme && jsonEncode(toMap()) == jsonEncode(other.toMap());
+
+  @override
+  int get hashCode => jsonEncode(toMap()).hashCode;
 }
 
 /// The app's side of the bridge to Android (android/app/.../KeyboardChannel.kt).
@@ -83,6 +121,41 @@ class KeyboardBridge {
   /// Notice and license of the keyboard's dictionaries (Apache 2.0), for the About screen.
   Future<String> dictionaryLicense() async =>
       await _channel.invokeMethod<String>('dictionaryLicense') ?? '';
+
+  /// Android's photo picker, which needs no permission. The chosen photo is copied to [out]
+  /// (JPEG, upright, at most 2048 pixels long) and stays on the phone. Null if the user chose
+  /// nothing; [UnreadablePhoto] if Android cannot read the file.
+  Future<Size?> pickPhoto(String out) async {
+    final size = await _channel.invokeMapMethod<String, int>('pickPhoto', {'out': out});
+    if (size == null) return null;
+    if (size.isEmpty) throw const UnreadablePhoto();
+    return Size(size['width']!.toDouble(), size['height']!.toDouble());
+  }
+
+  /// Writes the [area] of the photo [source] to [out] (JPEG) at [size] pixels.
+  Future<bool> cropPhoto(String source, String out, Rect area, Size size) async =>
+      await _channel.invokeMethod<bool>('cropPhoto', {
+        'source': source,
+        'out': out,
+        // Edges rounded, not the size: the part never reaches past the photo.
+        'left': area.left.round(),
+        'top': area.top.round(),
+        'width': area.right.round() - area.left.round(),
+        'height': area.bottom.round() - area.top.round(),
+        'outWidth': size.width.round(),
+        'outHeight': size.height.round(),
+      }) ??
+      false;
+
+  /// Draws [theme] with the keyboard itself to [out]: a PNG 540 pixels wide, like the catalog
+  /// thumbnails. False if the keyboard cannot read the theme.
+  Future<bool> renderTheme(PreviewTheme theme, String out) async =>
+      await _channel.invokeMethod<bool>('renderTheme', {...theme.toMap(), 'out': out}) ?? false;
+}
+
+/// A photo Android cannot decode (damaged, or a format the phone does not know).
+class UnreadablePhoto implements Exception {
+  const UnreadablePhoto();
 }
 
 final keyboardBridgeProvider = Provider<KeyboardBridge>((ref) => const KeyboardBridge());

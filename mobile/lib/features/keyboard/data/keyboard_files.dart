@@ -70,6 +70,13 @@ class KeyboardFiles {
           File('${theme.directory.path}/$file').readAsBytes(),
   });
 
+  /// Copies a theme made in the Studio: its [config] and the [files] it uses (background, font,
+  /// sound), by their path in the shared folder.
+  Future<void> applyStudio(Map<String, Object?> config, Map<String, File> files) => _apply({
+    for (final MapEntry(key: path, value: file) in files.entries) path: file.readAsBytes,
+    'theme/theme.json': () async => utf8.encode(jsonEncode(config)),
+  });
+
   /// Back to the keyboard's own default theme, which follows the phone's light or dark mode and
   /// needs neither sound nor font file: those of the previous theme go too.
   Future<void> resetTheme() async {

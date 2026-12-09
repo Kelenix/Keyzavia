@@ -5,6 +5,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 ## [Non publié]
 
 ### Ajouté
+- Keyzavia Studio (onglet Créer) : thème personnel à partir d'une photo, d'une couleur ou d'un
+  dégradé ; recadrage, luminosité, couleurs, forme et transparence des touches, bordure, ombre,
+  effet à l'appui, police, son et vibration. Le vrai clavier montre chaque réglage en direct et
+  s'essaie dans l'éditeur. Enregistrer, appliquer, modifier ou supprimer ; « Mes créations » dans
+  Mes thèmes. Version gratuite : 3 thèmes, dégradés de 2 couleurs, 3 formes, effets simples.
+- Les photos du Studio sont choisies sans autorisation d'accès à la galerie et ne quittent jamais
+  le téléphone ; l'application n'est plus sauvegardée sur Google Drive.
 - Emojis : écran Emojis (catégories, recherche en français, anglais et italien, tons de peau,
   favoris) et panneau emoji du clavier (Favoris, Récents, 9 catégories, tons de peau par appui
   long, recherche). Seuls les emojis que le téléphone sait dessiner sont proposés.

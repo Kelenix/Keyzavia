@@ -87,13 +87,7 @@ class KeyboardStore(private val context: Context) {
         return typefaces.getOrPut("$slug@${file.lastModified()}") { load(slug, file) }
     }
 
-    private fun load(slug: String, file: File): Typeface = runCatching {
-        if (slug != "inter" && file.isFile) {
-            Typeface.createFromFile(file)
-        } else {
-            Typeface.createFromAsset(context.assets, "flutter_assets/assets/fonts/Inter-Regular.ttf")
-        }
-    }.getOrDefault(Typeface.DEFAULT)
+    private fun load(slug: String, file: File): Typeface = typefaceOf(context, file.takeIf { slug != "inter" })
 
     /** Key sound of a catalog sound pack, copied by the app. */
     fun soundFile(id: String): File? = File(root, "sounds/$id.wav").takeIf { it.isFile }
@@ -121,6 +115,15 @@ class KeyboardStore(private val context: Context) {
     private fun File.stamp(): Long = if (isFile) lastModified() else -1L
 
     companion object {
+        /** A catalog font file, else Inter, which ships with the app (its Flutter assets). */
+        fun typefaceOf(context: Context, file: File?): Typeface = runCatching {
+            if (file != null && file.isFile) {
+                Typeface.createFromFile(file)
+            } else {
+                Typeface.createFromAsset(context.assets, "flutter_assets/assets/fonts/Inter-Regular.ttf")
+            }
+        }.getOrDefault(Typeface.DEFAULT)
+
         /** The folder the app writes for the keyboard. */
         fun directoryOf(context: Context) = File(context.filesDir, "keyboard")
 

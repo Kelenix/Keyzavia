@@ -287,5 +287,109 @@
     "placeholders": {
       "name": {"type": "String"}
     }
-  }
+  },
+  "studioIntroTitle": "Create your own keyboard",
+  "studioIntro": "From a photo, a color or a gradient. Your photos stay on your phone.",
+  "studioCreate": "Create a theme",
+  "studioCount": "{count} of {limit} themes created with the free version",
+  "@studioCount": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "limit": {"type": "int"}
+    }
+  },
+  "studioLimitTitle": "Limit reached",
+  "studioLimitMessage": "The free version lets you create {limit} themes. Delete one to create another. Keyzavia Plus lets you create as many as you like.",
+  "@studioLimitMessage": {
+    "placeholders": {
+      "limit": {"type": "int"}
+    }
+  },
+  "studioNewTheme": "New theme",
+  "studioDefaultName": "My theme {number}",
+  "@studioDefaultName": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "studioMyCreations": "My creations",
+  "studioBackground": "Background",
+  "studioColors": "Colors",
+  "studioKeys": "Keys",
+  "studioFont": "Font",
+  "studioSound": "Sounds and vibration",
+  "studioPhoto": "Photo",
+  "studioColor": "Color",
+  "studioGradient": "Gradient",
+  "studioChoosePhoto": "Choose a photo",
+  "studioChangePhoto": "Change photo",
+  "studioReframe": "Reframe",
+  "studioReframeHint": "Move the photo and zoom with two fingers: the frame shows what the keyboard will display.",
+  "studioPhotoPrivate": "Your photo stays on your phone: it is never sent anywhere.",
+  "studioPhotoUnreadable": "This photo cannot be read. Choose another one.",
+  "studioBrightness": "Brightness",
+  "studioGradientColor": "Color {number}",
+  "@studioGradientColor": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "studioAddColor": "Add a color",
+  "studioLinear": "Linear",
+  "studioRadial": "Radial",
+  "studioAngle": "Direction",
+  "studioKeyColor": "Keys",
+  "studioTextColor": "Letters",
+  "studioSpecialKeyColor": "Special keys",
+  "studioAccentColor": "Accent",
+  "studioShape": "Key shape",
+  "shapeRounded": "Rounded",
+  "shapeSquare": "Square",
+  "shapePill": "Pill",
+  "shapeSoft": "Soft",
+  "shapeCircle": "Circle",
+  "shapeOutline": "Outline",
+  "shapeUnderline": "Underline",
+  "shapeBubble": "Bubble",
+  "studioTransparency": "Key transparency",
+  "studioBorder": "Border",
+  "studioBorderColor": "Border color",
+  "studioNone": "None",
+  "studioShadow": "Shadow",
+  "studioEffect": "Press effect",
+  "effectPop": "Pop",
+  "effectGlow": "Glow",
+  "effectRipple": "Ripple",
+  "studioNoSound": "No sound",
+  "studioVolume": "Volume",
+  "studioVibration": "Vibration",
+  "studioVibrationStrength": "Vibration strength",
+  "studioTryKeys": "Tap the letters to try your keyboard",
+  "studioSave": "Save",
+  "studioApply": "Apply",
+  "studioApplied": "Applied",
+  "studioName": "Theme name",
+  "studioSaved": "Theme saved",
+  "studioApplyNow": "Do you want to use this theme in the keyboard now?",
+  "studioDiscardTitle": "Leave without saving?",
+  "studioDiscardMessage": "Your changes will be lost.",
+  "studioKeepEditing": "Keep editing",
+  "studioDiscard": "Leave",
+  "studioDeleteConfirm": "Delete “{name}”? The theme and its photo will be erased from your phone.",
+  "@studioDeleteConfirm": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "colorNumber": "Color {number} of {total}",
+  "@colorNumber": {
+    "placeholders": {
+      "number": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "studioFontOverridden": "The font chosen in Fonts replaces the theme's font in the keyboard.",
+  "studioUseThemeFont": "Use the theme's font",
+  "studioSoundOverridden": "The sound chosen in Sounds replaces the theme's sound in the keyboard.",
+  "studioUseThemeSound": "Use the theme's sound"
 }

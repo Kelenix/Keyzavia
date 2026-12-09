@@ -3,7 +3,9 @@
          uses the network (H15, checked by PrivacyTest). -->
     <uses-permission android:name="android.permission.INTERNET"/>
 
+    <!-- No backup to Google Drive: the Studio's photos stay on the phone (INTAKE §9, ADR-038). -->
     <application
+        android:allowBackup="false"
         android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"

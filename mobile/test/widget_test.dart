@@ -113,7 +113,9 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
 
-    ProviderScope.containerOf(tester.element(find.byType(NavigationBar))).read(routerProvider).go('/themes/nowhere');
+    ProviderScope.containerOf(
+      tester.element(find.byType(NavigationBar)),
+    ).read(routerProvider).go('/themes/nowhere');
     await tester.pumpAndSettle();
     expect(find.text('Search for a theme'), findsOneWidget);
   });

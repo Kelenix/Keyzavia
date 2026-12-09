@@ -18,6 +18,7 @@ import '../features/profile/presentation/profile_screen.dart';
 import '../features/shell/presentation/app_shell.dart';
 import '../features/sounds/presentation/sounds_screen.dart';
 import '../features/stickers/presentation/stickers_screen.dart';
+import '../features/studio/presentation/studio_editor_screen.dart';
 import '../features/studio/presentation/studio_screen.dart';
 import '../features/support/presentation/support_screen.dart';
 
@@ -43,6 +44,10 @@ abstract final class Routes {
   static const fonts = '/fonts';
   static const sounds = '/sounds';
   static String stickerPackOf(String slug) => '$stickers/$slug';
+
+  /// The Studio's editor, for a new theme or one made before.
+  static const studioNew = '/studio/new';
+  static String studioOf(String id) => '/studio/$id';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -93,6 +98,13 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => StickerPackScreen(slug: state.pathParameters['slug']!),
           ),
         ],
+      ),
+      GoRoute(
+        path: '/studio/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return StudioEditorScreen(id: id == 'new' ? null : id);
+        },
       ),
       GoRoute(path: Routes.fonts, builder: (context, state) => const FontsScreen()),
       GoRoute(path: Routes.sounds, builder: (context, state) => const SoundsScreen()),

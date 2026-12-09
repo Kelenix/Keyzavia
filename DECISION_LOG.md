@@ -7,6 +7,70 @@
 
 ---
 
+## ADR-039 — Studio : limites gratuites lues dans `app_settings`, réglages « avancés » définis
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : product-manager)
+- **Contexte** : H6 limite la version gratuite du Studio à 3 thèmes, 2 couleurs de dégradé,
+  3 formes de touches et aucun effet avancé. Keyzavia Plus (Inc-10) n'existe pas encore et le
+  back-office (Inc-8) doit pouvoir changer ces valeurs sans nouvelle version de l'application.
+- **Décision** : l'application lit `free_limits` dans `app_settings`, téléchargé avec le
+  catalogue (valeurs de H6 si le catalogue n'a jamais été reçu) : `customThemes` (3),
+  `gradientColors` (2), `keyShapes` (arrondie, carrée, pilule), `advancedEffects` (faux),
+  `radialGradients` (faux, clé facultative). Sont « avancés » les effets Halo et Onde ; Aucun et
+  Rebond restent libres. Le dégradé circulaire suit les dégradés multicolores. Un réglage réservé
+  porte le badge Plus et explique « Inclus avec Keyzavia Plus » ; il ne s'enregistre pas. La limite
+  de thèmes est vérifiée en touchant « Créer un thème » et de nouveau à l'enregistrement. Couleurs,
+  transparence, bordure, ombre, luminosité, police gratuite, son et vibration sont libres.
+- **Alternatives écartées** : valeurs écrites en dur (un changement de limite demanderait une
+  nouvelle version) ; tout débloquer jusqu'à l'Inc-10 (le parcours gratuit ne serait pas testé).
+- **Conséquences** : l'Inc-10 n'aura qu'à lever ces limites pour un abonné. Un thème créé reste
+  utilisable même si les limites baissent ensuite. Les polices et sons premium du Studio suivent
+  les mêmes droits que dans Polices et Sons (ADR-036).
+- **Impact** : fonctionnel, financier (faible).
+
+---
+
+## ADR-038 — Studio : aperçu par le vrai clavier, photos qui ne quittent jamais le téléphone
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : mobile-architect)
+- **Contexte** : INTAKE §9 décrit 12 étapes (photo, couleur ou dégradé → recadrage → luminosité →
+  couleurs → forme → transparence → bordures → police → sons et vibrations → essai → enregistrer
+  → appliquer). Exigence : « Ne jamais transmettre une photo personnelle sans consentement
+  explicite » ; H11 : les thèmes du Studio restent sur l'appareil.
+- **Décision** :
+  - **Aperçu** : la vue Kotlin du clavier elle-même (`KeyboardPreview`) est affichée dans
+    l'éditeur par une `PlatformView` (`keyzavia/keyboard_preview`). Chaque réglage s'y voit
+    aussitôt, les touches s'essaient (texte affiché au-dessus, gardé en mémoire, jamais
+    enregistré), le son et la vibration du thème jouent. L'image du thème (`picture.png`,
+    540 px comme le catalogue) est dessinée par cette même vue à l'enregistrement.
+  - **Photo** : sélecteur de photos d'Android (`ACTION_PICK_IMAGES`, sinon
+    `ACTION_GET_CONTENT`), **sans aucune permission** : l'application ne voit que la photo choisie.
+    Elle est copiée réduite (2 048 px au plus, redressée selon l'EXIF), puis recadrée en JPEG à la
+    taille du clavier par Android. Aucun code du Studio n'utilise le réseau.
+  - **Rangement** : un dossier par thème dans les fichiers privés (`files/studio/<id>/` :
+    `studio.json` écrit en dernier, `photo.jpg`, `background.jpg`, `picture.png`) ; les
+    brouillons dans le cache, effacés en quittant l'éditeur. Appliquer copie `background.jpg` et
+    `theme.json` (format ADR-005) dans le dossier du clavier, comme un thème téléchargé.
+  - **Sauvegarde** : `android:allowBackup="false"` : ni les photos ni les autres données de
+    l'application ne partent dans la sauvegarde Google Drive.
+- **Alternatives écartées** : aperçu redessiné en Flutter (deux rendus à garder identiques, l'essai
+  des touches et du son impossible) ; permission `READ_MEDIA_IMAGES` (accès à toute la galerie,
+  inutile) ; recadrage en Dart (décodage lent et gourmand en mémoire pour une grande photo) ;
+  sauvegarde Google en excluant seulement le Studio (règles différentes selon les versions
+  d'Android, facile à casser).
+- **Conséquences** : après une réinstallation, les réglages et les thèmes créés sont perdus ;
+  le transfert d'appareil à appareil d'Android 12+ peut encore copier les données vers le nouveau
+  téléphone de l'utilisateur (sans serveur). L'aperçu n'existe que sur Android (iOS hors MVP). La
+  police et le son choisis dans Polices et Sons passent toujours avant ceux du thème (ADR-036) : le
+  Studio le signale et propose de revenir à ceux du thème.
+- **Impact** : légal (confidentialité), fonctionnel.
+
+---
+
 ## ADR-037 — Aperçus des thèmes : clavier français et vraie barre d'outils
 
 - **Date** : 2026-12-09

@@ -41,6 +41,7 @@ class CatalogRepository {
       stickerPacks,
       fonts,
       sounds,
+      settings,
     ] = await Future.wait<Object?>([
       client.from('categories').select('slug,name,icon').order('position'),
       client.from('themes').select(_themeColumns).order('position'),
@@ -61,6 +62,8 @@ class CatalogRepository {
           .from('sounds')
           .select('id,slug,name,access_type,size_bytes,duration_ms')
           .order('position'),
+      // Only the public settings are readable (RLS): free limits, ads, rewards...
+      client.from('app_settings').select('key,value'),
     ]);
     final rows = <String, Object?>{
       'fetchedAt': DateTime.now().toUtc().toIso8601String(),
@@ -71,6 +74,7 @@ class CatalogRepository {
       'sticker_packs': stickerPacks,
       'fonts': fonts,
       'sounds': sounds,
+      'settings': settings,
     };
     final catalog = Catalog.fromJson(rows); // Checked before it replaces the saved copy.
     await writeAtomically(cacheFile, utf8.encode(jsonEncode(rows)));

@@ -19,10 +19,11 @@ import io.flutter.plugin.common.MethodChannel
 /**
  * What the Flutter app needs from Android about its keyboard (lib/core/platform/keyboard_bridge.dart):
  * whether it is enabled and selected, the system screens to change that, the folders and free space,
- * and a key sound played once in the Sounds screen.
+ * a key sound played once in the Sounds screen, and the pictures of the Studio.
  */
 class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCallHandler {
     private val inputMethods = activity.getSystemService(InputMethodManager::class.java)
+    val pictures = StudioPictures(activity)
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
@@ -54,6 +55,9 @@ class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCall
             "dictionaryLicense" -> result.success(
                 activity.assets.open("keyboard/dictionaries/NOTICE.txt").bufferedReader().use { it.readText() },
             )
+            "pickPhoto" -> pictures.pick(call, result)
+            "cropPhoto" -> pictures.crop(call, result)
+            "renderTheme" -> pictures.render(call, result)
             else -> result.notImplemented()
         }
     }

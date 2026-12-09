@@ -1305,6 +1305,438 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Listen to {name}'**
   String playSound(String name);
+
+  /// No description provided for @studioIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your own keyboard'**
+  String get studioIntroTitle;
+
+  /// No description provided for @studioIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'From a photo, a color or a gradient. Your photos stay on your phone.'**
+  String get studioIntro;
+
+  /// No description provided for @studioCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a theme'**
+  String get studioCreate;
+
+  /// No description provided for @studioCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {limit} themes created with the free version'**
+  String studioCount(int count, int limit);
+
+  /// No description provided for @studioLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit reached'**
+  String get studioLimitTitle;
+
+  /// No description provided for @studioLimitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The free version lets you create {limit} themes. Delete one to create another. Keyzavia Plus lets you create as many as you like.'**
+  String studioLimitMessage(int limit);
+
+  /// No description provided for @studioNewTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'New theme'**
+  String get studioNewTheme;
+
+  /// No description provided for @studioDefaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'My theme {number}'**
+  String studioDefaultName(int number);
+
+  /// No description provided for @studioMyCreations.
+  ///
+  /// In en, this message translates to:
+  /// **'My creations'**
+  String get studioMyCreations;
+
+  /// No description provided for @studioBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get studioBackground;
+
+  /// No description provided for @studioColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Colors'**
+  String get studioColors;
+
+  /// No description provided for @studioKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys'**
+  String get studioKeys;
+
+  /// No description provided for @studioFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Font'**
+  String get studioFont;
+
+  /// No description provided for @studioSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds and vibration'**
+  String get studioSound;
+
+  /// No description provided for @studioPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get studioPhoto;
+
+  /// No description provided for @studioColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get studioColor;
+
+  /// No description provided for @studioGradient.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradient'**
+  String get studioGradient;
+
+  /// No description provided for @studioChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get studioChoosePhoto;
+
+  /// No description provided for @studioChangePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get studioChangePhoto;
+
+  /// No description provided for @studioReframe.
+  ///
+  /// In en, this message translates to:
+  /// **'Reframe'**
+  String get studioReframe;
+
+  /// No description provided for @studioReframeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the photo and zoom with two fingers: the frame shows what the keyboard will display.'**
+  String get studioReframeHint;
+
+  /// No description provided for @studioPhotoPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo stays on your phone: it is never sent anywhere.'**
+  String get studioPhotoPrivate;
+
+  /// No description provided for @studioPhotoUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo cannot be read. Choose another one.'**
+  String get studioPhotoUnreadable;
+
+  /// No description provided for @studioBrightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get studioBrightness;
+
+  /// No description provided for @studioGradientColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color {number}'**
+  String studioGradientColor(int number);
+
+  /// No description provided for @studioAddColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a color'**
+  String get studioAddColor;
+
+  /// No description provided for @studioLinear.
+  ///
+  /// In en, this message translates to:
+  /// **'Linear'**
+  String get studioLinear;
+
+  /// No description provided for @studioRadial.
+  ///
+  /// In en, this message translates to:
+  /// **'Radial'**
+  String get studioRadial;
+
+  /// No description provided for @studioAngle.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get studioAngle;
+
+  /// No description provided for @studioKeyColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys'**
+  String get studioKeyColor;
+
+  /// No description provided for @studioTextColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters'**
+  String get studioTextColor;
+
+  /// No description provided for @studioSpecialKeyColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Special keys'**
+  String get studioSpecialKeyColor;
+
+  /// No description provided for @studioAccentColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent'**
+  String get studioAccentColor;
+
+  /// No description provided for @studioShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Key shape'**
+  String get studioShape;
+
+  /// No description provided for @shapeRounded.
+  ///
+  /// In en, this message translates to:
+  /// **'Rounded'**
+  String get shapeRounded;
+
+  /// No description provided for @shapeSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Square'**
+  String get shapeSquare;
+
+  /// No description provided for @shapePill.
+  ///
+  /// In en, this message translates to:
+  /// **'Pill'**
+  String get shapePill;
+
+  /// No description provided for @shapeSoft.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft'**
+  String get shapeSoft;
+
+  /// No description provided for @shapeCircle.
+  ///
+  /// In en, this message translates to:
+  /// **'Circle'**
+  String get shapeCircle;
+
+  /// No description provided for @shapeOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline'**
+  String get shapeOutline;
+
+  /// No description provided for @shapeUnderline.
+  ///
+  /// In en, this message translates to:
+  /// **'Underline'**
+  String get shapeUnderline;
+
+  /// No description provided for @shapeBubble.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubble'**
+  String get shapeBubble;
+
+  /// No description provided for @studioTransparency.
+  ///
+  /// In en, this message translates to:
+  /// **'Key transparency'**
+  String get studioTransparency;
+
+  /// No description provided for @studioBorder.
+  ///
+  /// In en, this message translates to:
+  /// **'Border'**
+  String get studioBorder;
+
+  /// No description provided for @studioBorderColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Border color'**
+  String get studioBorderColor;
+
+  /// No description provided for @studioNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get studioNone;
+
+  /// No description provided for @studioShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Shadow'**
+  String get studioShadow;
+
+  /// No description provided for @studioEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Press effect'**
+  String get studioEffect;
+
+  /// No description provided for @effectPop.
+  ///
+  /// In en, this message translates to:
+  /// **'Pop'**
+  String get effectPop;
+
+  /// No description provided for @effectGlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Glow'**
+  String get effectGlow;
+
+  /// No description provided for @effectRipple.
+  ///
+  /// In en, this message translates to:
+  /// **'Ripple'**
+  String get effectRipple;
+
+  /// No description provided for @studioNoSound.
+  ///
+  /// In en, this message translates to:
+  /// **'No sound'**
+  String get studioNoSound;
+
+  /// No description provided for @studioVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get studioVolume;
+
+  /// No description provided for @studioVibration.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get studioVibration;
+
+  /// No description provided for @studioVibrationStrength.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration strength'**
+  String get studioVibrationStrength;
+
+  /// No description provided for @studioTryKeys.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the letters to try your keyboard'**
+  String get studioTryKeys;
+
+  /// No description provided for @studioSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get studioSave;
+
+  /// No description provided for @studioApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get studioApply;
+
+  /// No description provided for @studioApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get studioApplied;
+
+  /// No description provided for @studioName.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme name'**
+  String get studioName;
+
+  /// No description provided for @studioSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme saved'**
+  String get studioSaved;
+
+  /// No description provided for @studioApplyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you want to use this theme in the keyboard now?'**
+  String get studioApplyNow;
+
+  /// No description provided for @studioDiscardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get studioDiscardTitle;
+
+  /// No description provided for @studioDiscardMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes will be lost.'**
+  String get studioDiscardMessage;
+
+  /// No description provided for @studioKeepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get studioKeepEditing;
+
+  /// No description provided for @studioDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get studioDiscard;
+
+  /// No description provided for @studioDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”? The theme and its photo will be erased from your phone.'**
+  String studioDeleteConfirm(String name);
+
+  /// No description provided for @colorNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Color {number} of {total}'**
+  String colorNumber(int number, int total);
+
+  /// No description provided for @studioFontOverridden.
+  ///
+  /// In en, this message translates to:
+  /// **'The font chosen in Fonts replaces the theme\'s font in the keyboard.'**
+  String get studioFontOverridden;
+
+  /// No description provided for @studioUseThemeFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the theme\'s font'**
+  String get studioUseThemeFont;
+
+  /// No description provided for @studioSoundOverridden.
+  ///
+  /// In en, this message translates to:
+  /// **'The sound chosen in Sounds replaces the theme\'s sound in the keyboard.'**
+  String get studioSoundOverridden;
+
+  /// No description provided for @studioUseThemeSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the theme\'s sound'**
+  String get studioUseThemeSound;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

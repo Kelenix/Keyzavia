@@ -10,13 +10,15 @@ import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/presentation/catalog_widgets.dart';
 import '../../content/domain/downloaded_content.dart';
 import '../../content/presentation/content_widgets.dart';
+import '../../studio/application/studio_providers.dart';
+import '../../studio/presentation/studio_screen.dart';
 import '../../themes/application/theme_providers.dart';
 import '../../themes/domain/starter_theme.dart';
 import '../../themes/presentation/starter_theme_grid.dart';
 import '../../themes/presentation/theme_tile.dart';
 
-/// My themes and Favorites (INTAKE §11): the themes on the phone, usable offline, and the
-/// catalog themes marked with a heart. Themes created in the Studio join them with Inc-7.
+/// My themes and Favorites (INTAKE §11): the themes on the phone, usable offline (made in the
+/// Studio, downloaded, included), and the catalog themes marked with a heart.
 class MyThemesScreen extends StatelessWidget {
   const MyThemesScreen({super.key});
 
@@ -63,9 +65,24 @@ class _OnPhone extends ConsumerWidget {
     final applied = ref.watch(appliedThemeProvider);
     final downloaded = ref.watch(downloadedThemesProvider).value ?? const [];
     final notifier = ref.read(appliedThemeProvider.notifier);
+    final created = ref.watch(studioThemesProvider).value ?? const [];
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
+        if (created.isNotEmpty) ...[
+          SectionHeader(l10n.studioMyCreations),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: StudioThemeGrid(
+              created,
+              onTap: (theme) => runContentAction(
+                context,
+                () => ref.read(studioThemesProvider.notifier).apply(theme),
+                done: l10n.themeApplied,
+              ),
+            ),
+          ),
+        ],
         SectionHeader(l10n.downloadedThemes),
         if (downloaded.isEmpty)
           Padding(

@@ -74,6 +74,11 @@ class KeyFeedback(context: Context) {
         }
     }
 
+    companion object {
+        /** When neither the user nor the theme chose a vibration strength. */
+        const val DEFAULT_VIBRATION = 0.5f
+    }
+
     fun release() {
         soundPool?.release()
         soundPool = null

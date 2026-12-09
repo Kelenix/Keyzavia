@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,6 +41,13 @@ class AppliedThemeNotifier extends Notifier<String?> {
     await ref.read(keyboardFilesProvider).applyDownloaded(theme);
     await ref.read(preferencesProvider).setString(_key, theme.slug);
     state = theme.slug;
+  }
+
+  /// Applies a theme made in the Studio, saved as [key] (studio_providers.dart gathers its files).
+  Future<void> applyStudio(String key, Map<String, Object?> config, Map<String, File> files) async {
+    await ref.read(keyboardFilesProvider).applyStudio(config, files);
+    await ref.read(preferencesProvider).setString(_key, key);
+    state = key;
   }
 
   /// Applies [theme] at once, downloading it first if the phone has no current copy (INTAKE §8.2).

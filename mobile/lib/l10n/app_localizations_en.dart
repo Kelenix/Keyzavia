@@ -687,4 +687,235 @@ class AppLocalizationsEn extends AppLocalizations {
   String playSound(String name) {
     return 'Listen to $name';
   }
+
+  @override
+  String get studioIntroTitle => 'Create your own keyboard';
+
+  @override
+  String get studioIntro => 'From a photo, a color or a gradient. Your photos stay on your phone.';
+
+  @override
+  String get studioCreate => 'Create a theme';
+
+  @override
+  String studioCount(int count, int limit) {
+    return '$count of $limit themes created with the free version';
+  }
+
+  @override
+  String get studioLimitTitle => 'Limit reached';
+
+  @override
+  String studioLimitMessage(int limit) {
+    return 'The free version lets you create $limit themes. Delete one to create another. Keyzavia Plus lets you create as many as you like.';
+  }
+
+  @override
+  String get studioNewTheme => 'New theme';
+
+  @override
+  String studioDefaultName(int number) {
+    return 'My theme $number';
+  }
+
+  @override
+  String get studioMyCreations => 'My creations';
+
+  @override
+  String get studioBackground => 'Background';
+
+  @override
+  String get studioColors => 'Colors';
+
+  @override
+  String get studioKeys => 'Keys';
+
+  @override
+  String get studioFont => 'Font';
+
+  @override
+  String get studioSound => 'Sounds and vibration';
+
+  @override
+  String get studioPhoto => 'Photo';
+
+  @override
+  String get studioColor => 'Color';
+
+  @override
+  String get studioGradient => 'Gradient';
+
+  @override
+  String get studioChoosePhoto => 'Choose a photo';
+
+  @override
+  String get studioChangePhoto => 'Change photo';
+
+  @override
+  String get studioReframe => 'Reframe';
+
+  @override
+  String get studioReframeHint =>
+      'Move the photo and zoom with two fingers: the frame shows what the keyboard will display.';
+
+  @override
+  String get studioPhotoPrivate => 'Your photo stays on your phone: it is never sent anywhere.';
+
+  @override
+  String get studioPhotoUnreadable => 'This photo cannot be read. Choose another one.';
+
+  @override
+  String get studioBrightness => 'Brightness';
+
+  @override
+  String studioGradientColor(int number) {
+    return 'Color $number';
+  }
+
+  @override
+  String get studioAddColor => 'Add a color';
+
+  @override
+  String get studioLinear => 'Linear';
+
+  @override
+  String get studioRadial => 'Radial';
+
+  @override
+  String get studioAngle => 'Direction';
+
+  @override
+  String get studioKeyColor => 'Keys';
+
+  @override
+  String get studioTextColor => 'Letters';
+
+  @override
+  String get studioSpecialKeyColor => 'Special keys';
+
+  @override
+  String get studioAccentColor => 'Accent';
+
+  @override
+  String get studioShape => 'Key shape';
+
+  @override
+  String get shapeRounded => 'Rounded';
+
+  @override
+  String get shapeSquare => 'Square';
+
+  @override
+  String get shapePill => 'Pill';
+
+  @override
+  String get shapeSoft => 'Soft';
+
+  @override
+  String get shapeCircle => 'Circle';
+
+  @override
+  String get shapeOutline => 'Outline';
+
+  @override
+  String get shapeUnderline => 'Underline';
+
+  @override
+  String get shapeBubble => 'Bubble';
+
+  @override
+  String get studioTransparency => 'Key transparency';
+
+  @override
+  String get studioBorder => 'Border';
+
+  @override
+  String get studioBorderColor => 'Border color';
+
+  @override
+  String get studioNone => 'None';
+
+  @override
+  String get studioShadow => 'Shadow';
+
+  @override
+  String get studioEffect => 'Press effect';
+
+  @override
+  String get effectPop => 'Pop';
+
+  @override
+  String get effectGlow => 'Glow';
+
+  @override
+  String get effectRipple => 'Ripple';
+
+  @override
+  String get studioNoSound => 'No sound';
+
+  @override
+  String get studioVolume => 'Volume';
+
+  @override
+  String get studioVibration => 'Vibration';
+
+  @override
+  String get studioVibrationStrength => 'Vibration strength';
+
+  @override
+  String get studioTryKeys => 'Tap the letters to try your keyboard';
+
+  @override
+  String get studioSave => 'Save';
+
+  @override
+  String get studioApply => 'Apply';
+
+  @override
+  String get studioApplied => 'Applied';
+
+  @override
+  String get studioName => 'Theme name';
+
+  @override
+  String get studioSaved => 'Theme saved';
+
+  @override
+  String get studioApplyNow => 'Do you want to use this theme in the keyboard now?';
+
+  @override
+  String get studioDiscardTitle => 'Leave without saving?';
+
+  @override
+  String get studioDiscardMessage => 'Your changes will be lost.';
+
+  @override
+  String get studioKeepEditing => 'Keep editing';
+
+  @override
+  String get studioDiscard => 'Leave';
+
+  @override
+  String studioDeleteConfirm(String name) {
+    return 'Delete “$name”? The theme and its photo will be erased from your phone.';
+  }
+
+  @override
+  String colorNumber(int number, int total) {
+    return 'Color $number of $total';
+  }
+
+  @override
+  String get studioFontOverridden =>
+      'The font chosen in Fonts replaces the theme\'s font in the keyboard.';
+
+  @override
+  String get studioUseThemeFont => 'Use the theme\'s font';
+
+  @override
+  String get studioSoundOverridden =>
+      'The sound chosen in Sounds replaces the theme\'s sound in the keyboard.';
+
+  @override
+  String get studioUseThemeSound => 'Use the theme\'s sound';
 }

@@ -694,4 +694,243 @@ class AppLocalizationsIt extends AppLocalizations {
   String playSound(String name) {
     return 'Ascolta $name';
   }
+
+  @override
+  String get studioIntroTitle => 'Crea la tua tastiera';
+
+  @override
+  String get studioIntro =>
+      'Da una foto, un colore o una sfumatura. Le tue foto restano sul telefono.';
+
+  @override
+  String get studioCreate => 'Crea un tema';
+
+  @override
+  String studioCount(int count, int limit) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'temi creati',
+      one: 'tema creato',
+    );
+    return '$count $_temp0 su $limit con la versione gratuita';
+  }
+
+  @override
+  String get studioLimitTitle => 'Limite raggiunto';
+
+  @override
+  String studioLimitMessage(int limit) {
+    return 'La versione gratuita permette di creare $limit temi. Eliminane uno per crearne un altro. Keyzavia Plus permette di crearne senza limiti.';
+  }
+
+  @override
+  String get studioNewTheme => 'Nuovo tema';
+
+  @override
+  String studioDefaultName(int number) {
+    return 'Il mio tema $number';
+  }
+
+  @override
+  String get studioMyCreations => 'Le mie creazioni';
+
+  @override
+  String get studioBackground => 'Sfondo';
+
+  @override
+  String get studioColors => 'Colori';
+
+  @override
+  String get studioKeys => 'Tasti';
+
+  @override
+  String get studioFont => 'Carattere';
+
+  @override
+  String get studioSound => 'Suoni e vibrazione';
+
+  @override
+  String get studioPhoto => 'Foto';
+
+  @override
+  String get studioColor => 'Colore';
+
+  @override
+  String get studioGradient => 'Sfumatura';
+
+  @override
+  String get studioChoosePhoto => 'Scegli una foto';
+
+  @override
+  String get studioChangePhoto => 'Cambia foto';
+
+  @override
+  String get studioReframe => 'Ritaglia';
+
+  @override
+  String get studioReframeHint =>
+      'Sposta la foto e ingrandiscila con due dita: la cornice mostra ciò che la tastiera visualizzerà.';
+
+  @override
+  String get studioPhotoPrivate =>
+      'La tua foto resta sul telefono: non viene inviata da nessuna parte.';
+
+  @override
+  String get studioPhotoUnreadable => 'Impossibile leggere questa foto. Scegline un\'altra.';
+
+  @override
+  String get studioBrightness => 'Luminosità';
+
+  @override
+  String studioGradientColor(int number) {
+    return 'Colore $number';
+  }
+
+  @override
+  String get studioAddColor => 'Aggiungi un colore';
+
+  @override
+  String get studioLinear => 'Lineare';
+
+  @override
+  String get studioRadial => 'Radiale';
+
+  @override
+  String get studioAngle => 'Direzione';
+
+  @override
+  String get studioKeyColor => 'Tasti';
+
+  @override
+  String get studioTextColor => 'Lettere';
+
+  @override
+  String get studioSpecialKeyColor => 'Tasti speciali';
+
+  @override
+  String get studioAccentColor => 'Accento';
+
+  @override
+  String get studioShape => 'Forma dei tasti';
+
+  @override
+  String get shapeRounded => 'Arrotondata';
+
+  @override
+  String get shapeSquare => 'Quadrata';
+
+  @override
+  String get shapePill => 'Pillola';
+
+  @override
+  String get shapeSoft => 'Morbida';
+
+  @override
+  String get shapeCircle => 'Tonda';
+
+  @override
+  String get shapeOutline => 'Contorno';
+
+  @override
+  String get shapeUnderline => 'Sottolineata';
+
+  @override
+  String get shapeBubble => 'Bolla';
+
+  @override
+  String get studioTransparency => 'Trasparenza dei tasti';
+
+  @override
+  String get studioBorder => 'Bordo';
+
+  @override
+  String get studioBorderColor => 'Colore del bordo';
+
+  @override
+  String get studioNone => 'Nessuno';
+
+  @override
+  String get studioShadow => 'Ombra';
+
+  @override
+  String get studioEffect => 'Effetto alla pressione';
+
+  @override
+  String get effectPop => 'Rimbalzo';
+
+  @override
+  String get effectGlow => 'Alone';
+
+  @override
+  String get effectRipple => 'Onda';
+
+  @override
+  String get studioNoSound => 'Nessun suono';
+
+  @override
+  String get studioVolume => 'Volume';
+
+  @override
+  String get studioVibration => 'Vibrazione';
+
+  @override
+  String get studioVibrationStrength => 'Intensità della vibrazione';
+
+  @override
+  String get studioTryKeys => 'Tocca le lettere per provare la tastiera';
+
+  @override
+  String get studioSave => 'Salva';
+
+  @override
+  String get studioApply => 'Applica';
+
+  @override
+  String get studioApplied => 'Applicato';
+
+  @override
+  String get studioName => 'Nome del tema';
+
+  @override
+  String get studioSaved => 'Tema salvato';
+
+  @override
+  String get studioApplyNow => 'Vuoi usare questo tema nella tastiera adesso?';
+
+  @override
+  String get studioDiscardTitle => 'Uscire senza salvare?';
+
+  @override
+  String get studioDiscardMessage => 'Le tue modifiche andranno perse.';
+
+  @override
+  String get studioKeepEditing => 'Continua';
+
+  @override
+  String get studioDiscard => 'Esci';
+
+  @override
+  String studioDeleteConfirm(String name) {
+    return 'Eliminare «$name»? Il tema e la sua foto saranno cancellati dal telefono.';
+  }
+
+  @override
+  String colorNumber(int number, int total) {
+    return 'Colore $number di $total';
+  }
+
+  @override
+  String get studioFontOverridden =>
+      'Il carattere scelto in Caratteri sostituisce quello del tema nella tastiera.';
+
+  @override
+  String get studioUseThemeFont => 'Usa il carattere del tema';
+
+  @override
+  String get studioSoundOverridden =>
+      'Il suono scelto in Suoni sostituisce quello del tema nella tastiera.';
+
+  @override
+  String get studioUseThemeSound => 'Usa il suono del tema';
 }
