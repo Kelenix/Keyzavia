@@ -2,6 +2,7 @@ package com.keyzavia.keyboard.view
 
 import com.keyzavia.keyboard.engine.Key
 import com.keyzavia.keyboard.engine.KeyboardPage
+import com.keyzavia.keyboard.engine.Layouts
 
 /** A rectangle in px (plain class, testable without Android). */
 data class Box(val left: Float, val top: Float, val right: Float, val bottom: Float) {
@@ -30,6 +31,9 @@ class KeyboardMetrics(
 ) {
     val pad: Float = 4 * dp
     val height: Float get() = stripHeight + 4 * rowHeight + 2 * pad
+
+    /** Where an emoji or sticker panel goes: from the strip down to the row of keys under it. */
+    val panelArea: Box get() = Box(0f, stripHeight, width, stripHeight + pad + Layouts.PANEL_ROWS * rowHeight)
 
     fun layout(page: KeyboardPage): List<KeyBox> {
         val unit = (width - 2 * pad) / 10

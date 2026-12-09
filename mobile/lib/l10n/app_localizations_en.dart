@@ -243,16 +243,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get learningBody => 'The words you keep against a correction. Stored only on this phone.';
 
   @override
-  String get forgetWords => 'Erase learned words';
+  String get forgetWords => 'Erase learned words and recents';
 
   @override
-  String get forgetWordsConfirm => 'Erase all learned words? This can\'t be undone.';
+  String get forgetWordsConfirm =>
+      'Erase the learned words and the recent emojis and stickers? This can\'t be undone.';
 
   @override
   String get forgetWordsAction => 'Erase';
 
   @override
-  String get forgetWordsDone => 'Learned words erased';
+  String get forgetWordsDone => 'Learned words and recents erased';
 
   @override
   String get tryField => 'Try the keyboard here';
@@ -315,7 +316,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faqWordsA =>
-      'Yes, in Profile › Keyboard › Erase learned words. They are stored only on this phone.';
+      'Yes, in Profile › Keyboard › Erase learned words and recents. They are stored only on this phone, like the recent emojis and stickers.';
 
   @override
   String get faqOfflineQ => 'Does Keyzavia work offline?';

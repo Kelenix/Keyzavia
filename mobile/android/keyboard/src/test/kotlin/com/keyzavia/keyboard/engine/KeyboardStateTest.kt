@@ -91,4 +91,35 @@ class KeyboardStateTest {
         state.startField(FieldProfile.DEFAULT)
         assertNull(state.style)
     }
+
+    @Test
+    fun `ABC closes a panel and goes back to the letters`() {
+        state.switchPage(KeyAction.Symbols)
+        state.openPanel(Panel.EMOJI)
+        state.startField(FieldProfile.DEFAULT, restarting = true)
+        assertEquals(Panel.EMOJI, state.panel)
+        state.switchPage(KeyAction.Base)
+        assertNull(state.panel)
+        assertEquals(PageKind.LETTERS, state.page)
+        state.openPanel(Panel.STICKERS)
+        state.startField(FieldProfile.DEFAULT)
+        assertNull(state.panel)
+    }
+
+    @Test
+    fun `the emoji search shows the letters, and ABC there leaves only the symbols`() {
+        state.openPanel(Panel.EMOJI)
+        assertTrue(state.panelShown)
+        state.openSearch()
+        assertFalse(state.panelShown)
+        assertEquals(PageKind.LETTERS, state.page)
+        state.switchPage(KeyAction.Symbols)
+        state.switchPage(KeyAction.Base)
+        assertEquals(Panel.EMOJI, state.panel)
+        assertEquals(PageKind.LETTERS, state.page)
+        state.closeSearch()
+        assertTrue(state.panelShown)
+        state.switchPage(KeyAction.Base)
+        assertFalse(state.panelShown)
+    }
 }

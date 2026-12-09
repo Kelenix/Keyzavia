@@ -28,11 +28,25 @@ class KeyboardStore(private val context: Context) {
 
     private var settingsStamp = Long.MIN_VALUE
     private var settings = KeyboardSettings.defaults(deviceLanguage())
+    private val favoritesFile = File(root, "favorites.json")
+    private var favoritesStamp = Long.MIN_VALUE
+    private var favorites = KeyboardFavorites()
     private var themeStamp = Long.MIN_VALUE
     private var themeNight = false
     private var theme: ThemeSource? = null
 
     val learnedWordsFile = learnedWordsFileOf(context)
+    val recentEmojisFile = File(context.noBackupFilesDir, RECENT_EMOJIS)
+
+    /** Favorites chosen in the app; read again only when the app has changed them. */
+    fun favorites(): KeyboardFavorites {
+        val stamp = favoritesFile.stamp()
+        if (stamp != favoritesStamp) {
+            favoritesStamp = stamp
+            favorites = if (stamp < 0) KeyboardFavorites() else KeyboardFavorites.parse(favoritesFile.readText())
+        }
+        return favorites
+    }
 
     fun settings(): KeyboardSettings {
         val stamp = settingsFile.stamp()
@@ -85,6 +99,9 @@ class KeyboardStore(private val context: Context) {
 
     fun dictionary(language: Language): InputStream = asset("keyboard/dictionaries/${language.code}.txt")
 
+    /** Emoji list and names, shared with the app (its Flutter assets, made by `npm run emoji`). */
+    fun emojiText(name: String): String = asset("flutter_assets/assets/emoji/$name.txt").bufferedReader().use { it.readText() }
+
     var currentLanguage: String?
         get() = state.getString("language", null)
         set(value) = state.edit().putString("language", value).apply()
@@ -99,7 +116,12 @@ class KeyboardStore(private val context: Context) {
         /** The folder the app writes for the keyboard. */
         fun directoryOf(context: Context) = File(context.filesDir, "keyboard")
 
+        private const val RECENT_EMOJIS = "keyboard/recent-emojis.txt"
+
         /** Learned words stay on the device and out of backups (noBackupFilesDir). */
         fun learnedWordsFileOf(context: Context) = File(context.noBackupFilesDir, "keyboard/learned-words.txt")
+
+        /** What the keyboard learns from use, erased together from the app: words, recent emojis. */
+        fun usageFilesOf(context: Context) = listOf(learnedWordsFileOf(context), File(context.noBackupFilesDir, RECENT_EMOJIS))
     }
 }

@@ -51,11 +51,17 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         /** In the « Aa » bar: a style, or null for ✕ (back to the toolbar). */
         fun onStyle(style: TextStyle?)
         fun onStylesHelp()
+
+        /** A tab of the emoji or sticker panel. */
+        fun onTab(index: Int)
+        fun onSearchResult(value: String)
+        fun onSearchClose()
     }
 
-    /** [inPasswords]: also shown in password fields, where styled text never is (INTAKE §19). */
-    enum class ToolbarItem(val icon: Icon?, val description: Int, val inPasswords: Boolean = true) {
-        STYLES(null, R.string.kz_toolbar_styles, inPasswords = false),
+    /** [richText]: only in plain text fields, never in passwords (INTAKE §19) or number fields. */
+    enum class ToolbarItem(val icon: Icon?, val description: Int, val richText: Boolean = false) {
+        EMOJI(Icon.EMOJI, R.string.kz_toolbar_emoji, richText = true),
+        STYLES(null, R.string.kz_toolbar_styles, richText = true),
         THEMES(Icon.THEMES, R.string.kz_toolbar_themes),
         LANGUAGE(null, R.string.kz_toolbar_language),
         SETTINGS(Icon.SETTINGS, R.string.kz_toolbar_settings),
@@ -68,6 +74,15 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         /** The key was already typed (rollover, long press): nothing more on release. */
         var done = false
     }
+
+    /** A button of the strip, painted in [box] by [draw]; no [description]: an empty slot. */
+    private class Cell(
+        val box: Box,
+        val description: String?,
+        val selected: Boolean = false,
+        val draw: (Canvas) -> Unit,
+        val tap: (() -> Unit)?,
+    )
 
     private class Ripple(val box: KeyBox, val x: Float, val y: Float, val start: Long)
 
@@ -88,6 +103,11 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private var toolbar: List<ToolbarItem> = ToolbarItem.entries
     private var stylesOpen = false
     private var activeStyle: TextStyle? = null
+    private var tabs: List<StripItem>? = null
+    private var selectedTab = 0
+    private var searchQuery: String? = null
+    private var searchResults: List<StripItem> = emptyList()
+    private var strip: List<Cell> = emptyList()
 
     private var metrics: KeyboardMetrics? = null
     private var boxes: List<KeyBox> = emptyList()
@@ -139,21 +159,19 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         return KeyboardPainter.blend(base or Color.BLACK, shade, abs(theme.brightness) * 0.6f)
     }
 
-    fun setKeyboard(page: KeyboardPage, shift: ShiftMode, enter: EnterAction, language: Language, sensitive: Boolean) {
+    fun setKeyboard(page: KeyboardPage, shift: ShiftMode, enter: EnterAction, language: Language, sensitive: Boolean, richText: Boolean) {
         val changed = page !== this.page
         this.page = page
         this.shift = shift
         this.enter = enter
         this.language = language
         this.sensitive = sensitive
-        val items = if (sensitive) ToolbarItem.entries.filter { it.inPasswords } else ToolbarItem.entries
-        if (items != toolbar) {
-            toolbar = items
-            accessibility.invalidateRoot()
-        }
+        toolbar = if (richText) ToolbarItem.entries else ToolbarItem.entries.filter { !it.richText }
         if (changed) {
             cancelTouches()
             relayout()
+        } else {
+            rebuildStrip()
         }
         invalidate()
     }
@@ -161,16 +179,33 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     /** Suggestions for the word being typed; null shows the toolbar. */
     fun setSuggestions(suggestions: Suggestions?) {
         slots = suggestions?.takeIf { it.typed.isNotEmpty() }?.let(::slotsFor)
-        accessibility.invalidateRoot()
-        invalidate()
+        rebuildStrip()
     }
 
     /** The « Aa » bar in place of the toolbar; [style] is highlighted (null: plain text). */
     fun setStyles(open: Boolean, style: TextStyle?) {
         stylesOpen = open
         activeStyle = style
-        accessibility.invalidateRoot()
-        invalidate()
+        rebuildStrip()
+    }
+
+    /** Tabs of the emoji or sticker panel in place of the toolbar; null when no panel is open. */
+    fun setTabs(tabs: List<StripItem>?, selected: Int) {
+        this.tabs = tabs
+        selectedTab = selected
+        rebuildStrip()
+    }
+
+    /** Emoji search: [query] (null when closed), then what it finds. */
+    fun setSearch(query: String?, results: List<StripItem>) {
+        searchQuery = query
+        searchResults = results
+        rebuildStrip()
+    }
+
+    /** Where the panel grid goes for a keyboard [width] px wide. */
+    fun panelArea(width: Int): Rect = metricsFor(width.toFloat()).panelArea.let {
+        Rect(it.left.toInt(), it.top.toInt(), it.right.toInt(), it.bottom.toInt())
     }
 
     /** Height of the system navigation bar drawn over the keyboard (edge-to-edge windows). */
@@ -220,7 +255,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val m = metricsFor(width.toFloat())
         metrics = m
         boxes = page?.let(m::layout).orEmpty()
-        accessibility.invalidateRoot()
+        rebuildStrip()
     }
 
     private fun decodeBackground(file: File): Bitmap? = runCatching {
@@ -239,28 +274,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val w = width.toFloat()
         painter.drawBackground(canvas, w, height.toFloat())
         painter.drawStripBackground(canvas, w, m.stripHeight)
-        val currentSlots = slots
-        val cy = m.stripHeight / 2
-        when {
-            currentSlots != null -> painter.drawSuggestions(canvas, currentSlots, w, m.stripHeight)
-            stylesOpen -> stripCenters(STYLE_CELLS).forEachIndexed { i, cx ->
-                val style = TextStyle.entries.getOrNull(i - 1)
-                when {
-                    style != null -> painter.drawSample(canvas, STYLE_SAMPLES[i - 1], cx, cy, style == activeStyle)
-                    i == 0 -> painter.drawToolbarIcon(canvas, Icon.CLOSE, cx, cy)
-                    else -> painter.drawToolbarIcon(canvas, Icon.INFO, cx, cy)
-                }
-            }
-            else -> stripCenters(toolbar.size).forEachIndexed { i, cx ->
-                val item = toolbar[i]
-                val icon = item.icon
-                when {
-                    icon != null -> painter.drawToolbarIcon(canvas, icon, cx, cy)
-                    item == ToolbarItem.LANGUAGE -> painter.drawLanguage(canvas, language.code.uppercase(), cx, cy)
-                    else -> painter.drawSample(canvas, "Aa", cx, cy, active = false)
-                }
-            }
-        }
+        for (cell in strip) cell.draw(canvas)
         val pressed = pointers.values.mapNotNullTo(HashSet()) { p -> p.box?.takeIf { !p.done || p.id == popup?.pointerId } }
         for (box in boxes) {
             val spaceLabel = language.displayName.takeIf { box.key.action == KeyAction.Space && page?.kind == PageKind.LETTERS }
@@ -421,52 +435,110 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     private fun boxAt(x: Float, y: Float): KeyBox? = boxes.firstOrNull { it.cell.contains(x, y) }
 
-    /** Suggestions, else the « Aa » bar, else the toolbar. */
-    private fun stripCount(): Int = slots?.size ?: if (stylesOpen) STYLE_CELLS else toolbar.size
-
-    /** Buttons spread from edge to edge, 16 dp in. */
-    private fun stripCenters(count: Int): List<Float> {
-        val icon = 22 * dp
-        val step = (width - 32 * dp - icon) / (count - 1)
-        return List(count) { 16 * dp + it * step + icon / 2 }
-    }
-
-    private fun stripIndex(x: Float): Int {
-        val current = slots
-        if (current != null) return (x / (width.toFloat() / current.size)).toInt().coerceIn(0, current.lastIndex)
-        return stripCenters(stripCount()).withIndex().minBy { abs(it.value - x) }.index
-    }
+    private fun stripIndex(x: Float): Int = strip.indexOfFirst { x >= it.box.left && x < it.box.right }
 
     private fun tapStrip(index: Int) {
-        val current = slots
-        when {
-            current != null -> current.getOrNull(index)?.let { listener.onSuggestion(it.value) }
-            stylesOpen -> when (index) {
-                0 -> listener.onStyle(null)
-                STYLE_CELLS - 1 -> listener.onStylesHelp()
-                else -> TextStyle.entries.getOrNull(index - 1)?.let(listener::onStyle)
+        strip.getOrNull(index)?.tap?.invoke()
+    }
+
+    /** Panel tabs, else the emoji search, else suggestions, else the « Aa » bar, else the toolbar. */
+    private fun rebuildStrip() {
+        val m = metrics ?: return
+        val w = width.toFloat()
+        val h = m.stripHeight
+        val currentTabs = tabs
+        val query = searchQuery
+        val currentSlots = slots
+        strip = when {
+            currentTabs != null -> equalCells(currentTabs.size, w, h) { i, box ->
+                val selected = i == selectedTab
+                Cell(box, currentTabs[i].description, selected, { painter.drawItem(it, currentTabs[i], box, selected, dim = !selected) }) {
+                    listener.onTab(i)
+                }
             }
-            else -> toolbar.getOrNull(index)?.let(listener::onToolbar)
+            query != null -> searchCells(query, w, h)
+            currentSlots != null -> equalCells(currentSlots.size, w, h) { i, box ->
+                val slot = currentSlots[i]
+                Cell(box, slot?.label, draw = { painter.drawSlot(it, slot, box, separator = i > 0) }, tap = slot?.let { { listener.onSuggestion(it.value) } })
+            }
+            stylesOpen -> spreadCells(STYLE_CELLS, w, h, ::styleCell)
+            else -> spreadCells(toolbar.size, w, h) { i, box, cx -> toolbarCell(toolbar[i], box, cx) }
+        }
+        accessibility.invalidateRoot()
+        invalidate()
+    }
+
+    private inline fun equalCells(count: Int, w: Float, h: Float, cell: (Int, Box) -> Cell): List<Cell> =
+        List(count) { i -> cell(i, Box(i * w / count, 0f, (i + 1) * w / count, h)) }
+
+    /** Buttons spread from edge to edge, 16 dp in; each touch area reaches halfway to its neighbours. */
+    private inline fun spreadCells(count: Int, w: Float, h: Float, cell: (Int, Box, Float) -> Cell): List<Cell> {
+        val icon = 22 * dp
+        val step = (w - 32 * dp - icon) / (count - 1)
+        return List(count) { i ->
+            val cx = 16 * dp + i * step + icon / 2
+            cell(i, Box(if (i == 0) 0f else cx - step / 2, 0f, if (i == count - 1) w else cx + step / 2, h), cx)
         }
     }
 
-    private fun describeStrip(index: Int): String {
-        val current = slots
-        if (current != null) return current.getOrNull(index)?.label.orEmpty()
-        val text = if (stylesOpen) {
-            when (val style = TextStyle.entries.getOrNull(index - 1)) {
-                null -> if (index == 0) R.string.kz_styles_close else R.string.kz_styles_help
-                TextStyle.BOLD -> R.string.kz_style_bold
-                TextStyle.ITALIC -> R.string.kz_style_italic
-                TextStyle.SCRIPT -> R.string.kz_style_script
-                TextStyle.CIRCLED -> R.string.kz_style_circled
-                TextStyle.MONO -> R.string.kz_style_mono
-                TextStyle.DOUBLE -> R.string.kz_style_double
+    private fun toolbarCell(item: ToolbarItem, box: Box, cx: Float): Cell {
+        val code = language.code.uppercase()
+        val icon = item.icon
+        return Cell(box, context.getString(item.description), draw = { canvas ->
+            when {
+                icon != null -> painter.drawToolbarIcon(canvas, icon, cx, box.centerY)
+                item == ToolbarItem.LANGUAGE -> painter.drawLanguage(canvas, code, cx, box.centerY)
+                else -> painter.drawSample(canvas, "Aa", cx, box.centerY, active = false)
             }
-        } else {
-            toolbar[index.coerceIn(0, toolbar.lastIndex)].description
+        }) { listener.onToolbar(item) }
+    }
+
+    /** ✕, each style written in itself, then ⓘ. */
+    private fun styleCell(i: Int, box: Box, cx: Float): Cell {
+        val style = TextStyle.entries.getOrNull(i - 1)
+        val cy = box.centerY
+        if (style == null && i == 0) {
+            return Cell(box, context.getString(R.string.kz_styles_close), draw = { painter.drawToolbarIcon(it, Icon.CLOSE, cx, cy) }) {
+                listener.onStyle(null)
+            }
         }
-        return context.getString(text)
+        if (style == null) {
+            return Cell(box, context.getString(R.string.kz_styles_help), draw = { painter.drawToolbarIcon(it, Icon.INFO, cx, cy) }) {
+                listener.onStylesHelp()
+            }
+        }
+        val name = when (style) {
+            TextStyle.BOLD -> R.string.kz_style_bold
+            TextStyle.ITALIC -> R.string.kz_style_italic
+            TextStyle.SCRIPT -> R.string.kz_style_script
+            TextStyle.CIRCLED -> R.string.kz_style_circled
+            TextStyle.MONO -> R.string.kz_style_mono
+            TextStyle.DOUBLE -> R.string.kz_style_double
+        }
+        val active = style == activeStyle
+        return Cell(box, context.getString(name), active, { painter.drawSample(it, STYLE_SAMPLES[i - 1], cx, cy, active) }) {
+            listener.onStyle(style)
+        }
+    }
+
+    /** ←, the query (typed in memory only), then as many results as fit. */
+    private fun searchCells(query: String, w: Float, h: Float): List<Cell> {
+        val back = Box(0f, 0f, 48 * dp, h)
+        val field = Box(back.right, 0f, back.right + 120 * dp, h)
+        val size = 44 * dp
+        val hint = context.getString(R.string.kz_emoji_search)
+        val shown = searchResults.take(((w - field.right) / size).toInt().coerceAtLeast(0))
+        return listOf(
+            Cell(back, context.getString(R.string.kz_emoji_search_close), draw = { painter.drawToolbarIcon(it, Icon.BACK, back.centerX, back.centerY) }) {
+                listener.onSearchClose()
+            },
+            Cell(field, query.ifEmpty { hint }, draw = { painter.drawSearchField(it, field, query, hint) }, tap = null),
+        ) + shown.mapIndexed { i, item ->
+            val box = Box(field.right + i * size, 0f, field.right + (i + 1) * size, h)
+            Cell(box, item.description, draw = { painter.drawItem(it, item, box, selected = false, dim = false) }) {
+                listener.onSearchResult(item.value)
+            }
+        }
     }
 
     private fun slotsFor(s: Suggestions): List<Slot?> {
@@ -494,6 +566,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             ShiftMode.LOCKED -> Icon.CAPS_LOCK
         }
         KeyAction.Delete -> Icon.DELETE
+        KeyAction.EmojiSearch -> Icon.SEARCH
         KeyAction.Enter -> when (enter) {
             EnterAction.NEWLINE -> Icon.NEWLINE
             EnterAction.GO -> Icon.GO
@@ -514,6 +587,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         KeyAction.Symbols -> context.getString(R.string.kz_key_symbols)
         KeyAction.MoreSymbols -> context.getString(R.string.kz_key_more_symbols)
         KeyAction.Base -> context.getString(if (key.label == "ABC") R.string.kz_key_letters else R.string.kz_key_numbers)
+        KeyAction.EmojiSearch -> context.getString(R.string.kz_emoji_search)
         KeyAction.Shift -> context.getString(
             when (shift) {
                 ShiftMode.OFF -> R.string.kz_key_shift
@@ -534,43 +608,28 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         )
     }
 
-    /** Keys, suggestions and toolbar buttons as virtual views, for TalkBack and UI tests. */
+    /** Keys and strip buttons as virtual views, for TalkBack and UI tests. */
     private inner class Accessibility : ExploreByTouchHelper(this) {
         override fun getVirtualViewAt(x: Float, y: Float): Int {
             val m = metrics ?: return INVALID_ID
-            if (y < m.stripHeight) return STRIP + stripIndex(x)
+            if (y < m.stripHeight) return stripIndex(x).takeIf { strip.getOrNull(it)?.description != null }?.let { STRIP + it } ?: INVALID_ID
             return boxes.indexOfFirst { it.cell.contains(x, y) }.takeIf { it >= 0 } ?: INVALID_ID
         }
 
         override fun getVisibleVirtualViews(ids: MutableList<Int>) {
             ids.addAll(boxes.indices)
-            val current = slots
-            if (current == null) {
-                repeat(stripCount()) { ids.add(STRIP + it) }
-            } else {
-                current.forEachIndexed { i, slot -> if (slot != null) ids.add(STRIP + i) }
-            }
+            strip.forEachIndexed { i, cell -> if (cell.description != null) ids.add(STRIP + i) }
         }
 
         @Suppress("DEPRECATION") // ExploreByTouchHelper requires the bounds in parent.
         override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
             val m = metrics
             if (id >= STRIP) {
-                val index = id - STRIP
-                val current = slots
-                node.contentDescription = describeStrip(index)
-                node.isSelected = current == null && stylesOpen && activeStyle != null &&
-                    TextStyle.entries.getOrNull(index - 1) == activeStyle
-                val stripHeight = (m?.stripHeight ?: 0f).toInt()
-                if (current != null) {
-                    val cell = width / current.size
-                    node.setBoundsInParent(Rect(index * cell, 0, (index + 1) * cell, stripHeight))
-                } else {
-                    val centers = stripCenters(stripCount())
-                    val cx = centers[index.coerceIn(0, centers.lastIndex)].toInt()
-                    val half = (22 * dp).toInt()
-                    node.setBoundsInParent(Rect(cx - half, 0, cx + half, stripHeight))
-                }
+                val cell = strip.getOrNull(id - STRIP)
+                node.contentDescription = cell?.description.orEmpty()
+                node.isSelected = cell?.selected == true
+                val b = cell?.box ?: Box(0f, 0f, 1f, 1f)
+                node.setBoundsInParent(Rect(b.left.toInt(), b.top.toInt(), b.right.toInt(), b.bottom.toInt()))
             } else {
                 val box = boxes.getOrNull(id)
                 node.contentDescription = box?.let { describe(it.key) }.orEmpty()

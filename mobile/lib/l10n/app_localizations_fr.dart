@@ -248,16 +248,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les mots que tu gardes malgré une correction. Enregistrés seulement sur ce téléphone.';
 
   @override
-  String get forgetWords => 'Effacer les mots appris';
+  String get forgetWords => 'Effacer les mots appris et les récents';
 
   @override
-  String get forgetWordsConfirm => 'Effacer tous les mots appris ? C\'est définitif.';
+  String get forgetWordsConfirm =>
+      'Effacer les mots appris et les emojis et stickers récents ? C\'est définitif.';
 
   @override
   String get forgetWordsAction => 'Effacer';
 
   @override
-  String get forgetWordsDone => 'Mots appris effacés';
+  String get forgetWordsDone => 'Mots appris et récents effacés';
 
   @override
   String get tryField => 'Essaie le clavier ici';
@@ -320,7 +321,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get faqWordsA =>
-      'Oui, dans Profil › Clavier › Effacer les mots appris. Ils sont enregistrés seulement sur ce téléphone.';
+      'Oui, dans Profil › Clavier › Effacer les mots appris et les récents. Ils sont enregistrés seulement sur ce téléphone, comme les emojis et stickers récents.';
 
   @override
   String get faqOfflineQ => 'Keyzavia fonctionne-t-il sans Internet ?';

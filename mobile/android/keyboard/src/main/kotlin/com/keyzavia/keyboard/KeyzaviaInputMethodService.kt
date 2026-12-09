@@ -1,9 +1,13 @@
 package com.keyzavia.keyboard
 
+import android.app.LocaleManager
+import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Paint
 import android.inputmethodservice.InputMethodService
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -21,6 +25,8 @@ import com.keyzavia.keyboard.dictionary.LearnedWords
 import com.keyzavia.keyboard.dictionary.Proximity
 import com.keyzavia.keyboard.dictionary.Suggester
 import com.keyzavia.keyboard.dictionary.Suggestions
+import com.keyzavia.keyboard.engine.EmojiCatalog
+import com.keyzavia.keyboard.engine.EmojiGroup
 import com.keyzavia.keyboard.engine.EnterAction
 import com.keyzavia.keyboard.engine.FieldProfile
 import com.keyzavia.keyboard.engine.Key
@@ -30,13 +36,19 @@ import com.keyzavia.keyboard.engine.KeyboardState
 import com.keyzavia.keyboard.engine.Language
 import com.keyzavia.keyboard.engine.Layouts
 import com.keyzavia.keyboard.engine.PageKind
+import com.keyzavia.keyboard.engine.Panel
 import com.keyzavia.keyboard.engine.TextStyle
 import com.keyzavia.keyboard.engine.TextTarget
 import com.keyzavia.keyboard.engine.TypingEngine
 import com.keyzavia.keyboard.engine.WordService
 import com.keyzavia.keyboard.store.KeyboardSettings
 import com.keyzavia.keyboard.store.KeyboardStore
+import com.keyzavia.keyboard.store.RecentItems
+import com.keyzavia.keyboard.view.KeyboardFrame
+import com.keyzavia.keyboard.view.KeyboardPainter
 import com.keyzavia.keyboard.view.KeyboardView
+import com.keyzavia.keyboard.view.PanelGrid
+import com.keyzavia.keyboard.view.StripItem
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
@@ -45,15 +57,17 @@ import java.util.concurrent.atomic.AtomicInteger
  * The system keyboard (ADR-002). Runs in its own process, without Flutter, ads or network access:
  * what is typed only ever goes to the app being typed in (INTAKE §19).
  */
-class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, WordService {
+class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, PanelGrid.Listener, WordService {
     private lateinit var store: KeyboardStore
     private lateinit var feedback: KeyFeedback
     private lateinit var learned: LearnedWords
+    private lateinit var recentEmojis: RecentItems
     private lateinit var engine: TypingEngine
     private lateinit var worker: ExecutorService
     private val main = Handler(Looper.getMainLooper())
     private val state = KeyboardState()
     private var view: KeyboardView? = null
+    private var panelGrid: PanelGrid? = null
 
     private var settings: KeyboardSettings = KeyboardSettings.defaults("en")
     private var profile = FieldProfile.DEFAULT
@@ -68,11 +82,24 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
     private var latest: Suggestions? = null
     private val request = AtomicInteger()
 
+    /** Read on [worker] when the panel first opens, named in [emojisLanguage]; set on the main thread. */
+    private var emojis: EmojiCatalog? = null
+    private var emojisLanguage: Language? = null
+    private var emojiTab = FAVORITES_TAB
+
+    /** The emoji search typed with the letters: in memory only, never written, learned or sent. */
+    private var emojiQuery = ""
+    private var emojiTabs: List<StripItem> = emptyList()
+
+    /** Texts in the app's language (see [appLanguage]). */
+    private var texts: Context = this
+
     override fun onCreate() {
         super.onCreate()
         store = KeyboardStore(this)
         feedback = KeyFeedback(this)
         learned = LearnedWords(store.learnedWordsFile)
+        recentEmojis = RecentItems(store.recentEmojisFile)
         worker = Executors.newSingleThreadExecutor()
         engine = TypingEngine(ConnectionTarget(), this, SystemClock::uptimeMillis)
         engine.onComposingChanged = ::onComposingChanged
@@ -84,13 +111,32 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         super.onDestroy()
     }
 
-    override fun onCreateInputView(): View = KeyboardView(this, this).also { keyboard ->
+    override fun onCreateInputView(): View {
+        texts = appLanguage()
+        emojiTabs = listOf(StripItem("⭐", texts.getString(R.string.kz_emoji_favorites)), StripItem("🕘", texts.getString(R.string.kz_emoji_recent))) +
+            EmojiGroup.entries.map(::groupTab)
+        val keyboard = KeyboardView(texts, this)
+        val grid = PanelGrid(texts, this).apply { visibility = View.GONE }
         view = keyboard
-        // From Android 15 the keyboard window is edge-to-edge: keys stay above the navigation bar.
-        ViewCompat.setOnApplyWindowInsetsListener(keyboard) { _, insets ->
-            keyboard.setBottomInset(insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom)
-            insets
+        panelGrid = grid
+        return KeyboardFrame(texts, keyboard, grid).also { frame ->
+            // From Android 15 the keyboard window is edge-to-edge: keys stay above the navigation bar.
+            ViewCompat.setOnApplyWindowInsetsListener(frame) { _, insets ->
+                keyboard.setBottomInset(insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom)
+                insets
+            }
         }
+    }
+
+    /**
+     * The keyboard speaks the app's language: from Android 13 it can differ from the phone's
+     * (per-app language), which the keyboard window does not follow by itself.
+     */
+    private fun appLanguage(): Context {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return this
+        val locales = getSystemService(LocaleManager::class.java).applicationLocales
+        if (locales.isEmpty) return this
+        return createConfigurationContext(Configuration(resources.configuration).apply { setLocales(locales) })
     }
 
     /** The app's own text field is enough; the full-screen landscape editor would ignore the theme. */
@@ -104,6 +150,7 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         multiLine = info.inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0
         language = Language.fromCode(store.currentLanguage)?.takeIf { it in settings.languages } ?: settings.languages.first()
         state.startField(profile, restarting)
+        if (!state.searching) emojiQuery = ""
         engine.reset()
         engine.profile = typingProfile()
         engine.language = language
@@ -111,9 +158,14 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         engine.learningEnabled = settings.learning
         engine.doubleSpacePeriod = settings.doubleSpacePeriod
         if (profile.suggestions) loadDictionary(language)
-        worker.execute { learned.refresh() } // The app may have erased the learned words.
+        worker.execute {
+            // The app may have erased the learned words and recent emojis.
+            learned.refresh()
+            recentEmojis.refresh()
+        }
         applyAppearance()
         view?.setStyles(state.stylesOpen, state.style)
+        showPanel()
         onComposingChanged("")
         updateShift()
     }
@@ -157,6 +209,7 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
             it.setAppearance(theme, store.typeface(settings.keyFont ?: theme.font), source.backgroundFile, settings.heightScale)
             tintNavigationBar(it.bottomColor)
         }
+        panelGrid?.setColors(theme.textColor, theme.suggestionHighlightColor, KeyboardPainter.opaque(theme.keyColor, theme.backgroundColor))
         val soundId = settings.soundId ?: theme.soundId
         val sound = settings.soundEnabled && soundId != null
         val vibrate = settings.vibrationEnabled && theme.hapticsEnabled
@@ -180,17 +233,19 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
     }
 
     private fun render() {
-        val key = Triple(state.page, language, profile)
+        val panel = state.panel?.takeIf { state.panelShown }
+        val key = Triple(panel ?: state.page, language, profile)
         if (key != pageKey) {
             pageKey = key
-            page = Layouts.page(state.page, language, profile)
+            page = if (panel != null) Layouts.panel(panel) else Layouts.page(state.page, language, profile)
         }
-        view?.setKeyboard(page!!, state.shift, profile.enterAction, language, profile.sensitive)
+        val richText = !profile.sensitive && profile.basePage == PageKind.LETTERS
+        view?.setKeyboard(page!!, state.shift, profile.enterAction, language, profile.sensitive, richText)
     }
 
     /** Automatic capital where the field asks for one (start of a sentence, names...). */
     private fun updateShift() {
-        if (!settings.autoCapitalize || state.page != PageKind.LETTERS || engine.composing.isNotEmpty()) return
+        if (!settings.autoCapitalize || state.page != PageKind.LETTERS || state.searching || engine.composing.isNotEmpty()) return
         val info = currentInputEditorInfo ?: return
         val caps = currentInputConnection?.getCursorCapsMode(info.inputType) ?: 0
         val before = state.shift
@@ -201,6 +256,8 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
     override fun onPress(key: Key) = feedback.keyDown(key.action)
 
     override fun onKey(key: Key, alternative: String?) {
+        if (state.searching && searchKey(key.action, alternative)) return
+        val before = state.panelShown to state.searching
         when (val action = key.action) {
             is KeyAction.Text -> {
                 engine.type(state.textFor(alternative ?: action.text))
@@ -217,8 +274,13 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
                 state.afterSeparator()
             }
             KeyAction.Symbols, KeyAction.MoreSymbols, KeyAction.Base -> state.switchPage(action)
+            KeyAction.EmojiSearch -> {
+                state.openSearch()
+                emojiQuery = ""
+            }
         }
         render()
+        if (state.panelShown to state.searching != before) showPanel()
     }
 
     private fun enter() {
@@ -256,6 +318,7 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
 
     override fun onToolbar(item: KeyboardView.ToolbarItem) {
         when (item) {
+            KeyboardView.ToolbarItem.EMOJI -> openEmojis()
             KeyboardView.ToolbarItem.LANGUAGE -> switchLanguage()
             KeyboardView.ToolbarItem.STYLES -> changeStyles(state::openStyles)
             KeyboardView.ToolbarItem.THEMES -> openApp("/explore")
@@ -273,6 +336,143 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         change()
         engine.profile = typingProfile()
         view?.setStyles(state.stylesOpen, state.style)
+    }
+
+    // Emoji panel (INTAKE §10): favorites from the app, recent ones, the categories, a search.
+
+    private fun openEmojis() {
+        leaveWord()
+        state.openPanel(Panel.EMOJI)
+        emojiTab = when {
+            store.favorites().emojis.isNotEmpty() -> FAVORITES_TAB
+            recentEmojis.items.isNotEmpty() -> RECENT_TAB
+            else -> FIRST_GROUP_TAB
+        }
+        render()
+        showPanel()
+        loadEmojis()
+    }
+
+    /** The catalog with names in the keyboard's language (search also knows English), drawable emojis only. */
+    private fun loadEmojis() {
+        if (emojisLanguage == language) return
+        val target = language
+        emojisLanguage = target
+        worker.execute {
+            val names = listOf(target.code, Language.EN.code).distinct().mapNotNull { runCatching { store.emojiText(it) }.getOrNull() }
+            val catalog = EmojiCatalog.parse(store.emojiText("emoji"), names).only(Paint()::hasGlyph)
+            main.post {
+                if (emojisLanguage == target) {
+                    emojis = catalog
+                    showPanel()
+                }
+            }
+        }
+    }
+
+    /** Strip and grid follow the state: the panel's tabs and emojis, the search, or the keys. */
+    private fun showPanel() {
+        val keyboard = view ?: return
+        val shown = state.panelShown
+        panelGrid?.visibility = if (shown) View.VISIBLE else View.GONE
+        if (state.searching) showSearch() else keyboard.setSearch(null, emptyList())
+        keyboard.setTabs(emojiTabs.takeIf { shown }, emojiTab)
+        if (shown) showTab()
+    }
+
+    private fun showTab() {
+        val grid = panelGrid ?: return
+        val catalog = emojis ?: return grid.show(emptyList(), null, null)
+        when (emojiTab) {
+            FAVORITES_TAB -> grid.show(
+                items(catalog, store.favorites().emojis),
+                texts.getString(R.string.kz_emoji_favorites_empty),
+                texts.getString(R.string.kz_open_app),
+            )
+            RECENT_TAB -> grid.show(items(catalog, recentEmojis.items), texts.getString(R.string.kz_emoji_recent_empty), null)
+            else -> grid.show(
+                catalog.of(EmojiGroup.entries[emojiTab - FIRST_GROUP_TAB]).map { emoji ->
+                    PanelGrid.Item(emoji.value, describe(catalog, emoji.value), emoji.variants.map { PanelGrid.Item(it, describe(catalog, it)) })
+                },
+                null,
+                null,
+            )
+        }
+    }
+
+    /** Only emojis this phone can draw. */
+    private fun items(catalog: EmojiCatalog, values: List<String>) =
+        values.filter { catalog.find(it) != null }.map { PanelGrid.Item(it, describe(catalog, it)) }
+
+    /** What a screen reader says: the emoji's name, then its skin tone. */
+    private fun describe(catalog: EmojiCatalog, value: String): String {
+        val tone = value.codePoints().filter { it in SKIN_TONES }.findFirst()
+        val name = catalog.nameOf(value)
+        return if (tone.isPresent) "$name, ${texts.getString(TONE_NAMES[tone.asInt - SKIN_TONES.first])}" else name
+    }
+
+    private fun groupTab(group: EmojiGroup) = when (group) {
+        EmojiGroup.SMILEYS -> StripItem("😀", texts.getString(R.string.kz_emoji_group_smileys))
+        EmojiGroup.PEOPLE -> StripItem("👋", texts.getString(R.string.kz_emoji_group_people))
+        EmojiGroup.ANIMALS -> StripItem("🐻", texts.getString(R.string.kz_emoji_group_animals))
+        EmojiGroup.FOOD -> StripItem("🍔", texts.getString(R.string.kz_emoji_group_food))
+        EmojiGroup.TRAVEL -> StripItem("✈️", texts.getString(R.string.kz_emoji_group_travel))
+        EmojiGroup.ACTIVITIES -> StripItem("⚽", texts.getString(R.string.kz_emoji_group_activities))
+        EmojiGroup.OBJECTS -> StripItem("💡", texts.getString(R.string.kz_emoji_group_objects))
+        EmojiGroup.SYMBOLS -> StripItem("🔣", texts.getString(R.string.kz_emoji_group_symbols))
+        EmojiGroup.FLAGS -> StripItem("🏳️", texts.getString(R.string.kz_emoji_group_flags))
+    }
+
+    override fun onTab(index: Int) {
+        emojiTab = index
+        view?.setTabs(emojiTabs, index)
+        showTab()
+    }
+
+    override fun onPick(value: String) = insertEmoji(value)
+
+    override fun onSearchResult(value: String) = insertEmoji(value)
+
+    /** Recent emojis stay on the device; none are kept where nothing is learned (incognito). */
+    private fun insertEmoji(value: String) {
+        feedback.keyDown(KeyAction.Text(value))
+        engine.type(value)
+        if (profile.learning && settings.learning) {
+            recentEmojis.add(value)
+            worker.execute { recentEmojis.save() }
+        }
+    }
+
+    /** An empty favorites tab: they are chosen in the app. */
+    override fun onEmptyAction() = openApp("/emojis")
+
+    /** During the emoji search the keys type the query, not text; false for keys that act as usual. */
+    private fun searchKey(action: KeyAction, alternative: String?): Boolean {
+        emojiQuery = when (action) {
+            is KeyAction.Text -> emojiQuery + (alternative ?: action.text)
+            KeyAction.Space -> "$emojiQuery "
+            KeyAction.Delete -> emojiQuery.dropLast(1)
+            KeyAction.Enter -> {
+                onSearchClose()
+                return true
+            }
+            else -> return false
+        }
+        showSearch()
+        return true
+    }
+
+    private fun showSearch() {
+        val catalog = emojis
+        val results = catalog?.search(emojiQuery)?.take(MAX_SEARCH_RESULTS)?.map { StripItem(it.value, catalog.nameOf(it.value)) }
+        view?.setSearch(emojiQuery, results.orEmpty())
+    }
+
+    override fun onSearchClose() {
+        state.closeSearch()
+        emojiQuery = ""
+        render()
+        showPanel()
     }
 
     private fun switchLanguage() {
@@ -377,5 +577,15 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
 
     private companion object {
         const val DEFAULT_VIBRATION = 0.5f
+        const val FAVORITES_TAB = 0
+        const val RECENT_TAB = 1
+        const val FIRST_GROUP_TAB = 2
+        const val MAX_SEARCH_RESULTS = 24
+
+        /** Emoji skin tone modifiers, light to dark (U+1F3FB to U+1F3FF). */
+        val SKIN_TONES = 0x1F3FB..0x1F3FF
+        val TONE_NAMES = intArrayOf(
+            R.string.kz_emoji_tone_1, R.string.kz_emoji_tone_2, R.string.kz_emoji_tone_3, R.string.kz_emoji_tone_4, R.string.kz_emoji_tone_5,
+        )
     }
 }

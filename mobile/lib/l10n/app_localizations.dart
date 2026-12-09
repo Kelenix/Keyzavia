@@ -547,13 +547,13 @@ abstract class AppLocalizations {
   /// No description provided for @forgetWords.
   ///
   /// In en, this message translates to:
-  /// **'Erase learned words'**
+  /// **'Erase learned words and recents'**
   String get forgetWords;
 
   /// No description provided for @forgetWordsConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Erase all learned words? This can\'t be undone.'**
+  /// **'Erase the learned words and the recent emojis and stickers? This can\'t be undone.'**
   String get forgetWordsConfirm;
 
   /// No description provided for @forgetWordsAction.
@@ -565,7 +565,7 @@ abstract class AppLocalizations {
   /// No description provided for @forgetWordsDone.
   ///
   /// In en, this message translates to:
-  /// **'Learned words erased'**
+  /// **'Learned words and recents erased'**
   String get forgetWordsDone;
 
   /// No description provided for @tryField.
@@ -679,7 +679,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqWordsA.
   ///
   /// In en, this message translates to:
-  /// **'Yes, in Profile › Keyboard › Erase learned words. They are stored only on this phone.'**
+  /// **'Yes, in Profile › Keyboard › Erase learned words and recents. They are stored only on this phone, like the recent emojis and stickers.'**
   String get faqWordsA;
 
   /// No description provided for @faqOfflineQ.

@@ -29,4 +29,26 @@
     <string name="kz_style_double">Contour</string>
     <string name="kz_styles_close">Fermer le texte stylisé</string>
     <string name="kz_styles_help">À propos du texte stylisé</string>
+    <string name="kz_toolbar_emoji">Emojis</string>
+    <string name="kz_emoji_favorites">Favoris</string>
+    <string name="kz_emoji_recent">Récents</string>
+    <string name="kz_emoji_group_smileys">Visages et émotions</string>
+    <string name="kz_emoji_group_people">Personnes</string>
+    <string name="kz_emoji_group_animals">Animaux et nature</string>
+    <string name="kz_emoji_group_food">Nourriture et boissons</string>
+    <string name="kz_emoji_group_travel">Voyages et lieux</string>
+    <string name="kz_emoji_group_activities">Activités</string>
+    <string name="kz_emoji_group_objects">Objets</string>
+    <string name="kz_emoji_group_symbols">Symboles</string>
+    <string name="kz_emoji_group_flags">Drapeaux</string>
+    <string name="kz_emoji_search">Rechercher un emoji</string>
+    <string name="kz_emoji_search_close">Revenir aux emojis</string>
+    <string name="kz_emoji_recent_empty">Les emojis que tu envoies apparaîtront ici.</string>
+    <string name="kz_emoji_favorites_empty">Choisis tes emojis favoris dans l\'app Keyzavia.</string>
+    <string name="kz_open_app">Ouvrir Keyzavia</string>
+    <string name="kz_emoji_tone_1">peau claire</string>
+    <string name="kz_emoji_tone_2">peau moyennement claire</string>
+    <string name="kz_emoji_tone_3">peau légèrement mate</string>
+    <string name="kz_emoji_tone_4">peau mate</string>
+    <string name="kz_emoji_tone_5">peau foncée</string>
 </resources>

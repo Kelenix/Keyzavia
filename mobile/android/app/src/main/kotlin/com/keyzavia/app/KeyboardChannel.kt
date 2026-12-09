@@ -48,10 +48,8 @@ class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCall
             "playSound" -> result.success(play(call.argument<String>("path")!!))
             // Emojis newer than the phone's font are not shown (same check as the keyboard).
             "hasGlyphs" -> result.success(call.argument<List<String>>("texts")!!.map(Paint()::hasGlyph))
-            "forgetLearnedWords" -> {
-                val file = KeyboardStore.learnedWordsFileOf(activity)
-                result.success(!file.exists() || file.delete())
-            }
+            // What the keyboard learned from use: its words and the recent emojis.
+            "forgetLearnedWords" -> result.success(KeyboardStore.usageFilesOf(activity).all { !it.exists() || it.delete() })
             // Apache 2.0 notice and license text of the dictionaries, shown in the About screen.
             "dictionaryLicense" -> result.success(
                 activity.assets.open("keyboard/dictionaries/NOTICE.txt").bufferedReader().use { it.readText() },

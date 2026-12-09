@@ -2,7 +2,7 @@ package com.keyzavia.keyboard.engine
 
 enum class ShiftMode { OFF, ONCE, LOCKED }
 
-/** Current page, shift and text style. Pure logic, driven by the input method service. */
+/** Current page, panel, shift and text style. Pure logic, driven by the input method service. */
 class KeyboardState(private val doubleTapMillis: Long = 300) {
     var page: PageKind = PageKind.LETTERS
         private set
@@ -13,19 +13,49 @@ class KeyboardState(private val doubleTapMillis: Long = 300) {
     var stylesOpen = false
         private set
 
+    /** Emojis or stickers shown in place of the keys. */
+    var panel: Panel? = null
+        private set
+
+    /** Emoji search: the letters are back and type the query (kept by the service, in memory only). */
+    var searching = false
+        private set
+
+    /** Whether the panel is shown, rather than keys. */
+    val panelShown: Boolean get() = panel != null && !searching
+
     /** Null while the bar is open: plain text, still without suggestions. */
     var style: TextStyle? = null
         private set
     private var base: PageKind = PageKind.LETTERS
     private var lastShiftTap = 0L
 
-    /** [restarting]: the same field again (a sent message), where styled text goes on. */
+    /** [restarting]: the same field again (a sent message), where styled text and panels go on. */
     fun startField(profile: FieldProfile, restarting: Boolean = false) {
         base = profile.basePage
         page = base
         shift = ShiftMode.OFF
         lastShiftTap = 0
-        if (!restarting || profile.sensitive) closeStyles()
+        if (!restarting || profile.sensitive) {
+            closeStyles()
+            panel = null
+            searching = false
+        }
+    }
+
+    fun openPanel(panel: Panel) {
+        this.panel = panel
+        searching = false
+    }
+
+    fun openSearch() {
+        searching = true
+        page = PageKind.LETTERS
+        shift = ShiftMode.OFF
+    }
+
+    fun closeSearch() {
+        searching = false
     }
 
     fun openStyles() {
@@ -68,6 +98,8 @@ class KeyboardState(private val doubleTapMillis: Long = 300) {
     }
 
     fun switchPage(action: KeyAction) {
+        // ABC closes a panel; during a search, it only leaves the symbols.
+        if (action == KeyAction.Base && !searching) panel = null
         page = when (action) {
             KeyAction.Symbols -> PageKind.SYMBOLS
             KeyAction.MoreSymbols -> PageKind.MORE_SYMBOLS

@@ -62,13 +62,13 @@ void main() {
     );
     expect(autocorrect.onChanged, isNull); // No correction without suggestions.
 
-    await reveal(tester, find.text('Erase learned words'));
-    await tester.tap(find.text('Erase learned words'));
+    await reveal(tester, find.text('Erase learned words and recents'));
+    await tester.tap(find.text('Erase learned words and recents'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Erase'));
     await tester.pumpAndSettle();
     expect(harness.bridge.forgotten, 1);
-    expect(find.text('Learned words erased'), findsOneWidget);
+    expect(find.text('Learned words and recents erased'), findsOneWidget);
   });
 
   testWidgets('My themes applies a bundled theme', (tester) async {

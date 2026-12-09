@@ -248,17 +248,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le parole che mantieni nonostante una correzione. Salvate solo su questo telefono.';
 
   @override
-  String get forgetWords => 'Cancella le parole apprese';
+  String get forgetWords => 'Cancella parole apprese e recenti';
 
   @override
   String get forgetWordsConfirm =>
-      'Cancellare tutte le parole apprese? L\'operazione è definitiva.';
+      'Cancellare le parole apprese e le emoji e gli sticker recenti? L\'operazione è definitiva.';
 
   @override
   String get forgetWordsAction => 'Cancella';
 
   @override
-  String get forgetWordsDone => 'Parole apprese cancellate';
+  String get forgetWordsDone => 'Parole apprese e recenti cancellate';
 
   @override
   String get tryField => 'Prova la tastiera qui';
@@ -321,7 +321,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get faqWordsA =>
-      'Sì, in Profilo › Tastiera › Cancella le parole apprese. Sono salvate solo su questo telefono.';
+      'Sì, in Profilo › Tastiera › Cancella parole apprese e recenti. Sono salvate solo su questo telefono, come le emoji e gli sticker recenti.';
 
   @override
   String get faqOfflineQ => 'Keyzavia funziona senza Internet?';
