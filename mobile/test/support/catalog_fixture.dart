@@ -1,6 +1,7 @@
 import 'package:keyzavia/features/catalog/domain/catalog.dart';
 
-/// Rows as the server returns them (catalog_repository.dart): four themes in three categories.
+/// Rows as the server returns them (catalog_repository.dart): four themes in three categories,
+/// two sticker packs, three fonts and two sounds; one of each kind is premium.
 Map<String, Object?> catalogRows({DateTime? fetchedAt}) {
   Map<String, Object?> theme(
     String id,
@@ -102,6 +103,81 @@ Map<String, Object?> catalogRows({DateTime? fetchedAt}) {
     'trends': [
       {'theme_id': 't4', 'recent_downloads': 12},
       {'theme_id': 't2', 'recent_downloads': 5},
+    ],
+    'sticker_packs': [
+      {
+        'id': 'p1',
+        'slug': 'keyzavia-moods',
+        'name': {'en': 'Keyzavia Moods', 'fr': 'Humeurs Keyzavia'},
+        'description': {'en': 'Faces for every mood'},
+        'access_type': 'free',
+        'cover_path': 'stickers/keyzavia-moods/cover.png',
+        'stickers': [
+          {'size_bytes': 4000},
+          {'size_bytes': 6000},
+        ],
+      },
+      {
+        'id': 'p2',
+        'slug': 'hello-words',
+        'name': {'en': 'Hello Words'},
+        'description': {'en': 'Greetings'},
+        'access_type': 'premium',
+        'cover_path': null,
+        'stickers': [
+          {'size_bytes': 5000},
+        ],
+      },
+    ],
+    'fonts': [
+      {
+        'id': 'f1',
+        'slug': 'inter',
+        'family': 'Inter',
+        'access_type': 'free',
+        'is_bundled': true,
+        'size_bytes': 0,
+        'preview_path': null,
+        'license': 'OFL-1.1',
+      },
+      {
+        'id': 'f2',
+        'slug': 'comfortaa',
+        'family': 'Comfortaa',
+        'access_type': 'free',
+        'is_bundled': false,
+        'size_bytes': 2000,
+        'preview_path': 'fonts/comfortaa/preview.png',
+        'license': 'OFL-1.1',
+      },
+      {
+        'id': 'f3',
+        'slug': 'orbitron',
+        'family': 'Orbitron',
+        'access_type': 'premium',
+        'is_bundled': false,
+        'size_bytes': 3000,
+        'preview_path': null,
+        'license': 'OFL-1.1',
+      },
+    ],
+    'sounds': [
+      {
+        'id': 's1',
+        'slug': 'bubble',
+        'name': {'en': 'Bubble', 'fr': 'Bulle'},
+        'access_type': 'free',
+        'size_bytes': 300,
+        'duration_ms': 80,
+      },
+      {
+        'id': 's2',
+        'slug': 'crystal',
+        'name': {'en': 'Crystal', 'fr': 'Cristal'},
+        'access_type': 'premium',
+        'size_bytes': 400,
+        'duration_ms': 120,
+      },
     ],
   };
 }

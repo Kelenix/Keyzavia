@@ -4,7 +4,8 @@ import 'package:flutter/services.dart';
 import '../../core/platform/keyboard_bridge.dart';
 
 /// Adds to the license page what Flutter cannot list by itself (docs/licenses.md): the fonts
-/// bundled in the app, the keyboard's dictionaries and the Android libraries of the keyboard.
+/// bundled in the app, the emoji data, the keyboard's dictionaries and the Android libraries of the
+/// keyboard.
 void registerLicenses(KeyboardBridge bridge) {
   LicenseRegistry.addLicense(() async* {
     for (final (name, asset) in [
@@ -13,6 +14,10 @@ void registerLicenses(KeyboardBridge bridge) {
     ]) {
       yield LicenseEntryWithLineBreaks([name], await rootBundle.loadString(asset));
     }
+    yield LicenseEntryWithLineBreaks(
+      ['Unicode emoji data (emoji-test.txt, CLDR annotations)'],
+      await rootBundle.loadString('assets/emoji/LICENSE.txt'),
+    );
     yield LicenseEntryWithLineBreaks(
       ['Keyzavia keyboard dictionaries (AOSP LatinIME)'],
       await bridge.dictionaryLicense(),

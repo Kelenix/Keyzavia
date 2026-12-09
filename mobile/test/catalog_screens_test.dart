@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keyzavia/core/platform/keyboard_bridge.dart';
 import 'package:keyzavia/features/catalog/application/catalog_providers.dart';
-import 'package:keyzavia/features/themes/domain/downloaded_theme.dart';
+import 'package:keyzavia/features/content/domain/downloaded_content.dart';
 
 import 'support/app_harness.dart';
 import 'support/catalog_fixture.dart';
@@ -109,7 +109,7 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Delete'));
     await tester.pumpAndSettle();
     expect(find.text('Theme deleted'), findsOneWidget);
-    expect(harness.downloader.themes, isEmpty);
+    expect(harness.downloader.items, isEmpty);
     expect(harness.files.applied, isNull); // It was in use: back to the keyboard's default.
   });
 
@@ -121,7 +121,7 @@ void main() {
     await tester.tap(find.text('Apply this theme'));
     await tester.pumpAndSettle();
     expect(harness.files.applied, 'sakura-breeze');
-    expect(harness.downloader.themes, isEmpty);
+    expect(harness.downloader.items, isEmpty);
   });
 
   testWidgets('a premium theme stays locked, and refusals are explained', (tester) async {

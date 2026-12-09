@@ -68,6 +68,10 @@ class KeyboardBridge {
   /// Bytes still free for the app's files, checked before a download.
   Future<int> freeSpace() async => await _channel.invokeMethod<int>('freeSpace') ?? 0;
 
+  /// Plays a key sound once (Sounds screen); false if Android could not read the file.
+  Future<bool> playSound(String path) async =>
+      await _channel.invokeMethod<bool>('playSound', {'path': path}) ?? false;
+
   /// Deletes the words the keyboard learned (H13); false if the file could not be deleted.
   Future<bool> forgetLearnedWords() async =>
       await _channel.invokeMethod<bool>('forgetLearnedWords') ?? false;

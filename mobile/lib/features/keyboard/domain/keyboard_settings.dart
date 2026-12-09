@@ -7,6 +7,8 @@ class KeyboardSettings {
     this.heightScale = 1,
     this.soundEnabled = false,
     this.soundVolume = 0.5,
+    this.soundId,
+    this.keyFont,
     this.vibrationEnabled = true,
     this.vibrationIntensity,
     this.suggestions = true,
@@ -40,6 +42,8 @@ class KeyboardSettings {
       heightScale: _ratio(json, 'heightScale', minHeight, maxHeight) ?? 1,
       soundEnabled: _flag(sound, 'enabled', false),
       soundVolume: _ratio(sound, 'volume', 0, 1) ?? 0.5,
+      soundId: _slug(sound, 'id'),
+      keyFont: _slug(json, 'keyFont'),
       vibrationEnabled: _flag(vibration, 'enabled', true),
       vibrationIntensity: _ratio(vibration, 'intensity', 0, 1),
       suggestions: _flag(json, 'suggestions', true),
@@ -61,6 +65,12 @@ class KeyboardSettings {
   final double heightScale;
   final bool soundEnabled;
   final double soundVolume;
+
+  /// Key sound chosen in Sounds (`sounds/<id>.wav`); null: the theme's own sound.
+  final String? soundId;
+
+  /// Font of the keys chosen in Fonts (`fonts/<slug>.ttf`); null: the theme's own font.
+  final String? keyFont;
   final bool vibrationEnabled;
 
   /// Null until the user sets it: the keyboard then uses the theme's intensity.
@@ -74,7 +84,8 @@ class KeyboardSettings {
   Map<String, Object?> toJson() => {
     'languages': languages,
     'heightScale': heightScale,
-    'sound': {'enabled': soundEnabled, 'volume': soundVolume},
+    'sound': {'enabled': soundEnabled, 'volume': soundVolume, 'id': ?soundId},
+    'keyFont': ?keyFont,
     'vibration': {'enabled': vibrationEnabled, 'intensity': ?vibrationIntensity},
     'suggestions': suggestions,
     'autocorrect': autocorrect,
@@ -96,6 +107,8 @@ class KeyboardSettings {
     double? heightScale,
     bool? soundEnabled,
     double? soundVolume,
+    String? Function()? soundId,
+    String? Function()? keyFont,
     bool? vibrationEnabled,
     double? vibrationIntensity,
     bool? suggestions,
@@ -109,6 +122,8 @@ class KeyboardSettings {
       heightScale: heightScale ?? this.heightScale,
       soundEnabled: soundEnabled ?? this.soundEnabled,
       soundVolume: soundVolume ?? this.soundVolume,
+      soundId: soundId == null ? this.soundId : soundId(),
+      keyFont: keyFont == null ? this.keyFont : keyFont(),
       vibrationEnabled: vibrationEnabled ?? this.vibrationEnabled,
       vibrationIntensity: vibrationIntensity ?? this.vibrationIntensity,
       suggestions: suggestions ?? this.suggestions,
@@ -124,6 +139,14 @@ class KeyboardSettings {
 
   static bool _flag(Map<String, Object?> json, String key, bool fallback) =>
       json[key] is bool ? json[key]! as bool : fallback;
+
+  /// A slug as the catalog writes them (`a-z`, digits, dashes), else null.
+  static String? _slug(Map<String, Object?> json, String key) =>
+      json[key] is String && _slugPattern.hasMatch(json[key]! as String)
+      ? json[key]! as String
+      : null;
+
+  static final _slugPattern = RegExp(r'^[a-z0-9]+(-[a-z0-9]+)*$');
 
   static double? _ratio(Map<String, Object?> json, String key, double min, double max) =>
       json[key] is num ? (json[key]! as num).toDouble().clamp(min, max) : null;

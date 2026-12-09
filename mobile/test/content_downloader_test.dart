@@ -7,8 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:keyzavia/core/backend/backend.dart';
 import 'package:keyzavia/features/catalog/data/catalog_repository.dart';
-import 'package:keyzavia/features/themes/data/theme_downloader.dart';
-import 'package:keyzavia/features/themes/domain/downloaded_theme.dart';
+import 'package:keyzavia/features/catalog/domain/catalog.dart';
+import 'package:keyzavia/features/content/data/content_downloader.dart';
+import 'package:keyzavia/features/content/domain/downloaded_content.dart';
 
 import 'support/catalog_fixture.dart';
 
@@ -26,7 +27,7 @@ class MemorySessionStore extends SessionStore {
   Future<void> clear() async => value = null;
 }
 
-/// A server with one theme package: a background, a key sound and a font.
+/// A server with a theme (a background, a key sound and a font), a sticker pack and a font.
 class FakeServer {
   static const url = 'http://server.test';
   final token = _jwt();
@@ -34,6 +35,13 @@ class FakeServer {
     'background.png': List.generate(5000, (i) => i % 251),
     'sounds/soft-click.wav': List.generate(300, (i) => i % 7),
     'fonts/comfortaa.ttf': List.generate(2000, (i) => i % 13),
+  };
+  final packages = {
+    'sticker_pack/keyzavia-moods': {
+      'happy.png': List.generate(4000, (i) => i % 17),
+      'sad.png': List.generate(6000, (i) => i % 19),
+    },
+    'font/comfortaa': {'comfortaa.ttf': List.generate(2000, (i) => i % 13)},
   };
   int signUps = 0;
   int packageStatus = 200;
@@ -79,9 +87,31 @@ class FakeServer {
         headers: {'content-type': 'application/json'},
       );
     }
-    if (path == '/functions/v1/theme-download') {
+    if (path == '/functions/v1/content-download') {
       expect(request.headers['authorization'], 'Bearer $token'); // The user's own session.
-      expect(jsonDecode(request.body), {'slug': 'sakura-breeze'});
+      final {'kind': kind, 'slug': slug} = jsonDecode(request.body) as Map<String, Object?>;
+      if (packages['$kind/$slug'] case final package?) {
+        return http.Response(
+          jsonEncode({
+            'kind': kind,
+            'slug': slug,
+            'version': 1,
+            'config': null,
+            'files': [
+              for (final MapEntry(key: name, value: bytes) in package.entries)
+                {
+                  'name': name,
+                  'url': '/storage/v1/object/sign/content/$kind/$name?token=t',
+                  'sha256': sha256.convert(bytes).toString(),
+                  'size': bytes.length,
+                },
+            ],
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      }
+      expect((kind, slug), ('theme', 'sakura-breeze'));
       if (packageStatus != 200) {
         return http.Response(
           '{"error": "refused"}',
@@ -112,7 +142,14 @@ class FakeServer {
       );
     }
     if (path.startsWith('/storage/v1/object/sign/content/')) {
-      final bytes = damaged ?? files[path.substring('/storage/v1/object/sign/content/'.length)]!;
+      final name = path.substring('/storage/v1/object/sign/content/'.length);
+      final [kind, ...rest] = name.split('/');
+      final packaged = packages.entries
+          .where((package) => package.key.startsWith('$kind/'))
+          .map((package) => package.value[rest.join('/')])
+          .nonNulls
+          .firstOrNull;
+      final bytes = damaged ?? packaged ?? files[name]!;
       final range = request.headers['range'];
       if (range == null || ignoresRanges) return http.Response.bytes(bytes, 200);
       ranges.add(range);
@@ -131,7 +168,7 @@ void main() {
   late FakeServer server;
   late MemorySessionStore store;
   late Backend backend;
-  late ThemeDownloader downloader;
+  late ContentDownloader downloader;
   var freeSpace = 1 << 30;
   final theme = testCatalog().theme('sakura-breeze')!;
 
@@ -148,9 +185,9 @@ void main() {
     store = MemorySessionStore();
     backend = connect();
     freeSpace = 1 << 30;
-    downloader = ThemeDownloader(
+    downloader = ContentDownloader(
       backend: backend,
-      root: Directory('${folder.path}/themes'),
+      filesDirectory: folder.path,
       images: CatalogImages(
         backend: backend,
         directory: Directory('${folder.path}/cache'),
@@ -166,7 +203,7 @@ void main() {
     await folder.delete(recursive: true);
   });
 
-  Future<DownloadedTheme> download([List<double>? progress]) =>
+  Future<DownloadedContent> download([List<double>? progress]) =>
       downloader.download(theme, onProgress: (value) => progress?.add(value));
 
   test('downloads a theme whole, checked, with an anonymous session kept encrypted', () async {
@@ -189,12 +226,42 @@ void main() {
     expect(downloaded.sizeBytes, 7300);
     expect(Directory('${folder.path}/themes/.staging').listSync(), isEmpty);
 
-    final installed = await downloader.installed();
+    final installed = await downloader.installed(ContentKind.theme);
     expect(installed.single.slug, 'sakura-breeze');
+    expect(installed.single.kind, ContentKind.theme);
     expect(installed.single.name.of('fr'), 'Brise de sakura');
 
     await downloader.delete(installed.single);
-    expect(await downloader.installed(), isEmpty);
+    expect(await downloader.installed(ContentKind.theme), isEmpty);
+  });
+
+  test('a sticker pack goes straight to the keyboard folder, a font to the app\'s own', () async {
+    final catalog = testCatalog();
+    final pack = await downloader.download(catalog.stickerPacks.first, onProgress: (_) {});
+    expect(pack.directory.path, '${folder.path}/keyboard/stickers/keyzavia-moods');
+    expect(pack.files, ['happy.png', 'sad.png']); // No theme.json: packs have no configuration.
+    expect(File('${pack.directory.path}/sad.png').lengthSync(), 6000);
+    expect(File('${pack.directory.path}/thumbnail.png').existsSync(), isTrue); // The cover.
+    expect(Directory('${folder.path}/keyboard/stickers/.staging').listSync(), isEmpty);
+
+    final font = await downloader.download(
+      catalog.fonts.firstWhere((font) => font.slug == 'comfortaa'),
+      onProgress: (_) {},
+    );
+    expect(font.files.single, 'comfortaa.ttf');
+    expect(font.directory.path, '${folder.path}/content/fonts/comfortaa');
+
+    expect((await downloader.installed(ContentKind.stickerPack)).single.slug, 'keyzavia-moods');
+    expect(await downloader.installed(ContentKind.theme), isEmpty);
+    expect((await downloader.installed(ContentKind.font)).single.kind, ContentKind.font);
+  });
+
+  test('a copy saved before content kinds existed is read as a theme', () async {
+    await download();
+    final manifest = File('${folder.path}/themes/sakura-breeze/${DownloadedContent.manifest}');
+    final json = jsonDecode(manifest.readAsStringSync()) as Map<String, Object?>;
+    manifest.writeAsStringSync(jsonEncode(json..remove('kind')));
+    expect((await downloader.installed(ContentKind.theme)).single.kind, ContentKind.theme);
   });
 
   test('the next start reuses the saved session without signing up again', () async {
@@ -235,7 +302,7 @@ void main() {
   test('a damaged file is refused, deleted and downloaded again next time', () async {
     server.damaged = List.filled(5000, 0);
     await expectLater(download(), throwsA(isA<CorruptedFile>()));
-    expect(await downloader.installed(), isEmpty);
+    expect(await downloader.installed(ContentKind.theme), isEmpty);
     expect(
       File('${folder.path}/themes/.staging/sakura-breeze-v1/background.png.part').existsSync(),
       isFalse,
@@ -249,7 +316,7 @@ void main() {
     server.packageStatus = 403;
     await expectLater(download(), throwsA(isA<EntitlementRequired>()));
     server.packageStatus = 404;
-    await expectLater(download(), throwsA(isA<ThemeUnavailable>()));
+    await expectLater(download(), throwsA(isA<ContentUnavailable>()));
 
     server.packageStatus = 200;
     freeSpace = 1000;
@@ -264,9 +331,9 @@ void main() {
   });
 
   test('without a server in the build, nothing is attempted', () async {
-    final offline = ThemeDownloader(
+    final offline = ContentDownloader(
       backend: null,
-      root: Directory('${folder.path}/themes'),
+      filesDirectory: folder.path,
       images: CatalogImages(backend: null, directory: folder),
       freeSpace: () async => freeSpace,
     );

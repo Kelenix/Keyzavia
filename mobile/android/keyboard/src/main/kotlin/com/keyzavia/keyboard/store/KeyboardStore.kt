@@ -63,17 +63,22 @@ class KeyboardStore(private val context: Context) {
         return ThemeSource(requireNotNull(KeyboardTheme.parse(json)), null)
     }
 
-    /** Inter ships with the app (Flutter assets); catalog fonts are copied by the app. */
-    fun typeface(slug: String): Typeface = typefaces.getOrPut(slug) {
+    /**
+     * Inter ships with the app (Flutter assets); catalog fonts are copied by the app. Kept by file
+     * date: a font copied after it was first asked for is read again.
+     */
+    fun typeface(slug: String): Typeface {
         val file = File(root, "fonts/$slug.ttf")
-        runCatching {
-            if (slug != "inter" && file.isFile) {
-                Typeface.createFromFile(file)
-            } else {
-                Typeface.createFromAsset(context.assets, "flutter_assets/assets/fonts/Inter-Regular.ttf")
-            }
-        }.getOrDefault(Typeface.DEFAULT)
+        return typefaces.getOrPut("$slug@${file.lastModified()}") { load(slug, file) }
     }
+
+    private fun load(slug: String, file: File): Typeface = runCatching {
+        if (slug != "inter" && file.isFile) {
+            Typeface.createFromFile(file)
+        } else {
+            Typeface.createFromAsset(context.assets, "flutter_assets/assets/fonts/Inter-Regular.ttf")
+        }
+    }.getOrDefault(Typeface.DEFAULT)
 
     /** Key sound of a catalog sound pack, copied by the app. */
     fun soundFile(id: String): File? = File(root, "sounds/$id.wav").takeIf { it.isFile }

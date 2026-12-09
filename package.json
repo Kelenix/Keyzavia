@@ -16,6 +16,7 @@
     "wipe": "node infrastructure/scripts/kz.mjs wipe",
     "backup": "node infrastructure/scripts/kz.mjs backup",
     "restore": "node infrastructure/scripts/kz.mjs restore",
-    "demo": "npm --prefix infrastructure/scripts run demo"
+    "demo": "npm --prefix infrastructure/scripts run demo",
+    "emoji": "npm --prefix infrastructure/scripts run emoji"
   }
 }

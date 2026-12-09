@@ -8,8 +8,8 @@ import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/presentation/catalog_widgets.dart';
+import '../../content/domain/downloaded_content.dart';
 import '../../themes/application/theme_providers.dart';
-import '../../themes/domain/downloaded_theme.dart';
 import '../../themes/domain/starter_theme.dart';
 import '../../themes/presentation/starter_theme_grid.dart';
 import '../../themes/presentation/theme_tile.dart';
@@ -59,7 +59,7 @@ Future<void> _run(BuildContext context, Future<void> Function() action, String d
 class _OnPhone extends ConsumerWidget {
   const _OnPhone();
 
-  Future<void> _delete(BuildContext context, WidgetRef ref, DownloadedTheme theme) async {
+  Future<void> _delete(BuildContext context, WidgetRef ref, DownloadedContent theme) async {
     final l10n = AppLocalizations.of(context);
     final name = theme.name.of(Localizations.localeOf(context).languageCode);
     final confirmed = await showDialog<bool>(
@@ -78,7 +78,7 @@ class _OnPhone extends ConsumerWidget {
     if (confirmed != true || !context.mounted) return;
     await _run(
       context,
-      () => ref.read(downloadedThemesProvider.notifier).delete(theme),
+      () => ref.read(appliedThemeProvider.notifier).delete(theme),
       l10n.themeDeleted,
     );
   }

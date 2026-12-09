@@ -7,8 +7,8 @@ import '../../../app/theme/kz_colors.dart';
 import '../../../core/backend/backend.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../content/domain/downloaded_content.dart';
 import '../../themes/application/theme_providers.dart';
-import '../../themes/domain/downloaded_theme.dart';
 import '../../themes/presentation/theme_tile.dart';
 import '../application/catalog_providers.dart';
 import '../domain/catalog.dart';
@@ -132,12 +132,12 @@ class _MainButton extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     String message;
     try {
-      await ref.read(downloadedThemesProvider.notifier).use(theme);
+      await ref.read(appliedThemeProvider.notifier).use(theme);
       message = l10n.themeApplied;
     } on Exception catch (error) {
       message = switch (error) {
         EntitlementRequired() => l10n.premiumIncluded,
-        ThemeUnavailable() => l10n.themeUnavailable,
+        ContentUnavailable() => l10n.themeUnavailable,
         NotEnoughSpace(:final neededBytes) => l10n.notEnoughSpace(formatSize(l10n, neededBytes)),
         CorruptedFile() => l10n.corruptedFile,
         _ when isOffline(error) => l10n.offlineDownload,

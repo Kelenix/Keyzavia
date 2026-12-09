@@ -144,14 +144,18 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         val source = store.theme(night)
         val theme = source.theme
         view?.let {
-            it.setAppearance(theme, store.typeface(theme.font), source.backgroundFile, settings.heightScale)
+            // A font or sound chosen in the app wins over the theme's own (docs/keyboard.md).
+            it.setAppearance(theme, store.typeface(settings.keyFont ?: theme.font), source.backgroundFile, settings.heightScale)
             tintNavigationBar(it.bottomColor)
         }
-        val sound = settings.soundEnabled && theme.soundId != null
+        val soundId = settings.soundId ?: theme.soundId
+        val sound = settings.soundEnabled && soundId != null
         val vibrate = settings.vibrationEnabled && theme.hapticsEnabled
+        // The theme's volume suits its own sound only.
+        val soundVolume = if (settings.soundId != null) 1f else theme.soundVolume
         feedback.configure(
-            soundFile = theme.soundId?.let(store::soundFile),
-            volume = if (sound) settings.soundVolume * theme.soundVolume else 0f,
+            soundFile = soundId?.let(store::soundFile),
+            volume = if (sound) settings.soundVolume * soundVolume else 0f,
             vibrationIntensity = if (vibrate) settings.vibrationIntensity ?: theme.hapticsIntensity ?: DEFAULT_VIBRATION else null,
         )
         render()

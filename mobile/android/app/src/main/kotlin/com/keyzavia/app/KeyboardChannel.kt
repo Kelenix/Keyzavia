@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.StatFs
 import android.os.Vibrator
@@ -16,7 +17,8 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * What the Flutter app needs from Android about its keyboard (lib/core/platform/keyboard_bridge.dart):
- * whether it is enabled and selected, the system screens to change that, the folders and free space.
+ * whether it is enabled and selected, the system screens to change that, the folders and free space,
+ * and a key sound played once in the Sounds screen.
  */
 class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCallHandler {
     private val inputMethods = activity.getSystemService(InputMethodManager::class.java)
@@ -42,6 +44,7 @@ class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCall
                 ),
             )
             "freeSpace" -> result.success(StatFs(activity.filesDir.path).availableBytes)
+            "playSound" -> result.success(play(call.argument<String>("path")!!))
             "forgetLearnedWords" -> {
                 val file = KeyboardStore.learnedWordsFileOf(activity)
                 result.success(!file.exists() || file.delete())
@@ -52,6 +55,17 @@ class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCall
             )
             else -> result.notImplemented()
         }
+    }
+
+    /** Plays a short file once at the media volume; false if Android cannot read it. */
+    private fun play(path: String): Boolean {
+        val player = MediaPlayer()
+        return runCatching {
+            player.setDataSource(path)
+            player.setOnCompletionListener { it.release() }
+            player.prepare()
+            player.start()
+        }.onFailure { player.release() }.isSuccess
     }
 
     private fun isEnabled() = inputMethods.enabledInputMethodList.any { it.packageName == activity.packageName }

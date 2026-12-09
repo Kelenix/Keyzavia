@@ -2,14 +2,15 @@
   "name": "keyzavia-scripts",
   "private": true,
   "type": "module",
-  "description": "Générateurs de ressources Keyzavia (brand kit, contenus de démonstration, dictionnaires du clavier).",
+  "description": "Générateurs de ressources Keyzavia (brand kit, contenus de démonstration, dictionnaires et emojis du clavier).",
   "engines": {
     "node": ">=20"
   },
   "scripts": {
     "brand": "node brand/generate-brand.mjs",
     "demo": "node demo/generate-demo.mjs",
-    "dictionaries": "node dictionaries/build-dictionaries.mjs"
+    "dictionaries": "node dictionaries/build-dictionaries.mjs",
+    "emoji": "node emoji/build-emoji.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",

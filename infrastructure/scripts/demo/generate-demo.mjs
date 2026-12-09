@@ -131,7 +131,7 @@ const soundRows = SOUNDS.map((sound, index) => {
   };
 });
 
-// A theme is downloaded with its sound and font (function theme-download): its size counts them.
+// A theme is downloaded with its sound and font (function content-download): its size counts them.
 const sizeOf = (rows, slug) => rows.find((row) => row.slug === slug)?.size_bytes ?? 0;
 for (const row of themeRows) {
   row.size_bytes += sizeOf(soundRows, row.config.sound?.id) + sizeOf(fontRows, row.config.text?.font);
