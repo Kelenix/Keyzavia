@@ -75,20 +75,17 @@ reset role;
 select pg_temp.login((select admin from ids), 'aal1');
 set local role authenticated;
 select isnt_empty($$ select 1 from themes where slug = 'secret-draft' $$, 'administrators see drafts');
-select is(
-  (with u as (update themes set position = 99 where slug = 'secret-draft' returning 1) select count(*)::int from u), 0,
-  'an administrator without second factor cannot edit the catalog'
-);
+-- A data-modifying WITH must be at the top level of the statement.
+with u as (update themes set position = 99 where slug = 'secret-draft' returning 1)
+select is(count(*)::int, 0, 'an administrator without second factor cannot edit the catalog') from u;
 select is_empty($$ select 1 from purchases $$, 'an administrator without second factor cannot read sales');
 reset role;
 
 -- Administrator with second factor (aal2) -----------------------------------------------------
 select pg_temp.login((select admin from ids), 'aal2');
 set local role authenticated;
-select is(
-  (with u as (update themes set position = 99 where slug = 'secret-draft' returning 1) select count(*)::int from u), 1,
-  'an administrator with second factor can edit the catalog'
-);
+with u as (update themes set position = 99 where slug = 'secret-draft' returning 1)
+select is(count(*)::int, 1, 'an administrator with second factor can edit the catalog') from u;
 select is(
   (select count(*)::int from audit_logs where entity = 'themes' and actor_id = auth.uid() and action = 'update'), 1,
   'the edit is recorded in the audit log'

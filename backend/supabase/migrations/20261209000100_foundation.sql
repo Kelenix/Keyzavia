@@ -27,20 +27,24 @@ end;
 $$;
 
 -- A translated text: an object with an English value and only fr/en/it string keys.
+-- Never null: a check constraint lets a null result through, so a missing "en" must give false.
 create function private.is_i18n(value jsonb, max_length int default 500)
 returns boolean
 language sql
 immutable
 as $$
-  select jsonb_typeof(value) = 'object'
-    and jsonb_typeof(value -> 'en') = 'string'
-    and length(value ->> 'en') > 0
-    and not exists (
-      select 1 from jsonb_each(value) as e(key, val)
-      where e.key not in ('fr', 'en', 'it')
-         or jsonb_typeof(e.val) <> 'string'
-         or length(e.val #>> '{}') > max_length
-    );
+  select coalesce(
+    jsonb_typeof(value) = 'object'
+      and jsonb_typeof(value -> 'en') = 'string'
+      and length(value ->> 'en') > 0
+      and not exists (
+        select 1 from jsonb_each(value) as e(key, val)
+        where e.key not in ('fr', 'en', 'it')
+           or jsonb_typeof(e.val) <> 'string'
+           or length(e.val #>> '{}') > max_length
+      ),
+    false
+  );
 $$;
 
 create function private.is_slug(value text)

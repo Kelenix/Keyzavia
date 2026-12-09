@@ -18,7 +18,10 @@ function run(cmd, cmdArgs, { input, capture = false, env } = {}) {
     maxBuffer: 1024 * 1024 * 1024,
   });
   if (result.status !== 0) {
-    console.error(`\n✖ ${cmd} ${cmdArgs.join(' ')} (exit ${result.status})`);
+    // Never print the database password; long values (the theme schema) are cut.
+    const shown = cmdArgs.map((a) =>
+      a.startsWith('PGPASSWORD=') ? 'PGPASSWORD=***' : a.length > 80 ? `${a.slice(0, 77)}...` : a);
+    console.error(`\n✖ ${cmd} ${shown.join(' ')} (exit ${result.status})`);
     process.exit(result.status ?? 1);
   }
   return result.stdout;
@@ -100,15 +103,33 @@ const commands = {
       process.exit(1);
     }
     requireYes('This replaces the local database and files with the backup.');
+    const dump = readFileSync(join(source, 'database.dump'));
     compose(['down', '--volumes', '--remove-orphans']);
     compose(['up', '-d', '--wait', 'db']);
     const result = spawnSync('docker', ['compose', 'exec', '-T', '-e', `PGPASSWORD=${envFile().POSTGRES_PASSWORD}`, 'db',
       'pg_restore', '-h', '127.0.0.1', '-U', 'supabase_admin', '-d', 'postgres', '--clean', '--if-exists'], {
-      cwd: ROOT, input: readFileSync(join(source, 'database.dump')), stdio: ['pipe', 'inherit', 'pipe'], maxBuffer: 1024 * 1024 * 1024,
+      cwd: ROOT, input: dump, stdio: ['pipe', 'inherit', 'pipe'], maxBuffer: 1024 * 1024 * 1024,
     });
     // Objects created by the image itself already exist: those warnings are expected.
     const errors = result.stderr.toString().split('\n').filter((l) => /error:/i.test(l) && !/already exists|must be owner|cannot drop/i.test(l));
     if (errors.length) console.warn(`pg_restore reported ${errors.length} unexpected error(s):\n${errors.slice(0, 20).join('\n')}`);
+    // A dump stores privileges as grants on top of the owner's defaults, but the Supabase image
+    // grants everything in public to the API roles when a table is created: that would undo the
+    // migrations' revokes (column privileges of profiles, append-only consents). So the API roles
+    // lose every privilege in public, then get back exactly those of the backup.
+    const script = compose(['exec', '-T', 'db', 'pg_restore', '--schema-only', '--schema=public', '-f', '-'], {
+      input: dump, capture: true,
+    }).toString();
+    const grants = script.split(/\n(?=--\n-- Name: )/).filter((block) => /^-- Name: .*; Type: ACL; Schema: public;/m.test(block));
+    const roles = 'anon, authenticated, service_role';
+    dbExec('psql', ['-d', 'postgres', '-X', '-q', '-1', '-v', 'ON_ERROR_STOP=1', '-f', '-'], {
+      input: [
+        `revoke all on all tables in schema public from ${roles};`,
+        `revoke all on all sequences in schema public from ${roles};`,
+        `revoke all on all functions in schema public from ${roles};`,
+        ...grants,
+      ].join('\n'),
+    });
     compose(['run', '--rm', '--no-deps', '-T', '--entrypoint', 'tar', 'storage', '-C', '/var/lib/storage', '-xf', '-'], {
       input: readFileSync(join(source, 'storage.tar')),
     });
