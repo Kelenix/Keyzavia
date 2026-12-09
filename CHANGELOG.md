@@ -5,6 +5,19 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 ## [Non publié]
 
 ### Ajouté
+- Emojis : écran Emojis (catégories, recherche en français, anglais et italien, tons de peau,
+  favoris) et panneau emoji du clavier (Favoris, Récents, 9 catégories, tons de peau par appui
+  long, recherche). Seuls les emojis que le téléphone sait dessiner sont proposés.
+- Stickers : packs gratuits à télécharger (premium avec Keyzavia Plus), favoris ; dans le clavier,
+  Favoris, Récents et un onglet par pack. Le sticker arrive en image dans les applications qui
+  l'acceptent (Google Messages…), sinon par l'écran de partage.
+- Polices : police des touches du clavier au choix, et texte stylisé « Aa » (Gras, Italique,
+  Calligraphie, Bulles, Machine à écrire, Contour) avec ses limites expliquées. Sons de touches à
+  écouter et à choisir. Une police ou un son choisi passe avant celui du thème.
+- Les emojis et stickers récents restent sur le téléphone et s'effacent avec les mots appris.
+- Le clavier affiche ses textes dans la langue choisie pour l'application quand elle diffère de
+  celle du téléphone. Les aperçus des thèmes montrent la vraie barre d'outils et le clavier
+  AZERTY.
 - Catalogue de thèmes : Accueil (bannières, catégories populaires, tendances, nouveautés,
   collections), Explorer avec recherche par nom ou mot-clé, filtres (catégorie, gratuit, premium)
   et tris (populaires, nouveautés, tendances), fiche de chaque thème avec aperçu et essai du clavier.

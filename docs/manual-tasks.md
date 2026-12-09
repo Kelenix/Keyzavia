@@ -136,6 +136,10 @@
   3. Suivre l'accueil de l'application (activation et choix du clavier) : les écrans de réglages
      d'Android changent selon la marque du téléphone (Samsung, Xiaomi…).
   4. Taper quelques messages (SMS, WhatsApp…) et me dire ce qui gêne.
+  5. Dans WhatsApp, Telegram, Instagram et Gmail : envoyer un emoji et un sticker depuis le clavier
+     (ADR-035). Noter pour chaque application si le sticker arrive directement dans la conversation
+     ou passe par l'écran de partage. L'émulateur n'a que Google Messages, où l'insertion directe
+     fonctionne.
 - **Coût** : aucun.
 - **Vérification** : le test `opensAsFastAsTheSystemKeyboard` passe sur le téléphone avec une
-  ouverture médiane inférieure à 300 ms.
+  ouverture médiane inférieure à 300 ms ; un sticker part dans chacune des applications essayées.

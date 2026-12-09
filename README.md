@@ -96,6 +96,7 @@ cd infrastructure/scripts
 npm install
 npm run brand   # logo, icônes Android, splash
 npm run demo    # thèmes, stickers, sons, aperçus de polices, SQL du catalogue
+npm run emoji   # données emoji Unicode et CLDR (fr, en, it) ; télécharge les sources figées
 ```
 
 ## Documentation

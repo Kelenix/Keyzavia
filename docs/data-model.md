@@ -61,5 +61,7 @@ une Edge Function.
 | Fonction | Appel | Rôle |
 |---|---|---|
 | `health` | `GET` | Vérifie que les fonctions répondent. |
-| `theme-download` | `POST {slug}` avec la session (anonyme ou non) | Vérifie le droit au thème, renvoie sa configuration et, pour chaque fichier, une URL signée de 10 minutes, son SHA-256 et sa taille ; compte un téléchargement par utilisateur, thème et version (ADR-027). | Aucun fichier n'est jamais envoyé par les utilisateurs (photos du Studio
-conservées sur le téléphone).
+| `content-download` | `POST {kind, slug}` avec la session (anonyme ou non) ; `kind` = `theme`, `sticker_pack`, `font` ou `sound` | Vérifie le droit au contenu, renvoie la configuration d'un thème et, pour chaque fichier, une URL signée de 10 minutes, son SHA-256 et sa taille ; compte un téléchargement par utilisateur, contenu et version (ADR-027, ADR-032). Un thème vient avec son fond, son son et sa police ; un pack avec ses stickers ; une police ou un son seul. |
+
+Aucun fichier n'est jamais envoyé par les utilisateurs (photos du Studio conservées sur le
+téléphone).

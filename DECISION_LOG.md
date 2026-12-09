@@ -7,6 +7,159 @@
 
 ---
 
+## ADR-037 — Aperçus des thèmes : clavier français et vraie barre d'outils
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : ui-ux-designer)
+- **Contexte** : ADR-021 prévoyait de mettre à jour avec l'Inc-6 les aperçus générés des thèmes. Ils
+  montraient une barre d'outils provisoire (menu, emoji, sticker, palette, réglages), une touche
+  emoji au lieu de la virgule et des lettres QWERTY. Un aperçu est une seule image pour les trois
+  langues de l'application.
+- **Décision** : le générateur (`shared/theme-schema/src/render-svg.ts`) dessine la barre du vrai
+  clavier (emoji, sticker, « Aa », thèmes, langue, réglages), la rangée du bas
+  `?123 , espace . Entrée` et la disposition demandée avec son badge de langue (AZERTY → FR,
+  QWERTY → EN). Les aperçus du catalogue (`npm run demo`) sont rendus en AZERTY : le français est la
+  première langue du MVP (INTAKE §6.2).
+- **Alternatives écartées** : une image par langue (trois fois plus de fichiers à produire, stocker
+  et télécharger, alors que la fiche du thème permet déjà d'essayer le vrai clavier, ADR-029).
+- **Conséquences** : une personne qui écrit en anglais ou en italien voit des miniatures AZERTY ;
+  son clavier suit ses langues. Après une modification du générateur : `npm run demo` puis
+  `npm run reset`.
+- **Impact** : fonctionnel (faible).
+
+---
+
+## ADR-036 — Polices et sons : police des touches et texte stylisé séparés, choix au-dessus du thème
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : product-manager)
+- **Contexte** : §10 et §11 demandent des polices sans jamais laisser croire que Keyzavia change la
+  police des autres applications, et des sons de touches. Android ne permet à aucun clavier de
+  changer la police d'une autre application.
+- **Décision** :
+  - L'écran Polices sépare deux choses. **Police des touches** : elle dessine les touches de
+    Keyzavia ; une police téléchargée est copiée dans `fonts/<slug>.ttf` et nommée dans
+    `settings.json` (`keyFont`), elle passe avant celle du thème. **Texte stylisé** : le bouton
+    « Aa » du clavier remplace les lettres tapées par des caractères Unicode (Gras, Italique,
+    Calligraphie, Bulles, Machine à écrire, Contour) ; l'écran en donne les limites (certaines
+    applications affichent des carrés, les lecteurs d'écran les lisent mal).
+  - Un son choisi est copié dans `sounds/<slug>.wav` et nommé dans `settings.json` (`sound.id`) ; il
+    passe avant celui du thème et active le son des touches. L'écran Sons le fait écouter dans
+    l'application, pas dans le clavier.
+  - Emojis, stickers et « Aa » n'apparaissent que dans les champs de texte ordinaires : jamais dans
+    un mot de passe, un code ou un champ de chiffres.
+  - L'application supprime la police ou le son que ni le thème ni les réglages n'utilisent plus.
+  - Polices, sons et packs premium sont visibles avec la mention « Inclus dans Keyzavia Plus » ; le
+    serveur refuse leur téléchargement sans droit (achats et abonnement : Inc-9 et Inc-10). Les
+    licences OFL des polices du catalogue sont livrées dans l'application (À propos › Licences).
+- **Alternatives écartées** : une option « changer la police partout » (impossible sans accès root,
+  trompeuse, motif de refus sur Google Play).
+- **Conséquences** : le texte stylisé reste du texte : il arrive dans toutes les applications, mais
+  n'y est pas toujours lisible, ce que l'écran dit à côté des styles.
+- **Impact** : fonctionnel (moyen), légal (faible).
+
+---
+
+## ADR-035 — Stickers : image insérée dans le champ, sinon partage vers l'application
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : mobile-architect)
+- **Contexte** : §10 demande d'envoyer un sticker « dans les applications compatibles, sinon via le
+  partage ». Le clavier n'a ni réseau (H15) ni presse-papiers (§19).
+- **Décision** :
+  - Si le champ accepte les images PNG (`EditorInfoCompat.getContentMimeTypes`), le clavier insère le
+    sticker avec `InputConnectionCompat.commitContent` : il arrive en pièce jointe (vérifié dans
+    Google Messages). Sinon il ouvre l'écran de partage de l'application en cours (`ACTION_SEND`
+    vers son package), ou le sélecteur du système si elle ne reçoit pas d'images.
+  - Le fichier est prêté par un `FileProvider` propre au clavier (`<applicationId>.stickers`, non
+    exporté) limité au dossier `keyboard/stickers/` : l'application qui reçoit ne peut lire que ce
+    sticker. Avant Android 7.1 (API 25), le clavier accorde lui-même ce droit de lecture.
+  - Onglets : Favoris, Récents, puis un onglet par pack (9 au plus, les plus récents d'abord). Les
+    images sont décodées hors du fil principal à la taille d'une case et gardées dans un cache
+    limité à 1/8 de la mémoire du clavier. Sans pack, le panneau n'affiche que l'invitation à en
+    télécharger.
+- **Alternatives écartées** : passer par le presse-papiers (interdit, §19) ; écrire l'image dans la
+  galerie (permission de stockage, fichiers laissés sur le téléphone) ; envoyer le sticker par le
+  serveur (le clavier n'a pas de réseau).
+- **Conséquences** : dans une application qui refuse les images dans son champ, l'utilisateur passe
+  par le partage et choisit à nouveau la conversation. WhatsApp, Telegram et Instagram ne sont pas
+  sur l'émulateur : à essayer sur un vrai téléphone (`docs/manual-tasks.md`).
+- **Impact** : fonctionnel (moyen), sécurité (faible).
+
+---
+
+## ADR-034 — Favoris, récents et recherche des emojis et stickers : sur l'appareil seulement
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : security-engineer)
+- **Contexte** : §10 demande favoris, récents et recherche ; §19 interdit d'enregistrer les frappes
+  et les conversations.
+- **Décision** :
+  - Favoris : choisis dans l'application, écrits dans `favorites.json` (emojis ; stickers sous la
+    forme `pack/sticker`). Le clavier les montre dans son premier onglet.
+  - Récents : le clavier garde les 32 derniers emojis et les 32 derniers stickers envoyés, dans
+    `noBackupFilesDir/keyboard/` (exclu des sauvegardes). Rien n'est retenu quand l'apprentissage
+    est coupé ou interdit par le champ (navigation privée). « Effacer les mots appris et les
+    récents » (Profil › Clavier) efface tout ensemble.
+  - Recherche d'emojis : tapée avec les lettres du clavier, gardée en mémoire seulement, jamais
+    écrite ni envoyée.
+- **Alternatives écartées** : récents synchronisés avec le compte (donnée d'usage envoyée sans
+  nécessité) ; historique des recherches (texte tapé conservé).
+- **Conséquences** : les récents ne suivent pas l'utilisateur sur un autre téléphone.
+- **Impact** : sécurité (faible), légal (faible).
+
+---
+
+## ADR-033 — Emojis : données Unicode et CLDR figées, dessinées par la police du téléphone
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : mobile-architect)
+- **Contexte** : H14 (police emoji du système, métadonnées CLDR). Le clavier n'a pas de réseau
+  (H15) ; l'application et le clavier doivent montrer les mêmes emojis.
+- **Décision** : `npm run emoji` (`infrastructure/scripts/emoji/build-emoji.mjs`) produit
+  `mobile/assets/emoji/` depuis `emoji-test.txt` d'Unicode 17.0 et les annotations CLDR 49
+  (français, anglais, italien), versions figées pour un résultat reproductible. Ce sont des fichiers
+  texte (environ 1 900 emojis, 9 catégories, jusqu'à 5 tons de peau, noms et mots-clés) lus par
+  l'application et par le clavier (ressources Flutter de l'APK). Les emojis sont dessinés par la
+  police du téléphone ; ceux qu'elle ne sait pas dessiner sont masqués (même test `hasGlyph` dans
+  l'application et le clavier). Licence Unicode v3 livrée et affichée dans À propos.
+- **Alternatives écartées** : embarquer une police emoji (environ 10 Mo de plus, et un dessin
+  différent de celui que voit le destinataire) ; télécharger ces données à l'usage (le clavier n'a
+  pas de réseau).
+- **Conséquences** : nouvelle version d'Unicode = changer les deux versions dans le script, puis
+  `npm run emoji`. Téléchargement des sources autorisé par l'utilisateur le 2026-12-09.
+- **Impact** : technique (faible), légal (faible).
+
+---
+
+## ADR-032 — Une seule fonction de téléchargement pour tous les contenus : `content-download`
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté — modifie ADR-027
+- **Décideur** : Claude (rôle : backend-engineer)
+- **Contexte** : ADR-027 a créé `theme-download`. L'Inc-6 ajoute trois contenus téléchargeables
+  (packs de stickers, polices, sons) qui ont les mêmes besoins : vérifier le droit, compter le
+  téléchargement, URL signées, empreinte SHA-256.
+- **Décision** : `theme-download` devient `content-download` (`POST {kind, slug}`, `kind` =
+  `theme`, `sticker_pack`, `font` ou `sound`), avec les règles d'ADR-027. Côté application, un seul
+  `ContentDownloader` (dossier `.staging`, reprise, contrôle SHA-256, espace libre, `package.json`
+  écrit en dernier). Rangement : thèmes dans `files/themes/<slug>/` ; packs de stickers directement
+  dans `files/keyboard/stickers/<slug>/`, où le clavier les lit ; polices et sons dans
+  `files/content/fonts|sounds/<slug>/`, copiés dans le dossier du clavier quand on les choisit.
+- **Alternatives écartées** : une fonction par type de contenu (quatre copies du contrôle des droits
+  à maintenir) ; contenus gratuits en fichiers publics (pas de compte des téléchargements, deux
+  chemins différents à maintenir).
+- **Conséquences** : un seul endroit pour la règle des droits et un seul code de téléchargement
+  testé.
+- **Impact** : technique (moyen), sécurité (faible).
+
+---
+
 ## ADR-031 — Permission Internet pour l'application, trafic en clair limité au serveur local
 
 - **Date** : 2026-12-09
@@ -87,7 +240,7 @@
 ## ADR-027 — Téléchargement des thèmes : fonction `theme-download`, reprise et installation atomique
 
 - **Date** : 2026-12-09
-- **Statut** : Accepté
+- **Statut** : Accepté — modifié par ADR-032 (la fonction s'appelle `content-download`)
 - **Décideur** : Claude (rôle : backend-engineer + flutter-engineer)
 - **Contexte** : §8.2 et §18 : téléchargement repris après coupure, intégrité vérifiée, espace
   disque géré, thème utilisable hors ligne ; les fichiers du bucket `content` sont privés.

@@ -15,7 +15,10 @@ ne charge jamais Flutter ni le SDK publicitaire de l'application.
 | Correction automatique | appliquée à l'espace ou à la ponctuation, **annulée par Effacer** ; prudente (ADR-020) |
 | Apprentissage | un mot est appris quand l'utilisateur annule une correction (Effacer) ou choisit le mot tapé (entre guillemets) ; 1 000 mots au plus, fichier local exclu des sauvegardes |
 | Saisie | majuscule automatique, double espace → point, appui long = accents (é è ê ë…) et chiffres, Maj appui long = verrouillage, Effacer maintenu = répétition, frappe rapide à deux pouces (une touche part dès que la suivante est touchée) |
-| Barre d'outils | Thèmes (ouvre l'app sur Explorer), langue (EN → FR → IT), réglages (ouvre l'app sur Profil › Clavier, `keyzavia://app/profile/keyboard`). Emojis, stickers et polices : Inc-6 (ADR-021) |
+| Barre d'outils | Emojis, stickers et « Aa » (texte stylisé), seulement dans les champs de texte ordinaires ; thèmes (ouvre l'app sur Explorer), langue (EN → FR → IT), réglages (ouvre l'app sur Profil › Clavier, `keyzavia://app/profile/keyboard`) |
+| Emojis | à la place des touches : Favoris, Récents et 9 catégories ; tons de peau par appui long ; recherche tapée avec les lettres ; Effacer supprime un emoji entier ; ABC revient aux lettres (ADR-033, ADR-034) |
+| Stickers | Favoris, Récents, un onglet par pack téléchargé (9 au plus) ; insérés en image si le champ l'accepte, sinon envoyés par le partage (ADR-035) |
+| Texte stylisé | « Aa » : Gras, Italique, Calligraphie, Bulles, Machine à écrire, Contour, en caractères Unicode ; ce n'est pas une police, certaines apps les affichent mal (ADR-036) |
 | Langue | appui long sur Espace = choix du clavier système |
 | Thèmes | couleur, dégradé ou image, 8 formes de touches, bordures, ombres, effets d'appui (agrandissement, halo, onde), police, sons, vibrations |
 | Accessibilité | chaque touche est annoncée par TalkBack (nœuds virtuels) ; textes en anglais, français, italien |
@@ -31,14 +34,17 @@ fichier.
 |---|---|
 | `settings.json` | réglages (ci-dessous) |
 | `theme/theme.json` + image | thème actif, format unique ADR-005 (`schemaVersion: 1`) ; image référencée par `background.image` |
-| `fonts/<slug>.ttf` | police du thème téléchargé (Inter embarquée sinon) |
-| `sounds/<id>.wav` | son de touche du thème |
+| `fonts/<slug>.ttf` | police du thème téléchargé, ou police des touches choisie (`keyFont`) ; Inter embarquée sinon |
+| `sounds/<id>.wav` | son de touche du thème, ou son choisi (`sound.id`) |
+| `favorites.json` | emojis et stickers favoris, choisis dans l'application |
+| `stickers/<slug>/` | pack de stickers téléchargé : `<sticker>.png`, `thumbnail.png`, `package.json` (écrit en dernier) ; `.staging` = téléchargement en cours, ignoré |
 
 ```json
 {
   "languages": ["fr", "en"],
   "heightScale": 1.0,
-  "sound": { "enabled": false, "volume": 0.5 },
+  "sound": { "enabled": false, "volume": 0.5, "id": "soft-click" },
+  "keyFont": "comfortaa",
   "vibration": { "enabled": true, "intensity": 0.5 },
   "suggestions": true,
   "autocorrect": true,
@@ -50,7 +56,18 @@ fichier.
 
 Sans `settings.json`, la langue de l'appareil passe en premier (anglais sinon). L'application
 n'écrit ce fichier qu'au premier changement dans Profil › Clavier : avant, le clavier garde ses
-valeurs par défaut. `intensity` est absent tant que l'utilisateur n'a pas réglé la vibration.
+valeurs par défaut. `intensity` est absent tant que l'utilisateur n'a pas réglé la vibration. `sound.id` et `keyFont`
+sont absents tant que l'utilisateur garde le son et la police du thème ; présents, ils passent avant
+ceux du thème (ADR-036).
+
+```json
+{ "emojis": ["😂", "❤️"], "stickers": ["keyzavia-moods/laugh"] }
+```
+
+`favorites.json` : le plus récent en premier ; un sticker est nommé `<pack>/<sticker>` et n'est
+montré que si son pack est encore sur le téléphone. Un pack de stickers est lu seulement si son
+`package.json` existe, porte `"kind": "sticker_pack"` et le même `slug` que son dossier ; seuls
+les fichiers `.png` aux noms simples (`a-z`, `0-9`, tirets) sont montrés.
 Sans thème, le clavier suit le mode clair ou sombre du système
 (`assets/keyboard/default-light|dark.json`). Le clavier relit un fichier seulement si sa date de
 modification a changé.
@@ -63,8 +80,14 @@ dans `theme/` (avec l'image et le son). Un thème téléchargé (ADR-027) est co
 Après chaque copie, l'image, le son et la police du thème précédent sont supprimés. Revenir au
 thème « Automatique » (ou supprimer le thème appliqué) vide `theme/`, `sounds/` et `fonts/`.
 
-Données propres au clavier : mots appris dans `noBackupFilesDir/keyboard/learned-words.txt`, langue
-courante dans les préférences `kz_keyboard_state`.
+Données propres au clavier, dans `noBackupFilesDir/keyboard/` (exclu des sauvegardes) : mots appris
+(`learned-words.txt`), 32 derniers emojis (`recent-emojis.txt`) et stickers (`recent-stickers.txt`)
+envoyés ; langue courante dans les préférences `kz_keyboard_state`. Les emojis viennent des
+ressources Flutter de l'APK (`assets/emoji/`, `npm run emoji`, ADR-033).
+
+Un sticker est prêté à l'application qui le reçoit par le `FileProvider` du clavier
+(`<applicationId>.stickers`, non exporté, limité à `keyboard/stickers/`), en lecture seule et pour
+ce seul fichier.
 
 ### Pont avec Android (`MethodChannel` `keyzavia/keyboard`)
 
@@ -77,7 +100,9 @@ L'application Flutter (`lib/core/platform/keyboard_bridge.dart`) demande à Andr
 | `openSettings` | ouvre directement l'écran système « Clavier à l'écran » |
 | `showPicker` | ouvre le sélecteur de clavier du système |
 | `info` | dossier partagé, version de l'app, présence d'un vibreur (sinon les réglages de vibration sont masqués) |
-| `forgetLearnedWords` | efface le fichier des mots appris ; le clavier relit ce fichier à chaque ouverture et avant chaque ajout, il ne réécrit donc jamais des mots effacés |
+| `forgetLearnedWords` | efface les mots appris et les emojis et stickers récents ; le clavier relit ces fichiers à chaque ouverture et avant chaque ajout, il ne réécrit donc jamais ce qui a été effacé |
+| `playSound` | fait écouter un son de touche dans l'écran Sons (lecteur de l'application, pas du clavier) |
+| `hasGlyphs` | dit quels emojis la police du téléphone sait dessiner ; les autres sont masqués, comme dans le clavier |
 | `dictionaryLicense` | avis et licence Apache 2.0 des dictionnaires, affichés dans À propos › Licences |
 
 Android affiche deux messages quand on active un clavier tiers : un avertissement (« ce clavier
@@ -90,8 +115,11 @@ d'Android ».
 - Le clavier **n'enregistre jamais** les frappes, les mots de passe, les conversations ni le
   presse-papiers, et **n'envoie rien** : aucun accès réseau, aucun journal (`Log`) du texte saisi.
 - Les suggestions sont calculées sur l'appareil avec des dictionnaires embarqués.
-- Seuls sont conservés, sur l'appareil, les mots appris (hors champs sensibles et hors navigation
-  privée — drapeau `IME_FLAG_NO_PERSONALIZED_LEARNING`) ; l'utilisateur peut couper l'apprentissage.
+- Seuls sont conservés, sur l'appareil, les mots appris et les emojis et stickers récents (hors
+  champs sensibles et hors navigation privée — drapeau `IME_FLAG_NO_PERSONALIZED_LEARNING`) ;
+  l'utilisateur peut couper l'apprentissage et tout effacer (ADR-034). La recherche d'emojis reste
+  en mémoire.
+- Emojis, stickers et texte stylisé ne sont jamais proposés dans un mot de passe ou un code.
 - Garanties vérifiées par `PrivacyTest` à chaque build : aucune API réseau, de journalisation, de
   presse-papiers ou de télémétrie dans le code du clavier ; aucune permission Internet dans son
   manifeste ; seules les dépendances `androidx.core` et `androidx.customview` sont autorisées.
@@ -104,7 +132,7 @@ d'Android ».
 
 | Commande (dans `mobile/android`) | Ce qui est vérifié |
 |---|---|
-| `gradlew :keyboard:testDebugUnitTest` | 60 tests JVM : dispositions, profils de champ, majuscules, moteur de frappe (correction, annulation, double espace), suggestions sur les vrais dictionnaires, mots appris (dont leur effacement par l'app), les 44 thèmes du catalogue, réglages, géométrie, confidentialité |
+| `gradlew :keyboard:testDebugUnitTest` | 80 tests JVM : dispositions, profils de champ, majuscules, moteur de frappe (correction, annulation, double espace), suggestions sur les vrais dictionnaires, mots appris et récents (dont leur effacement par l'app), emojis (catégories, tons, recherche), texte stylisé, favoris, packs de stickers, les 44 thèmes du catalogue, réglages, géométrie, confidentialité |
 | `gradlew :keyboard:connectedDebugAndroidTest` | 3 tests sur émulateur ou téléphone, avec de vrais appuis sur les touches : correction dans un champ texte ; ni suggestion ni correction dans un champ mot de passe ; ouverture du clavier aussi rapide que le clavier du système |
 
 ## Performances mesurées (H17)
