@@ -7,6 +7,47 @@
 
 ---
 
+## ADR-024 — Statistiques d'usage : jamais pour les mineurs, désactivées par défaut
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : security-engineer)
+- **Contexte** : H9 soumet les statistiques comportementales à un consentement explicite à l'étape
+  2 de l'onboarding ; ADR-015 y place la question de tranche d'âge. L'âge du consentement numérique
+  varie selon les pays (13 à 16 ans, RGPD art. 8) et l'application ne vérifie pas l'âge.
+- **Décision** : l'interrupteur « statistiques » n'apparaît qu'après « 18 ans et plus » et reste
+  **désactivé par défaut**. Pour « moins de 18 ans », il n'est pas proposé et la valeur est forcée à
+  « non » (aussi si la tranche d'âge est changée plus tard dans Confidentialité). Choix stockés sur
+  l'appareil ; envoyés au serveur avec la session anonyme (Inc-5) et utilisés en Inc-11.
+- **Alternatives écartées** : demander le consentement aux mineurs (exige l'accord des parents
+  selon les pays) ; interrupteur activé par défaut (consentement non valable au sens du RGPD).
+- **Conséquences** : pas de statistiques comportementales sur les mineurs ; les compteurs issus
+  des données fonctionnelles (installations, téléchargements, achats) restent disponibles (H9).
+- **Impact** : légal (moyen).
+
+---
+
+## ADR-023 — Premier thème sans réseau ; session anonyme avec le catalogue
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : product-manager)
+- **Contexte** : l'onboarding doit mener « de l'installation au clavier actif avec un premier
+  thème, sans compte » (§7). Le catalogue en ligne arrive avec Inc-5 et le serveur (Inc-2) n'est
+  pas encore vérifié. Le plan plaçait aussi la session anonyme Supabase (ADR-006) dans Inc-4.
+- **Décision** : 6 thèmes gratuits (Blanc pur, Graphite, Vagues fluides, Brise de sakura, Brume des
+  montagnes, Baiser cerise), avec leurs sons, sont copiés dans l'application par le générateur de démo
+  (`mobile/assets/starter-themes`, 474 Ko) : l'étape 5 de l'onboarding et « Mes thèmes » les
+  proposent hors ligne. La session anonyme est ouverte avec le catalogue (Inc-5), premier écran
+  qui en a besoin (favoris, droits, achats).
+- **Alternatives écartées** : télécharger le premier thème (l'onboarding échoue sans réseau) ;
+  session anonyme dès Inc-4 (aucun écran ne s'en sert encore, et le serveur n'est pas vérifié).
+- **Conséquences** : l'onboarding fonctionne en mode avion ; l'application grossit de 474 Ko ; les
+  thèmes inclus restent les mêmes fichiers que ceux du catalogue (un seul générateur).
+- **Impact** : fonctionnel (faible).
+
+---
+
 ## ADR-022 — Performances du clavier mesurées par rapport au clavier du système
 
 - **Date** : 2026-12-09

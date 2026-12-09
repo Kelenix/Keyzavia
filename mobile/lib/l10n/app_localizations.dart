@@ -147,6 +147,588 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Themes you download or create will appear here.'**
   String get myThemesEmptyMessage;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @actionContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get actionContinue;
+
+  /// No description provided for @actionLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get actionLater;
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get actionCancel;
+
+  /// No description provided for @onboardingStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String onboardingStep(int step, int total);
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Keyzavia'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A keyboard that looks like you: themes, colors and fonts for every message.'**
+  String get welcomeBody;
+
+  /// No description provided for @welcomeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get welcomeAction;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your privacy first'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyPromiseLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'What you type stays on your phone.'**
+  String get privacyPromiseLocal;
+
+  /// No description provided for @privacyPromiseNothingKept.
+  ///
+  /// In en, this message translates to:
+  /// **'No message, password or clipboard is ever recorded.'**
+  String get privacyPromiseNothingKept;
+
+  /// No description provided for @privacyPromiseOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions are computed on your phone, without the Internet.'**
+  String get privacyPromiseOffline;
+
+  /// No description provided for @privacyAndroidWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'When you turn Keyzavia on, Android shows the same warning for every keyboard: a keyboard could collect what you type. Keyzavia doesn\'t.'**
+  String get privacyAndroidWarning;
+
+  /// No description provided for @ageQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How old are you?'**
+  String get ageQuestion;
+
+  /// No description provided for @ageMinor.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 18'**
+  String get ageMinor;
+
+  /// No description provided for @ageAdult.
+  ///
+  /// In en, this message translates to:
+  /// **'18 or over'**
+  String get ageAdult;
+
+  /// No description provided for @statisticsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share anonymous usage statistics'**
+  String get statisticsTitle;
+
+  /// No description provided for @statisticsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Helps improve Keyzavia: screens opened, themes applied. Never what you type.'**
+  String get statisticsBody;
+
+  /// No description provided for @statisticsMinor.
+  ///
+  /// In en, this message translates to:
+  /// **'No usage statistics are collected for users under 18.'**
+  String get statisticsMinor;
+
+  /// No description provided for @enableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Keyzavia'**
+  String get enableTitle;
+
+  /// No description provided for @enableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Android asks you to do this yourself, in its settings:'**
+  String get enableBody;
+
+  /// No description provided for @enableStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap “Open settings”.'**
+  String get enableStep1;
+
+  /// No description provided for @enableStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Keyzavia.'**
+  String get enableStep2;
+
+  /// No description provided for @enableStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Android\'s messages.'**
+  String get enableStep3;
+
+  /// No description provided for @enableStep4.
+  ///
+  /// In en, this message translates to:
+  /// **'Come back here with the Back button.'**
+  String get enableStep4;
+
+  /// No description provided for @enableAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get enableAction;
+
+  /// No description provided for @enableDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyzavia is turned on'**
+  String get enableDone;
+
+  /// No description provided for @selectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Keyzavia'**
+  String get selectTitle;
+
+  /// No description provided for @selectBody.
+  ///
+  /// In en, this message translates to:
+  /// **'In the list that opens, tap Keyzavia: it becomes the keyboard you type with.'**
+  String get selectBody;
+
+  /// No description provided for @selectAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the keyboard'**
+  String get selectAction;
+
+  /// No description provided for @selectDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyzavia is your keyboard'**
+  String get selectDone;
+
+  /// No description provided for @themeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick your first theme'**
+  String get themeTitle;
+
+  /// No description provided for @themeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Free and included. Many more are waiting in Explore.'**
+  String get themeBody;
+
+  /// No description provided for @themeAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get themeAutomatic;
+
+  /// No description provided for @themeAutomaticHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Light or dark, like your phone'**
+  String get themeAutomaticHint;
+
+  /// No description provided for @themeApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply this theme'**
+  String get themeApply;
+
+  /// No description provided for @themeApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme applied'**
+  String get themeApplied;
+
+  /// No description provided for @tryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Try your keyboard'**
+  String get tryTitle;
+
+  /// No description provided for @tryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message here…'**
+  String get tryHint;
+
+  /// No description provided for @tryNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyzavia isn\'t the keyboard in use yet.'**
+  String get tryNotSelected;
+
+  /// No description provided for @doneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all set!'**
+  String get doneTitle;
+
+  /// No description provided for @doneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your keyboard settings anytime in Profile › Keyboard.'**
+  String get doneBody;
+
+  /// No description provided for @doneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover Keyzavia'**
+  String get doneAction;
+
+  /// No description provided for @keyboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyboard'**
+  String get keyboardTitle;
+
+  /// No description provided for @keyboardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages, size, sound, suggestions'**
+  String get keyboardSubtitle;
+
+  /// No description provided for @keyboardReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyzavia is your keyboard'**
+  String get keyboardReady;
+
+  /// No description provided for @keyboardDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyzavia is turned off'**
+  String get keyboardDisabled;
+
+  /// No description provided for @keyboardNotSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyzavia isn\'t the keyboard in use'**
+  String get keyboardNotSelected;
+
+  /// No description provided for @homeKeyboardBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish setting up Keyzavia to type with your themes.'**
+  String get homeKeyboardBanner;
+
+  /// No description provided for @homeKeyboardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get homeKeyboardAction;
+
+  /// No description provided for @languagesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get languagesSection;
+
+  /// No description provided for @languagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch between them with the language button above the keys.'**
+  String get languagesHint;
+
+  /// No description provided for @sizeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get sizeSection;
+
+  /// No description provided for @keyHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Key height: {percent} %'**
+  String keyHeight(int percent);
+
+  /// No description provided for @typingSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Typing'**
+  String get typingSection;
+
+  /// No description provided for @suggestionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get suggestionsTitle;
+
+  /// No description provided for @autocorrectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-correction'**
+  String get autocorrectTitle;
+
+  /// No description provided for @autoCapitalizeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-capitalization'**
+  String get autoCapitalizeTitle;
+
+  /// No description provided for @doubleSpaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Double space types a period'**
+  String get doubleSpaceTitle;
+
+  /// No description provided for @feedbackSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound and vibration'**
+  String get feedbackSection;
+
+  /// No description provided for @soundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Key sound'**
+  String get soundTitle;
+
+  /// No description provided for @volumeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get volumeLabel;
+
+  /// No description provided for @vibrationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get vibrationTitle;
+
+  /// No description provided for @intensityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Intensity'**
+  String get intensityLabel;
+
+  /// No description provided for @learningSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned words'**
+  String get learningSection;
+
+  /// No description provided for @learningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn new words'**
+  String get learningTitle;
+
+  /// No description provided for @learningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The words you keep against a correction. Stored only on this phone.'**
+  String get learningBody;
+
+  /// No description provided for @forgetWords.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase learned words'**
+  String get forgetWords;
+
+  /// No description provided for @forgetWordsConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase all learned words? This can\'t be undone.'**
+  String get forgetWordsConfirm;
+
+  /// No description provided for @forgetWordsAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get forgetWordsAction;
+
+  /// No description provided for @forgetWordsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned words erased'**
+  String get forgetWordsDone;
+
+  /// No description provided for @tryField.
+  ///
+  /// In en, this message translates to:
+  /// **'Try the keyboard here'**
+  String get tryField;
+
+  /// No description provided for @includedThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Included themes'**
+  String get includedThemes;
+
+  /// No description provided for @privacyScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacyScreenTitle;
+
+  /// No description provided for @privacySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Age, statistics, learned words'**
+  String get privacySubtitle;
+
+  /// No description provided for @statisticsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get statisticsSection;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get supportTitle;
+
+  /// No description provided for @supportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Frequently asked questions'**
+  String get supportSubtitle;
+
+  /// No description provided for @faqEnableQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I turn on Keyzavia?'**
+  String get faqEnableQ;
+
+  /// No description provided for @faqEnableA.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Profile › Keyboard and follow the two steps: turn Keyzavia on in Android\'s settings, then choose it as your keyboard.'**
+  String get faqEnableA;
+
+  /// No description provided for @faqWarningQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Why does Android show a warning?'**
+  String get faqWarningQ;
+
+  /// No description provided for @faqWarningA.
+  ///
+  /// In en, this message translates to:
+  /// **'Android shows the same warning for every keyboard you add, because a keyboard could technically read what you type. Keyzavia keeps nothing and sends nothing: suggestions are computed on your phone.'**
+  String get faqWarningA;
+
+  /// No description provided for @faqPrivacyQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Does Keyzavia read my messages or passwords?'**
+  String get faqPrivacyQ;
+
+  /// No description provided for @faqPrivacyA.
+  ///
+  /// In en, this message translates to:
+  /// **'No. The keyboard only sees the field you are typing in. It never saves your messages, passwords or clipboard and never sends what you type to the Internet. In password fields it suggests nothing and learns nothing.'**
+  String get faqPrivacyA;
+
+  /// No description provided for @faqSwitchQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I go back to another keyboard?'**
+  String get faqSwitchQ;
+
+  /// No description provided for @faqSwitchA.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press the space bar to open Android\'s keyboard list, then choose another keyboard.'**
+  String get faqSwitchA;
+
+  /// No description provided for @faqLanguageQ.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I change the language?'**
+  String get faqLanguageQ;
+
+  /// No description provided for @faqLanguageA.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the language button in the bar above the keys. Choose the languages you use in Profile › Keyboard.'**
+  String get faqLanguageA;
+
+  /// No description provided for @faqWordsQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I erase the words Keyzavia learned?'**
+  String get faqWordsQ;
+
+  /// No description provided for @faqWordsA.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, in Profile › Keyboard › Erase learned words. They are stored only on this phone.'**
+  String get faqWordsA;
+
+  /// No description provided for @faqOfflineQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Does Keyzavia work offline?'**
+  String get faqOfflineQ;
+
+  /// No description provided for @faqOfflineA.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes. Typing, suggestions and the themes already on your phone work without the Internet. You only need a connection to download new themes.'**
+  String get faqOfflineA;
+
+  /// No description provided for @aboutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutTitle;
+
+  /// No description provided for @aboutSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version and licenses'**
+  String get aboutSubtitle;
+
+  /// No description provided for @aboutVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String aboutVersion(String version);
+
+  /// No description provided for @aboutOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'The logo, themes, stickers and sounds are original Keyzavia creations.'**
+  String get aboutOriginal;
+
+  /// No description provided for @aboutLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source licenses'**
+  String get aboutLicenses;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

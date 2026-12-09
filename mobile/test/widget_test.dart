@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:keyzavia/app/app.dart';
-import 'package:keyzavia/core/config/app_config.dart';
+import 'package:keyzavia/core/platform/keyboard_bridge.dart';
 
-Widget _app() => ProviderScope(
-  overrides: [
-    appConfigProvider.overrideWithValue(const AppConfig(environment: AppEnvironment.dev)),
-  ],
-  child: const KeyzaviaApp(),
-);
+import 'support/app_harness.dart';
 
 void main() {
+  late AppHarness harness;
+
+  setUp(() async {
+    harness = AppHarness();
+    await harness.init(onboardingDone: true);
+    harness.bridge.current = const KeyboardStatus(enabled: true, selected: true);
+  });
+
   testWidgets('opens on Home and navigates through the five sections', (tester) async {
-    await tester.pumpWidget(_app());
+    await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
 
     expect(find.byType(NavigationBar), findsOneWidget);
@@ -30,10 +31,77 @@ void main() {
     tester.platformDispatcher.localesTestValue = const [Locale('fr')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
-    await tester.pumpWidget(_app());
+    await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
 
     expect(find.text('Ton clavier. Ton style.'), findsOneWidget);
     expect(find.text('Mes thèmes'), findsOneWidget);
+  });
+
+  testWidgets('keyboard settings are written for the keyboard', (tester) async {
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keyboard'));
+    await tester.pumpAndSettle();
+    expect(find.text('Keyzavia is your keyboard'), findsOneWidget);
+
+    // From the top of the screen down: languages, then typing, then learned words.
+    await reveal(tester, find.widgetWithText(SwitchListTile, 'Italiano'));
+    await tester.tap(find.widgetWithText(SwitchListTile, 'Italiano'));
+    await tester.pumpAndSettle();
+    expect(harness.files.saved?.languages, isNot(contains('it')));
+
+    await reveal(tester, find.widgetWithText(SwitchListTile, 'Suggestions'));
+    await tester.tap(find.widgetWithText(SwitchListTile, 'Suggestions'));
+    await tester.pumpAndSettle();
+    expect(harness.files.saved?.suggestions, isFalse);
+    final autocorrect = tester.widget<SwitchListTile>(
+      find.widgetWithText(SwitchListTile, 'Auto-correction'),
+    );
+    expect(autocorrect.onChanged, isNull); // No correction without suggestions.
+
+    await reveal(tester, find.text('Erase learned words'));
+    await tester.tap(find.text('Erase learned words'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Erase'));
+    await tester.pumpAndSettle();
+    expect(harness.bridge.forgotten, 1);
+    expect(find.text('Learned words erased'), findsOneWidget);
+  });
+
+  testWidgets('My themes applies a bundled theme', (tester) async {
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('My themes'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.text('Sakura Breeze'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sakura Breeze'));
+    await tester.pumpAndSettle();
+    expect(harness.files.applied, 'sakura-breeze');
+    expect(find.text('Theme applied'), findsOneWidget);
+  });
+
+  testWidgets('Help and About are reachable from Profile', (tester) async {
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Help'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Does Keyzavia read my messages or passwords?'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('The keyboard only sees the field'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('About'));
+    await tester.pumpAndSettle();
+    expect(find.text('Version 1.0.0-dev'), findsOneWidget);
+    expect(find.text('Open source licenses'), findsOneWidget);
   });
 }

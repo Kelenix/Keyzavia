@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "background": {
+    "type": "color",
+    "color": "#1E2228"
+  },
+  "keys": {
+    "shape": "square",
+    "color": "#2C313A"
+  },
+  "specialKeys": {
+    "color": "#3A404B",
+    "textColor": "#E6E9EE"
+  },
+  "text": {
+    "color": "#E6E9EE"
+  },
+  "effects": {
+    "press": "pop"
+  },
+  "sound": {
+    "id": "soft-click",
+    "volume": 0.6
+  }
+}

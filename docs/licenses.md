@@ -31,3 +31,10 @@ police est affiché dans l'écran « À propos » de l'application.
 
 Les bibliothèques logicielles (packages Dart, npm, Gradle) sont listées avec leur licence dans
 l'écran « À propos » de l'application (`showLicensePage`).
+
+Écran « Profil › À propos › Licences open source » (fait en Inc-4) : Flutter y liste seul les
+packages Dart et le moteur Flutter. `mobile/lib/features/about/licenses.dart` y ajoute ce qu'il ne
+voit pas : Inter et Plus Jakarta Sans (texte OFL), les dictionnaires du clavier (avis et licence
+Apache 2.0 lus dans l'APK) et les bibliothèques Android du clavier (AndroidX Core, AndroidX
+CustomView, Kotlin Standard Library). Les polices du catalogue y seront ajoutées avec leur
+téléchargement (Inc-6).

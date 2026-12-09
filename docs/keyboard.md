@@ -15,7 +15,7 @@ ne charge jamais Flutter ni le SDK publicitaire de l'application.
 | Correction automatique | appliquée à l'espace ou à la ponctuation, **annulée par Effacer** ; prudente (ADR-020) |
 | Apprentissage | un mot est appris quand l'utilisateur annule une correction (Effacer) ou choisit le mot tapé (entre guillemets) ; 1 000 mots au plus, fichier local exclu des sauvegardes |
 | Saisie | majuscule automatique, double espace → point, appui long = accents (é è ê ë…) et chiffres, Maj appui long = verrouillage, Effacer maintenu = répétition, frappe rapide à deux pouces (une touche part dès que la suivante est touchée) |
-| Barre d'outils | Thèmes (ouvre l'app sur Explorer), langue (EN → FR → IT), réglages (ouvre l'app sur Profil). Emojis, stickers et polices : Inc-6 (ADR-021) |
+| Barre d'outils | Thèmes (ouvre l'app sur Explorer), langue (EN → FR → IT), réglages (ouvre l'app sur Profil › Clavier, `keyzavia://app/profile/keyboard`). Emojis, stickers et polices : Inc-6 (ADR-021) |
 | Langue | appui long sur Espace = choix du clavier système |
 | Thèmes | couleur, dégradé ou image, 8 formes de touches, bordures, ombres, effets d'appui (agrandissement, halo, onde), police, sons, vibrations |
 | Accessibilité | chaque touche est annoncée par TalkBack (nœuds virtuels) ; textes en anglais, français, italien |
@@ -48,12 +48,39 @@ fichier.
 }
 ```
 
-Sans `settings.json`, la langue de l'appareil passe en premier (anglais sinon). Sans thème, le
-clavier suit le mode clair ou sombre du système (`assets/keyboard/default-light|dark.json`).
-Le clavier relit un fichier seulement si sa date de modification a changé.
+Sans `settings.json`, la langue de l'appareil passe en premier (anglais sinon). L'application
+n'écrit ce fichier qu'au premier changement dans Profil › Clavier : avant, le clavier garde ses
+valeurs par défaut. `intensity` est absent tant que l'utilisateur n'a pas réglé la vibration.
+Sans thème, le clavier suit le mode clair ou sombre du système
+(`assets/keyboard/default-light|dark.json`). Le clavier relit un fichier seulement si sa date de
+modification a changé.
+
+L'application écrit chaque fichier dans un fichier temporaire puis le renomme, et `theme.json` en
+dernier : le clavier ne lit jamais un thème à moitié copié. Les thèmes inclus dans l'application
+(ADR-023) viennent de `mobile/assets/starter-themes` ; « Mes thèmes » ou l'onboarding les copient
+dans `theme/` (avec l'image et le son), en supprimant l'image du thème précédent.
 
 Données propres au clavier : mots appris dans `noBackupFilesDir/keyboard/learned-words.txt`, langue
 courante dans les préférences `kz_keyboard_state`.
+
+### Pont avec Android (`MethodChannel` `keyzavia/keyboard`)
+
+L'application Flutter (`lib/core/platform/keyboard_bridge.dart`) demande à Android, via
+`KeyboardChannel.kt` :
+
+| Méthode | Rôle |
+|---|---|
+| `status` | clavier activé dans les paramètres ? choisi comme clavier actuel ? (relu à chaque retour dans l'app : l'onboarding avance tout seul) |
+| `openSettings` | ouvre directement l'écran système « Clavier à l'écran » |
+| `showPicker` | ouvre le sélecteur de clavier du système |
+| `info` | dossier partagé, version de l'app, présence d'un vibreur (sinon les réglages de vibration sont masqués) |
+| `forgetLearnedWords` | efface le fichier des mots appris ; le clavier relit ce fichier à chaque ouverture et avant chaque ajout, il ne réécrit donc jamais des mots effacés |
+| `dictionaryLicense` | avis et licence Apache 2.0 des dictionnaires, affichés dans À propos › Licences |
+
+Android affiche deux messages quand on active un clavier tiers : un avertissement (« ce clavier
+peut recueillir le texte saisi ») puis une note sur le redémarrage (le clavier ne démarre qu'après
+le premier déverrouillage). L'étape 3 de l'onboarding demande donc de « confirmer les messages
+d'Android ».
 
 ## Confidentialité (INTAKE §19)
 
@@ -74,7 +101,7 @@ courante dans les préférences `kz_keyboard_state`.
 
 | Commande (dans `mobile/android`) | Ce qui est vérifié |
 |---|---|
-| `gradlew :keyboard:testDebugUnitTest` | 59 tests JVM : dispositions, profils de champ, majuscules, moteur de frappe (correction, annulation, double espace), suggestions sur les vrais dictionnaires, mots appris, les 44 thèmes du catalogue, réglages, géométrie, confidentialité |
+| `gradlew :keyboard:testDebugUnitTest` | 60 tests JVM : dispositions, profils de champ, majuscules, moteur de frappe (correction, annulation, double espace), suggestions sur les vrais dictionnaires, mots appris (dont leur effacement par l'app), les 44 thèmes du catalogue, réglages, géométrie, confidentialité |
 | `gradlew :keyboard:connectedDebugAndroidTest` | 3 tests sur émulateur ou téléphone, avec de vrais appuis sur les touches : correction dans un champ texte ; ni suggestion ni correction dans un champ mot de passe ; ouverture du clavier aussi rapide que le clavier du système |
 
 ## Performances mesurées (H17)

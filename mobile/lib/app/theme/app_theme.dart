@@ -146,7 +146,10 @@ abstract final class AppTheme {
         indicatorColor: scheme.primaryContainer,
         elevation: 0,
         height: 68,
-        labelTextStyle: WidgetStatePropertyAll(text.labelMedium),
+        // Five tabs leave about 72 dp each on a 360 dp phone: "Mes thèmes" must fit on one line.
+        labelTextStyle: WidgetStatePropertyAll(
+          text.labelMedium?.copyWith(fontSize: 11, letterSpacing: 0),
+        ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
