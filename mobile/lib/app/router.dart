@@ -2,25 +2,47 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/about/presentation/about_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/keyboard/presentation/keyboard_settings_screen.dart';
 import '../features/my_themes/presentation/my_themes_screen.dart';
+import '../features/onboarding/application/onboarding_provider.dart';
+import '../features/onboarding/presentation/onboarding_screen.dart';
+import '../features/privacy/presentation/privacy_screen.dart';
 import '../features/profile/presentation/profile_screen.dart';
 import '../features/shell/presentation/app_shell.dart';
 import '../features/studio/presentation/studio_screen.dart';
+import '../features/support/presentation/support_screen.dart';
 
+/// Every route can also be opened from outside, e.g. `keyzavia://app/profile/keyboard` from the
+/// keyboard's toolbar.
 abstract final class Routes {
+  static const onboarding = '/onboarding';
   static const home = '/home';
   static const explore = '/explore';
   static const create = '/create';
   static const myThemes = '/my-themes';
   static const profile = '/profile';
+  static const keyboard = '/profile/keyboard';
+  static const privacy = '/profile/privacy';
+  static const support = '/profile/support';
+  static const about = '/profile/about';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     initialLocation: Routes.home,
+    // Until the onboarding is done, every route leads to it.
+    redirect: (context, state) {
+      final done = ref.read(onboardingDoneProvider);
+      final onboarding = state.matchedLocation == Routes.onboarding;
+      if (!done && !onboarding) return Routes.onboarding;
+      if (done && onboarding) return Routes.home;
+      return null;
+    },
     routes: [
+      GoRoute(path: Routes.onboarding, builder: (context, state) => const OnboardingScreen()),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
@@ -28,7 +50,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           _branch(Routes.explore, const ExploreScreen()),
           _branch(Routes.create, const StudioScreen()),
           _branch(Routes.myThemes, const MyThemesScreen()),
-          _branch(Routes.profile, const ProfileScreen()),
+          _branch(Routes.profile, const ProfileScreen(), [
+            _child(Routes.keyboard, const KeyboardSettingsScreen()),
+            _child(Routes.privacy, const PrivacyScreen()),
+            _child(Routes.support, const SupportScreen()),
+            _child(Routes.about, const AboutScreen()),
+          ]),
         ],
       ),
     ],
@@ -37,6 +64,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   return router;
 });
 
-StatefulShellBranch _branch(String path, Widget screen) => StatefulShellBranch(
-  routes: [GoRoute(path: path, builder: (context, state) => screen)],
-);
+StatefulShellBranch _branch(String path, Widget screen, [List<RouteBase> children = const []]) =>
+    StatefulShellBranch(
+      routes: [GoRoute(path: path, builder: (context, state) => screen, routes: children)],
+    );
+
+/// A screen under its section: [path] is absolute, the route is declared relative to the parent.
+GoRoute _child(String path, Widget screen) =>
+    GoRoute(path: path.split('/').last, builder: (context, state) => screen);

@@ -20,7 +20,7 @@ class ThemeSource(val theme: KeyboardTheme, val directory: File?) {
  * The keyboard works with none of them: it then uses its bundled default theme (INTAKE §18).
  */
 class KeyboardStore(private val context: Context) {
-    private val root = File(context.filesDir, "keyboard")
+    private val root = directoryOf(context)
     private val settingsFile = File(root, "settings.json")
     private val themeFile = File(root, "theme/theme.json")
     private val state = context.getSharedPreferences("kz_keyboard_state", Context.MODE_PRIVATE)
@@ -32,8 +32,7 @@ class KeyboardStore(private val context: Context) {
     private var themeNight = false
     private var theme: ThemeSource? = null
 
-    /** Learned words stay on the device and out of backups (noBackupFilesDir). */
-    val learnedWordsFile = File(context.noBackupFilesDir, "keyboard/learned-words.txt")
+    val learnedWordsFile = learnedWordsFileOf(context)
 
     fun settings(): KeyboardSettings {
         val stamp = settingsFile.stamp()
@@ -90,4 +89,12 @@ class KeyboardStore(private val context: Context) {
     private fun deviceLanguage() = Locale.getDefault().language
 
     private fun File.stamp(): Long = if (isFile) lastModified() else -1L
+
+    companion object {
+        /** The folder the app writes for the keyboard. */
+        fun directoryOf(context: Context) = File(context.filesDir, "keyboard")
+
+        /** Learned words stay on the device and out of backups (noBackupFilesDir). */
+        fun learnedWordsFileOf(context: Context) = File(context.noBackupFilesDir, "keyboard/learned-words.txt")
+    }
 }

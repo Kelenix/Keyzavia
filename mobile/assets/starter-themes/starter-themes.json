@@ -1,0 +1,83 @@
+[
+  {
+    "slug": "pure-white",
+    "name": {
+      "fr": "Blanc pur",
+      "en": "Pure White",
+      "it": "Bianco puro"
+    },
+    "files": [
+      "theme.json",
+      "thumbnail.png"
+    ],
+    "sound": "soft-click"
+  },
+  {
+    "slug": "graphite",
+    "name": {
+      "fr": "Graphite",
+      "en": "Graphite",
+      "it": "Grafite"
+    },
+    "files": [
+      "theme.json",
+      "thumbnail.png"
+    ],
+    "sound": "soft-click"
+  },
+  {
+    "slug": "fluid-waves",
+    "name": {
+      "fr": "Vagues fluides",
+      "en": "Fluid Waves",
+      "it": "Onde fluide"
+    },
+    "files": [
+      "theme.json",
+      "thumbnail.png",
+      "background.png"
+    ],
+    "sound": "soft-click"
+  },
+  {
+    "slug": "sakura-breeze",
+    "name": {
+      "fr": "Brise de sakura",
+      "en": "Sakura Breeze",
+      "it": "Brezza di sakura"
+    },
+    "files": [
+      "theme.json",
+      "thumbnail.png",
+      "background.png"
+    ],
+    "sound": "soft-click"
+  },
+  {
+    "slug": "mountain-mist",
+    "name": {
+      "fr": "Brume des montagnes",
+      "en": "Mountain Mist",
+      "it": "Nebbia di montagna"
+    },
+    "files": [
+      "theme.json",
+      "thumbnail.png",
+      "background.png"
+    ],
+    "sound": "soft-click"
+  },
+  {
+    "slug": "cherry-kiss",
+    "name": {
+      "fr": "Baiser cerise",
+      "en": "Cherry Kiss",
+      "it": "Bacio di ciliegia"
+    },
+    "files": [
+      "theme.json",
+      "thumbnail.png"
+    ],
+    "sound": "soft-click"
+  }
+]

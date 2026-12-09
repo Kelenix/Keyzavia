@@ -110,6 +110,7 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         engine.learningEnabled = settings.learning
         engine.doubleSpacePeriod = settings.doubleSpacePeriod
         if (profile.suggestions) loadDictionary(language)
+        worker.execute { learned.refresh() } // The app may have erased the learned words.
         applyAppearance()
         onComposingChanged("")
         updateShift()
@@ -244,7 +245,7 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         when (item) {
             KeyboardView.ToolbarItem.LANGUAGE -> switchLanguage()
             KeyboardView.ToolbarItem.THEMES -> openApp("/explore")
-            KeyboardView.ToolbarItem.SETTINGS -> openApp("/profile")
+            KeyboardView.ToolbarItem.SETTINGS -> openApp("/profile/keyboard")
         }
     }
 
@@ -312,7 +313,10 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         (latest?.takeIf { it.typed == word } ?: suggester?.suggest(word))?.autocorrect
 
     override fun learn(word: String) {
-        if (learned.add(word)) worker.execute { learned.save() }
+        worker.execute {
+            learned.refresh() // Never writes back words the app has just erased.
+            if (learned.add(word)) learned.save()
+        }
     }
 
     /** Edits go to the focused app only; nothing typed is kept or logged. */

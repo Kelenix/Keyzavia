@@ -34,4 +34,319 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get myThemesEmptyMessage => 'Les thèmes que tu télécharges ou crées apparaîtront ici.';
+
+  @override
+  String get errorGeneric => 'Un problème est survenu. Réessaie.';
+
+  @override
+  String get actionContinue => 'Continuer';
+
+  @override
+  String get actionLater => 'Plus tard';
+
+  @override
+  String get actionCancel => 'Annuler';
+
+  @override
+  String onboardingStep(int step, int total) {
+    return 'Étape $step sur $total';
+  }
+
+  @override
+  String get welcomeTitle => 'Bienvenue sur Keyzavia';
+
+  @override
+  String get welcomeBody =>
+      'Un clavier qui te ressemble : thèmes, couleurs et polices pour tous tes messages.';
+
+  @override
+  String get welcomeAction => 'Commencer';
+
+  @override
+  String get privacyTitle => 'Ta vie privée d\'abord';
+
+  @override
+  String get privacyPromiseLocal => 'Ce que tu tapes reste sur ton téléphone.';
+
+  @override
+  String get privacyPromiseNothingKept =>
+      'Aucun message, mot de passe ni presse-papiers n\'est jamais enregistré.';
+
+  @override
+  String get privacyPromiseOffline =>
+      'Les suggestions sont calculées sur ton téléphone, sans Internet.';
+
+  @override
+  String get privacyAndroidWarning =>
+      'Quand tu activeras Keyzavia, Android affichera le même avertissement que pour tout clavier : un clavier pourrait collecter ce que tu tapes. Keyzavia ne le fait pas.';
+
+  @override
+  String get ageQuestion => 'Quel âge as-tu ?';
+
+  @override
+  String get ageMinor => 'Moins de 18 ans';
+
+  @override
+  String get ageAdult => '18 ans ou plus';
+
+  @override
+  String get statisticsTitle => 'Partager des statistiques d\'utilisation anonymes';
+
+  @override
+  String get statisticsBody =>
+      'Aide à améliorer Keyzavia : écrans ouverts, thèmes appliqués. Jamais ce que tu tapes.';
+
+  @override
+  String get statisticsMinor =>
+      'Aucune statistique d\'utilisation n\'est collectée pour les moins de 18 ans.';
+
+  @override
+  String get enableTitle => 'Active Keyzavia';
+
+  @override
+  String get enableBody => 'Android te demande de le faire toi-même, dans ses paramètres :';
+
+  @override
+  String get enableStep1 => 'Touche « Ouvrir les paramètres ».';
+
+  @override
+  String get enableStep2 => 'Active Keyzavia.';
+
+  @override
+  String get enableStep3 => 'Confirme les messages d\'Android.';
+
+  @override
+  String get enableStep4 => 'Reviens ici avec le bouton Retour.';
+
+  @override
+  String get enableAction => 'Ouvrir les paramètres';
+
+  @override
+  String get enableDone => 'Keyzavia est activé';
+
+  @override
+  String get selectTitle => 'Choisis Keyzavia';
+
+  @override
+  String get selectBody =>
+      'Dans la liste qui s\'ouvre, touche Keyzavia : il devient le clavier avec lequel tu écris.';
+
+  @override
+  String get selectAction => 'Choisir le clavier';
+
+  @override
+  String get selectDone => 'Keyzavia est ton clavier';
+
+  @override
+  String get themeTitle => 'Choisis ton premier thème';
+
+  @override
+  String get themeBody => 'Gratuits et inclus. Beaucoup d\'autres t\'attendent dans Explorer.';
+
+  @override
+  String get themeAutomatic => 'Automatique';
+
+  @override
+  String get themeAutomaticHint => 'Clair ou sombre, comme ton téléphone';
+
+  @override
+  String get themeApply => 'Appliquer ce thème';
+
+  @override
+  String get themeApplied => 'Thème appliqué';
+
+  @override
+  String get tryTitle => 'Essaie ton clavier';
+
+  @override
+  String get tryHint => 'Écris un message ici…';
+
+  @override
+  String get tryNotSelected => 'Keyzavia n\'est pas encore le clavier utilisé.';
+
+  @override
+  String get doneTitle => 'Tout est prêt !';
+
+  @override
+  String get doneBody => 'Modifie les réglages du clavier quand tu veux dans Profil › Clavier.';
+
+  @override
+  String get doneAction => 'Découvrir Keyzavia';
+
+  @override
+  String get keyboardTitle => 'Clavier';
+
+  @override
+  String get keyboardSubtitle => 'Langues, taille, son, suggestions';
+
+  @override
+  String get keyboardReady => 'Keyzavia est ton clavier';
+
+  @override
+  String get keyboardDisabled => 'Keyzavia est désactivé';
+
+  @override
+  String get keyboardNotSelected => 'Keyzavia n\'est pas le clavier utilisé';
+
+  @override
+  String get homeKeyboardBanner =>
+      'Termine la configuration de Keyzavia pour écrire avec tes thèmes.';
+
+  @override
+  String get homeKeyboardAction => 'Configurer';
+
+  @override
+  String get languagesSection => 'Langues';
+
+  @override
+  String get languagesHint =>
+      'Passe de l\'une à l\'autre avec le bouton de langue au-dessus des touches.';
+
+  @override
+  String get sizeSection => 'Taille';
+
+  @override
+  String keyHeight(int percent) {
+    return 'Hauteur des touches : $percent %';
+  }
+
+  @override
+  String get typingSection => 'Saisie';
+
+  @override
+  String get suggestionsTitle => 'Suggestions';
+
+  @override
+  String get autocorrectTitle => 'Correction automatique';
+
+  @override
+  String get autoCapitalizeTitle => 'Majuscule automatique';
+
+  @override
+  String get doubleSpaceTitle => 'Double espace pour un point';
+
+  @override
+  String get feedbackSection => 'Son et vibration';
+
+  @override
+  String get soundTitle => 'Son des touches';
+
+  @override
+  String get volumeLabel => 'Volume';
+
+  @override
+  String get vibrationTitle => 'Vibration';
+
+  @override
+  String get intensityLabel => 'Intensité';
+
+  @override
+  String get learningSection => 'Mots appris';
+
+  @override
+  String get learningTitle => 'Apprendre de nouveaux mots';
+
+  @override
+  String get learningBody =>
+      'Les mots que tu gardes malgré une correction. Enregistrés seulement sur ce téléphone.';
+
+  @override
+  String get forgetWords => 'Effacer les mots appris';
+
+  @override
+  String get forgetWordsConfirm => 'Effacer tous les mots appris ? C\'est définitif.';
+
+  @override
+  String get forgetWordsAction => 'Effacer';
+
+  @override
+  String get forgetWordsDone => 'Mots appris effacés';
+
+  @override
+  String get tryField => 'Essaie le clavier ici';
+
+  @override
+  String get includedThemes => 'Thèmes inclus';
+
+  @override
+  String get privacyScreenTitle => 'Confidentialité';
+
+  @override
+  String get privacySubtitle => 'Âge, statistiques, mots appris';
+
+  @override
+  String get statisticsSection => 'Statistiques';
+
+  @override
+  String get supportTitle => 'Aide';
+
+  @override
+  String get supportSubtitle => 'Questions fréquentes';
+
+  @override
+  String get faqEnableQ => 'Comment activer Keyzavia ?';
+
+  @override
+  String get faqEnableA =>
+      'Ouvre Profil › Clavier et suis les deux étapes : active Keyzavia dans les paramètres d\'Android, puis choisis-le comme clavier.';
+
+  @override
+  String get faqWarningQ => 'Pourquoi Android affiche-t-il un avertissement ?';
+
+  @override
+  String get faqWarningA =>
+      'Android affiche le même avertissement pour chaque clavier ajouté, car un clavier pourrait techniquement lire ce que tu tapes. Keyzavia ne garde rien et n\'envoie rien : les suggestions sont calculées sur ton téléphone.';
+
+  @override
+  String get faqPrivacyQ => 'Keyzavia lit-il mes messages ou mes mots de passe ?';
+
+  @override
+  String get faqPrivacyA =>
+      'Non. Le clavier ne voit que le champ dans lequel tu écris. Il n\'enregistre jamais tes messages, tes mots de passe ni ton presse-papiers, et n\'envoie jamais ce que tu tapes sur Internet. Dans les champs de mot de passe, il ne propose rien et n\'apprend rien.';
+
+  @override
+  String get faqSwitchQ => 'Comment revenir à un autre clavier ?';
+
+  @override
+  String get faqSwitchA =>
+      'Appuie longuement sur la barre d\'espace pour ouvrir la liste des claviers d\'Android, puis choisis un autre clavier.';
+
+  @override
+  String get faqLanguageQ => 'Comment changer de langue ?';
+
+  @override
+  String get faqLanguageA =>
+      'Touche le bouton de langue dans la barre au-dessus des touches. Choisis les langues que tu utilises dans Profil › Clavier.';
+
+  @override
+  String get faqWordsQ => 'Puis-je effacer les mots appris par Keyzavia ?';
+
+  @override
+  String get faqWordsA =>
+      'Oui, dans Profil › Clavier › Effacer les mots appris. Ils sont enregistrés seulement sur ce téléphone.';
+
+  @override
+  String get faqOfflineQ => 'Keyzavia fonctionne-t-il sans Internet ?';
+
+  @override
+  String get faqOfflineA =>
+      'Oui. La saisie, les suggestions et les thèmes déjà sur ton téléphone fonctionnent sans Internet. Une connexion n\'est utile que pour télécharger de nouveaux thèmes.';
+
+  @override
+  String get aboutTitle => 'À propos';
+
+  @override
+  String get aboutSubtitle => 'Version et licences';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutOriginal =>
+      'Le logo, les thèmes, les stickers et les sons sont des créations originales de Keyzavia.';
+
+  @override
+  String get aboutLicenses => 'Licences open source';
 }

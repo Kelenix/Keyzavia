@@ -163,6 +163,9 @@ const THEMES = [
 
 export const DEFAULT_THEME_SLUG = 'pure-white';
 
+/** Free themes bundled in the app, so that the first theme can be chosen offline (ADR-023). */
+export const STARTER_THEMES = ['pure-white', 'graphite', 'fluid-waves', 'sakura-breeze', 'mountain-mist', 'cherry-kiss'];
+
 export const THEMES_DATA = THEMES.map(([slug, category, access, rewardEligible, name, description, tags, pattern, cfg]) => ({
   slug, category, access, rewardEligible, name: t(name), description: t(description), tags, pattern, config: cfg,
 }));

@@ -115,7 +115,8 @@
 - **Vérification** : un code de connexion arrive dans une vraie boîte mail.
 
 ## Tâche 11 : Fournir les informations légales (Q5)
-- **Pourquoi** : politique de confidentialité, RGPD, fiche Google Play.
+- **Pourquoi** : politique de confidentialité, RGPD, fiche Google Play, contact de l'écran Aide
+  de l'application.
 - **Quand** : avant l'Inc-11.
 - **Étapes** :
   1. Me donner le nom (personne ou société) du responsable de traitement et son pays.
@@ -132,7 +133,9 @@
 - **Étapes** :
   1. Activer le mode développeur et le débogage USB du téléphone, puis le brancher au PC.
   2. Me le dire : j'installe l'application et je lance les tests du clavier dessus.
-  3. Taper quelques messages (SMS, WhatsApp…) et me dire ce qui gêne.
+  3. Suivre l'accueil de l'application (activation et choix du clavier) : les écrans de réglages
+     d'Android changent selon la marque du téléphone (Samsung, Xiaomi…).
+  4. Taper quelques messages (SMS, WhatsApp…) et me dire ce qui gêne.
 - **Coût** : aucun.
 - **Vérification** : le test `opensAsFastAsTheSystemKeyboard` passe sur le téléphone avec une
   ouverture médiane inférieure à 300 ms.

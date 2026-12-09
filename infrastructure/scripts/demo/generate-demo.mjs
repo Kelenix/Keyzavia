@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { renderKeyboardSvg } from '../../../shared/theme-schema/src/render-svg.ts';
 import { ROOT, svgToPng, write } from '../lib/svg.mjs';
 import {
-  APP_SETTINGS, CATEGORIES, COLLECTIONS, FONTS, NOTIFICATIONS, PRODUCTS, SOUNDS, STICKER_PACKS, THEMES_DATA,
+  APP_SETTINGS, CATEGORIES, COLLECTIONS, FONTS, NOTIFICATIONS, PRODUCTS, SOUNDS, STARTER_THEMES, STICKER_PACKS, THEMES_DATA,
 } from './catalog.mjs';
 import { renderPattern } from './patterns.mjs';
 import { buildSounds, durationMs, toWav } from './sounds.mjs';
@@ -130,6 +130,19 @@ const soundRows = SOUNDS.map((sound, index) => {
     is_demo: true,
   };
 });
+
+// --- Starter themes bundled in the app (ADR-023) --------------------------------------------
+// The keyboard's own defaults are pure-white (light) and graphite (dark).
+const STARTER_DIR = 'mobile/assets/starter-themes';
+const starterThemes = STARTER_THEMES.map((slug) => {
+  const theme = THEMES_DATA.find((t) => t.slug === slug);
+  const files = ['theme.json', 'thumbnail.png', ...(theme.pattern ? ['background.png'] : [])];
+  for (const file of files) write(`${STARTER_DIR}/${slug}/${file}`, readFileSync(resolve(ROOT, `assets/themes/${slug}/${file}`)));
+  const sound = theme.config.sound?.id ?? null;
+  if (sound) write(`${STARTER_DIR}/sounds/${sound}.wav`, readFileSync(resolve(ROOT, `assets/sounds/${sound}.wav`)));
+  return { slug, name: theme.name, files, sound };
+});
+write(`${STARTER_DIR}/starter-themes.json`, `${JSON.stringify(starterThemes, null, 2)}\n`);
 
 // --- Stickers -------------------------------------------------------------------------------
 const packRows = [];

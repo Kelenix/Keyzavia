@@ -8,7 +8,7 @@
 - **Phase courante** : 4 — Implémentation (mode AUTONOME)
 - **Dernière mise à jour** : 2026-12-09
 - **Santé** : 🟠 Inc-2 bloqué (Docker Desktop indisponible), le reste avance
-- **Prochaine action** : Inc-4 (onboarding et navigation) sur une branche partie de `feat/inc-3-keyboard`. Dès que Docker Desktop est réinstallé : supprimer les conteneurs Kelenix (demande de l'utilisateur, en gardant ses données et les images partagées), `docker compose up -d --build`, vérifier l'envoi des fichiers de démo, `npm run test:db`, sauvegarde/restauration, puis fusionner Inc-2 puis Inc-3 dans `main`.
+- **Prochaine action** : réinstaller Docker Desktop (utilisateur), car Inc-5 (catalogue et thèmes) a besoin du serveur. Ensuite : supprimer les conteneurs Kelenix (demande de l'utilisateur, en gardant ses données et les images partagées), `docker compose up -d --build`, vérifier l'envoi des fichiers de démo, `npm run test:db`, sauvegarde/restauration, puis fusionner dans `main` Inc-2, puis Inc-3 (`feat/inc-3-keyboard`), puis Inc-4 (`feat/inc-4-onboarding`), et démarrer Inc-5.
 
 ## Avancement par phase
 
@@ -34,7 +34,7 @@
 | Inc-1 | Fondations et brand kit | §2, §21, §28 ph. 1-2 | M | ✅ |
 | Inc-2 | Docker, modèle de données, données de démo | §16, §20, §22 | L | 🔄 (vérification restante) |
 | Inc-3 | Clavier système Android | §6, §18, §19 | XL | ✅ (fusion après Inc-2) |
-| Inc-4 | Onboarding et navigation | §7, §11 | L | ⬜ |
+| Inc-4 | Onboarding et navigation | §7, §11 | L | ✅ (fusion après Inc-2 et Inc-3) |
 | Inc-5 | Catalogue et thèmes | §8, §11, §18 | L | ⬜ |
 | Inc-6 | Emojis, stickers, polices, sons | §10 | L | ⬜ |
 | Inc-7 | Keyzavia Studio | §9 | L | ⬜ |
@@ -68,6 +68,7 @@
 
 ## Journal de session (résumé court, le plus récent en haut)
 
+- 2026-12-09 — Inc-4 livré sur `feat/inc-4-onboarding` (partie d'Inc-3, fusion après Inc-2 et Inc-3) : onboarding en 7 étapes sans compte (confidentialité avec tranche d'âge et statistiques facultatives, activation et choix du clavier détectés seuls, premier thème parmi 6 thèmes inclus, essai), 5 onglets, Profil › Clavier (pont app ↔ clavier : `settings.json`, thème, effacement des mots appris), Confidentialité, Aide (FAQ), À propos (licences, dont l'avis des dictionnaires). Décisions ADR-023 (thèmes inclus, session anonyme en Inc-5) et ADR-024 (pas de statistiques pour les mineurs). Vérifié : `flutter analyze` sans remarque, 16 tests Flutter et 60 tests Kotlin verts ; parcours complet sur l'émulateur en français (activation, sélecteur, thème copié et affiché par le clavier, réglages appliqués au clavier, roue dentée du clavier → Profil › Clavier depuis une autre app, effacement des mots appris, licences). Trois défauts trouvés sur l'émulateur et corrigés : libellé « Mes thèmes » coupé dans la barre d'onglets, barre d'état grise sur l'onboarding, consigne de l'étape 3 (Android affiche deux messages). Reste : contact de l'écran Aide (Q5) ; essai de l'onboarding sur un vrai téléphone (tâche 12).
 - 2026-12-09 — Inc-3 livré sur `feat/inc-3-keyboard` (partie d'Inc-2, fusion dans `main` après Inc-2) : clavier Kotlin dans son propre processus, dispositions EN/FR/IT, adaptation aux champs, suggestions et correction sur l'appareil (dictionnaires AOSP), apprentissage local, thèmes du catalogue, accessibilité, barre Thèmes/Langue/Réglages. Vérifié : 59 tests unitaires et 3 tests instrumentés verts sur l'émulateur (frappe réelle, champ mot de passe, ouverture aussi rapide que Gboard) ; mémoire 44-47 Mo en release (Gboard 173 Mo) ; version release essayée à la main. Reste : confirmer les 300 ms sur un vrai téléphone (tâche 12) ; boutons emojis, stickers, polices en Inc-6 (ADR-021).
 - 2026-12-09 — Inc-2 en cours (commit WIP 38b4f64 sur `feat/inc-2-docker-data`) : 8 migrations avec RLS, générateur de démo (40 thèmes, 60 stickers, 7 sons, 5 polices), seeds (2 admins, 50 utilisateurs, 100 transactions), pile Docker, scripts `npm run …`, tests pgTAP écrits. Vérifié : migrations et seeds appliqués sans erreur sur la pile. Non vérifié : envoi des fichiers (interrompu par la saturation mémoire), tests pgTAP, sauvegarde/restauration. Produit `kz_fonts_premium` retiré (l'OFL interdit de vendre une police seule).
 - 2026-12-09 — Inc-1 livré : dépôt Git, brand kit (logo 6 variantes, icône adaptative + thématique, splash natif), app Flutter (variantes dev/prod, FR/EN/IT, thème clair/sombre, 5 onglets), CI. Vérifié : analyze OK, 2 tests verts, APK dev lancé sur l'émulateur Keyzavia_Pixel.

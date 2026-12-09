@@ -34,4 +34,320 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get myThemesEmptyMessage => 'I temi che scarichi o crei appariranno qui.';
+
+  @override
+  String get errorGeneric => 'Si è verificato un problema. Riprova.';
+
+  @override
+  String get actionContinue => 'Continua';
+
+  @override
+  String get actionLater => 'Più tardi';
+
+  @override
+  String get actionCancel => 'Annulla';
+
+  @override
+  String onboardingStep(int step, int total) {
+    return 'Passo $step di $total';
+  }
+
+  @override
+  String get welcomeTitle => 'Benvenuto su Keyzavia';
+
+  @override
+  String get welcomeBody =>
+      'Una tastiera che ti somiglia: temi, colori e font per tutti i tuoi messaggi.';
+
+  @override
+  String get welcomeAction => 'Inizia';
+
+  @override
+  String get privacyTitle => 'Prima di tutto la tua privacy';
+
+  @override
+  String get privacyPromiseLocal => 'Ciò che scrivi resta sul tuo telefono.';
+
+  @override
+  String get privacyPromiseNothingKept =>
+      'Nessun messaggio, password o appunto viene mai registrato.';
+
+  @override
+  String get privacyPromiseOffline =>
+      'I suggerimenti sono calcolati sul tuo telefono, senza Internet.';
+
+  @override
+  String get privacyAndroidWarning =>
+      'Quando attivi Keyzavia, Android mostra lo stesso avviso previsto per ogni tastiera: una tastiera potrebbe raccogliere ciò che scrivi. Keyzavia non lo fa.';
+
+  @override
+  String get ageQuestion => 'Quanti anni hai?';
+
+  @override
+  String get ageMinor => 'Meno di 18 anni';
+
+  @override
+  String get ageAdult => '18 anni o più';
+
+  @override
+  String get statisticsTitle => 'Condividi statistiche di utilizzo anonime';
+
+  @override
+  String get statisticsBody =>
+      'Aiuta a migliorare Keyzavia: schermate aperte, temi applicati. Mai ciò che scrivi.';
+
+  @override
+  String get statisticsMinor =>
+      'Per chi ha meno di 18 anni non viene raccolta alcuna statistica di utilizzo.';
+
+  @override
+  String get enableTitle => 'Attiva Keyzavia';
+
+  @override
+  String get enableBody => 'Android ti chiede di farlo tu stesso, nelle sue impostazioni:';
+
+  @override
+  String get enableStep1 => 'Tocca «Apri le impostazioni».';
+
+  @override
+  String get enableStep2 => 'Attiva Keyzavia.';
+
+  @override
+  String get enableStep3 => 'Conferma i messaggi di Android.';
+
+  @override
+  String get enableStep4 => 'Torna qui con il tasto Indietro.';
+
+  @override
+  String get enableAction => 'Apri le impostazioni';
+
+  @override
+  String get enableDone => 'Keyzavia è attivata';
+
+  @override
+  String get selectTitle => 'Scegli Keyzavia';
+
+  @override
+  String get selectBody =>
+      'Nell\'elenco che si apre, tocca Keyzavia: diventa la tastiera con cui scrivi.';
+
+  @override
+  String get selectAction => 'Scegli la tastiera';
+
+  @override
+  String get selectDone => 'Keyzavia è la tua tastiera';
+
+  @override
+  String get themeTitle => 'Scegli il tuo primo tema';
+
+  @override
+  String get themeBody => 'Gratuiti e inclusi. Molti altri ti aspettano in Esplora.';
+
+  @override
+  String get themeAutomatic => 'Automatico';
+
+  @override
+  String get themeAutomaticHint => 'Chiaro o scuro, come il tuo telefono';
+
+  @override
+  String get themeApply => 'Applica questo tema';
+
+  @override
+  String get themeApplied => 'Tema applicato';
+
+  @override
+  String get tryTitle => 'Prova la tua tastiera';
+
+  @override
+  String get tryHint => 'Scrivi un messaggio qui…';
+
+  @override
+  String get tryNotSelected => 'Keyzavia non è ancora la tastiera in uso.';
+
+  @override
+  String get doneTitle => 'È tutto pronto!';
+
+  @override
+  String get doneBody =>
+      'Modifica le impostazioni della tastiera quando vuoi in Profilo › Tastiera.';
+
+  @override
+  String get doneAction => 'Scopri Keyzavia';
+
+  @override
+  String get keyboardTitle => 'Tastiera';
+
+  @override
+  String get keyboardSubtitle => 'Lingue, dimensioni, suono, suggerimenti';
+
+  @override
+  String get keyboardReady => 'Keyzavia è la tua tastiera';
+
+  @override
+  String get keyboardDisabled => 'Keyzavia è disattivata';
+
+  @override
+  String get keyboardNotSelected => 'Keyzavia non è la tastiera in uso';
+
+  @override
+  String get homeKeyboardBanner =>
+      'Completa la configurazione di Keyzavia per scrivere con i tuoi temi.';
+
+  @override
+  String get homeKeyboardAction => 'Configura';
+
+  @override
+  String get languagesSection => 'Lingue';
+
+  @override
+  String get languagesHint => 'Passa dall\'una all\'altra con il tasto lingua sopra i tasti.';
+
+  @override
+  String get sizeSection => 'Dimensioni';
+
+  @override
+  String keyHeight(int percent) {
+    return 'Altezza dei tasti: $percent %';
+  }
+
+  @override
+  String get typingSection => 'Digitazione';
+
+  @override
+  String get suggestionsTitle => 'Suggerimenti';
+
+  @override
+  String get autocorrectTitle => 'Correzione automatica';
+
+  @override
+  String get autoCapitalizeTitle => 'Maiuscole automatiche';
+
+  @override
+  String get doubleSpaceTitle => 'Doppio spazio per il punto';
+
+  @override
+  String get feedbackSection => 'Suono e vibrazione';
+
+  @override
+  String get soundTitle => 'Suono dei tasti';
+
+  @override
+  String get volumeLabel => 'Volume';
+
+  @override
+  String get vibrationTitle => 'Vibrazione';
+
+  @override
+  String get intensityLabel => 'Intensità';
+
+  @override
+  String get learningSection => 'Parole apprese';
+
+  @override
+  String get learningTitle => 'Impara nuove parole';
+
+  @override
+  String get learningBody =>
+      'Le parole che mantieni nonostante una correzione. Salvate solo su questo telefono.';
+
+  @override
+  String get forgetWords => 'Cancella le parole apprese';
+
+  @override
+  String get forgetWordsConfirm =>
+      'Cancellare tutte le parole apprese? L\'operazione è definitiva.';
+
+  @override
+  String get forgetWordsAction => 'Cancella';
+
+  @override
+  String get forgetWordsDone => 'Parole apprese cancellate';
+
+  @override
+  String get tryField => 'Prova la tastiera qui';
+
+  @override
+  String get includedThemes => 'Temi inclusi';
+
+  @override
+  String get privacyScreenTitle => 'Privacy';
+
+  @override
+  String get privacySubtitle => 'Età, statistiche, parole apprese';
+
+  @override
+  String get statisticsSection => 'Statistiche';
+
+  @override
+  String get supportTitle => 'Aiuto';
+
+  @override
+  String get supportSubtitle => 'Domande frequenti';
+
+  @override
+  String get faqEnableQ => 'Come si attiva Keyzavia?';
+
+  @override
+  String get faqEnableA =>
+      'Apri Profilo › Tastiera e segui i due passi: attiva Keyzavia nelle impostazioni di Android, poi sceglila come tastiera.';
+
+  @override
+  String get faqWarningQ => 'Perché Android mostra un avviso?';
+
+  @override
+  String get faqWarningA =>
+      'Android mostra lo stesso avviso per ogni tastiera aggiunta, perché una tastiera potrebbe tecnicamente leggere ciò che scrivi. Keyzavia non conserva e non invia nulla: i suggerimenti sono calcolati sul tuo telefono.';
+
+  @override
+  String get faqPrivacyQ => 'Keyzavia legge i miei messaggi o le mie password?';
+
+  @override
+  String get faqPrivacyA =>
+      'No. La tastiera vede solo il campo in cui stai scrivendo. Non salva mai i tuoi messaggi, le password o gli appunti e non invia mai ciò che scrivi su Internet. Nei campi password non suggerisce e non impara nulla.';
+
+  @override
+  String get faqSwitchQ => 'Come torno a un\'altra tastiera?';
+
+  @override
+  String get faqSwitchA =>
+      'Tieni premuta la barra spaziatrice per aprire l\'elenco delle tastiere di Android, poi scegli un\'altra tastiera.';
+
+  @override
+  String get faqLanguageQ => 'Come cambio lingua?';
+
+  @override
+  String get faqLanguageA =>
+      'Tocca il tasto lingua nella barra sopra i tasti. Scegli le lingue che usi in Profilo › Tastiera.';
+
+  @override
+  String get faqWordsQ => 'Posso cancellare le parole apprese da Keyzavia?';
+
+  @override
+  String get faqWordsA =>
+      'Sì, in Profilo › Tastiera › Cancella le parole apprese. Sono salvate solo su questo telefono.';
+
+  @override
+  String get faqOfflineQ => 'Keyzavia funziona senza Internet?';
+
+  @override
+  String get faqOfflineA =>
+      'Sì. La digitazione, i suggerimenti e i temi già presenti sul telefono funzionano senza Internet. La connessione serve solo per scaricare nuovi temi.';
+
+  @override
+  String get aboutTitle => 'Informazioni';
+
+  @override
+  String get aboutSubtitle => 'Versione e licenze';
+
+  @override
+  String aboutVersion(String version) {
+    return 'Versione $version';
+  }
+
+  @override
+  String get aboutOriginal =>
+      'Il logo, i temi, gli sticker e i suoni sono creazioni originali di Keyzavia.';
+
+  @override
+  String get aboutLicenses => 'Licenze open source';
 }

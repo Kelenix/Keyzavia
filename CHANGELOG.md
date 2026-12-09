@@ -5,6 +5,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 ## [Non publié]
 
 ### Ajouté
+- Accueil en 7 étapes, sans compte : confidentialité (tranche d'âge, statistiques facultatives),
+  activation et choix du clavier détectés automatiquement, choix d'un premier thème parmi 6 thèmes
+  inclus (fonctionne hors ligne), essai du clavier. Rappel sur l'Accueil si l'activation est remise
+  à plus tard.
+- Profil : réglages du clavier (langues, taille, suggestions, correction, son, vibration, mots
+  appris et leur effacement), Confidentialité, Aide (questions fréquentes), À propos (version et
+  licences, dont celles des polices et des dictionnaires). Mes thèmes : appliquer un thème inclus.
+- La roue dentée du clavier ouvre directement Profil › Clavier.
 - Clavier système Android Keyzavia : dispositions anglaise, française (AZERTY) et italienne,
   symboles, pavés chiffres et téléphone ; adaptation au champ (e-mail, web, mot de passe) ;
   suggestions, correction automatique annulable et apprentissage, entièrement sur l'appareil ;
