@@ -1,0 +1,277 @@
+# Journal de décisions (DECISION_LOG)
+
+> ADR léger. Chaque décision structurante prise par Claude **en autonomie** y est consignée :
+> contexte → décision → alternatives écartées → conséquences. Permet de tracer et de contester.
+> Le plus récent en haut. Plan validé le 2026-12-09 en mode AUTONOME
+> (`docs/plan-de-realisation.md`).
+
+---
+
+## ADR-015 — Public cible : 13 ans et plus, avec tranche d'âge
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (décision utilisateur, Q3)
+- **Décideur** : utilisateur, sur recommandation de Claude (rôle : security-engineer)
+- **Contexte** : le brand kit vise les adolescents ; RGPD (âge du consentement numérique variable
+  selon les pays), politiques Google Play et AdMob.
+- **Décision** : public déclaré 13 ans et plus. L'étape « confidentialité » de l'onboarding demande
+  « moins de 18 ans / 18 ans et plus » (aucune date de naissance stockée). Les mineurs reçoivent
+  uniquement des publicités non personnalisées et l'indicateur AdMob correspondant est transmis.
+- **Alternatives écartées** : 18+ (exclut le public visé) ; tous âges (programme Familles,
+  contraintes fortes).
+- **Conséquences** : une question de plus à l'onboarding, sans écran supplémentaire ; revenu
+  publicitaire plus faible sur les mineurs.
+- **Impact** : légal / métier (fort).
+
+---
+
+## ADR-014 — Visuels du MVP générés par code
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (décision utilisateur, Q2)
+- **Décideur** : utilisateur, sur recommandation de Claude (rôle : ui-ux-designer)
+- **Contexte** : §22 exige 40 thèmes distincts et 60 stickers, originaux ou correctement licenciés ;
+  le brand kit demande 6 variantes de logo.
+- **Décision** : visuels vectoriels originaux produits par des scripts versionnés (SVG puis
+  PNG/WebP), fidèles à la palette et à la typographie de la marque.
+- **Alternatives écartées** : génération IA payante (coût, licences variables) ; designer externe
+  (délai).
+- **Conséquences** : style graphique et géométrique ; tout visuel reste remplaçable depuis le
+  back-office sans nouvelle version de l'app.
+- **Impact** : financier (nul) / métier (moyen).
+
+---
+
+## ADR-013 — Identifiant d'application : `com.keyzavia.app`
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (décision utilisateur, Q1)
+- **Décideur** : utilisateur, sur recommandation de Claude (rôle : mobile-architect)
+- **Contexte** : l'identifiant devient définitif à la première publication sur Google Play.
+- **Décision** : `com.keyzavia.app` (variante de développement : `com.keyzavia.app.dev`, installable
+  à côté de la version de production).
+- **Alternatives écartées** : `com.keyzavia.keyboard` (moins général).
+- **Conséquences** : utilisé par Android, Play Console, AdMob et OAuth.
+- **Impact** : irréversible après publication.
+
+---
+
+## ADR-012 — Organisation du dépôt
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (plan validé le 2026-12-09)
+- **Décideur** : Claude (rôle : mobile-architect)
+- **Contexte** : l'arborescence §21 de l'INTAKE est « indicative » ; Flutter impose `android/`
+  dans le projet et Gradle veut les modules Android à côté de l'app.
+- **Décision** :
+  ```text
+  keyzavia/
+  ├── mobile/                 # projet Flutter
+  │   ├── lib/                #   application (§21 mobile/application)
+  │   ├── android/app/        #   hôte Android de l'app
+  │   ├── android/keyboard/   #   module Kotlin du clavier (§21 mobile/keyboard)
+  │   ├── assets/             #   ressources embarquées (§21 mobile/resources)
+  │   └── test/, integration_test/
+  ├── backend/supabase/       # migrations, données de démo, Edge Functions, tests pgTAP
+  ├── admin/                  # back-office React
+  ├── shared/theme-schema/    # format de thème + rendu SVG partagés
+  ├── assets/                 # sources : branding, themes, fonts, stickers, sounds
+  ├── infrastructure/         # docker, database, storage, scripts, mock-services
+  ├── tests/                  # tests de bout en bout transverses
+  ├── docs/
+  └── docker-compose.yml, .env.example, .gitignore, README.md
+  ```
+- **Alternatives écartées** : copie littérale de §21 (incompatible avec la structure Flutter/Gradle).
+- **Conséquences** : chaque dossier de §21 a un équivalent identifiable.
+- **Impact** : technique (faible, réversible).
+
+---
+
+## ADR-011 — Versions Android ciblées
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (plan validé le 2026-12-09)
+- **Décideur** : Claude (rôle : mobile-architect)
+- **Contexte** : cible entrée et milieu de gamme, marchés africains inclus ; exigence Google Play
+  sur le niveau d'API cible.
+- **Décision** : `minSdk 24` (Android 7.0), `targetSdk 36`.
+- **Alternatives écartées** : minSdk 21 (coût de compatibilité élevé pour une part de marché
+  marginale) ; minSdk 26 (exclut des appareils encore répandus sur les marchés visés).
+- **Conséquences** : couverture très large ; quelques réglages (intensité de vibration) dépendent
+  du matériel.
+- **Impact** : technique / métier (faible).
+
+---
+
+## ADR-010 — Cache local de l'application : drift (SQLite)
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (plan validé le 2026-12-09)
+- **Décideur** : Claude (rôle : state-management-engineer)
+- **Contexte** : catalogue disponible hors ligne, favoris, registre des téléchargements, reprise.
+- **Décision** : drift (SQLite typé, migrations, testable). Les données nécessaires au clavier sont
+  écrites séparément, via le pont natif (ADR-002).
+- **Alternatives écartées** : Hive/Isar (maintenance incertaine, requêtes moins riches) ; fichiers
+  JSON (pas de requêtes, risques de corruption).
+- **Conséquences** : génération de code (déjà utilisée avec freezed).
+- **Impact** : technique (réversible avec effort).
+
+---
+
+## ADR-009 — Droits hors connexion : jetons signés par le serveur
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (plan validé le 2026-12-09)
+- **Décideur** : Claude (rôle : security-engineer)
+- **Contexte** : §18 exige une « gestion sécurisée de la validité hors connexion des droits
+  premium » ; le clavier ne fait aucun appel réseau.
+- **Décision** : le serveur délivre des jetons de droits signés (Ed25519) avec une date
+  d'expiration ; la clé publique est embarquée ; l'app et le clavier vérifient localement. À
+  expiration, retour automatique au dernier thème gratuit.
+- **Alternatives écartées** : simple booléen local (trivial à falsifier) ; vérification en ligne à
+  chaque usage (casse le hors connexion).
+- **Conséquences** : la clé privée vit uniquement dans les secrets des Edge Functions.
+- **Impact** : sécurité (fort).
+
+---
+
+## ADR-008 — Simulations isolées du code de production
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (plan validé le 2026-12-09)
+- **Décideur** : Claude (rôle : backend-engineer / security-engineer)
+- **Contexte** : §20 et §31 : simulations clairement identifiées, impossibles à activer en
+  production, aucun paiement réel en local.
+- **Décision** : double verrou. (1) Le code de simulation n'est compilé que dans la variante `dev`
+  de l'app. (2) Le backend refuse de démarrer si les simulations sont activées dans un environnement
+  de production. Toute donnée simulée est marquée `environment = mock`.
+- **Alternatives écartées** : interrupteur de configuration à l'exécution (risque d'activation
+  accidentelle).
+- **Conséquences** : deux variantes à construire (`dev`, `prod`).
+- **Impact** : sécurité / financier (fort).
+
+---
+
+## ADR-007 — Notifications sans Firebase dans le MVP
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (plan validé le 2026-12-09)
+- **Décideur** : Claude (rôle : system-design)
+- **Contexte** : §11 et §17 demandent des notifications de nouveautés et promotions ; FCM ajoute
+  une dépendance Firebase et un compte supplémentaire.
+- **Décision** : boîte de réception dans l'app + vérification périodique en arrière-plan qui
+  déclenche une notification locale.
+- **Alternatives écartées** : FCM (dépendance et configuration supplémentaires pour un besoin
+  non urgent).
+- **Conséquences** : délai de quelques heures pour les notifications ; FCM ajoutable plus tard sans
+  changer le modèle de données.
+- **Impact** : technique (réversible).
+
+---
+
+## ADR-006 — Session anonyme = installation pseudonymisée
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (plan validé le 2026-12-09)
+- **Décideur** : Claude (rôle : backend-engineer)
+- **Contexte** : compte facultatif (§5), mais favoris, droits et achats doivent être rattachés à
+  quelqu'un, avec RLS.
+- **Décision** : connexion anonyme Supabase automatique au premier lancement ; le compte facultatif
+  (Google ou code e-mail) convertit cette session sans perte. La restauration des achats passe
+  aussi par Google Play.
+- **Alternatives écartées** : identifiant d'appareil maison (pas de RLS native, plus de code) ;
+  compte obligatoire (interdit par §5 et §7).
+- **Conséquences** : aucune friction ; RLS identique pour tous.
+- **Impact** : technique / métier (moyen).
+
+---
+
+## ADR-005 — Format de thème unique et versionné
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (plan validé le 2026-12-09)
+- **Décideur** : Claude (rôle : system-design)
+- **Contexte** : le même thème est lu par le clavier (Kotlin), l'app (Dart), l'admin (TypeScript)
+  et le générateur de démo ; publier sans nouvelle version de l'app (§8.3).
+- **Décision** : un JSON Schema versionné dans `shared/theme-schema/`, validé par la base et par
+  chaque lecteur ; champs inconnus ignorés.
+- **Alternatives écartées** : un format par plateforme (divergences garanties).
+- **Conséquences** : toute évolution du format passe par une nouvelle version du schéma.
+- **Impact** : technique (moyen).
+
+---
+
+## ADR-004 — Back-office : React + Vite + TypeScript + Mantine
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (plan validé le 2026-12-09)
+- **Décideur** : Claude (rôle : system-design)
+- **Contexte** : §15 : back-office web privé, simple, avec tableaux, formulaires, graphiques et
+  aperçu des thèmes.
+- **Décision** : application React compilée, servie par nginx dans Docker ; Mantine fournit
+  tableaux, formulaires et graphiques ; supabase-js pour l'accès aux données (RLS + MFA).
+- **Alternatives écartées** : Flutter Web (moins adapté aux tableaux et formulaires d'admin) ;
+  Next.js (rendu serveur inutile pour une admin privée) ; framework d'admin générique (abstraction
+  de plus).
+- **Conséquences** : deuxième langage (TypeScript), déjà nécessaire pour les Edge Functions.
+- **Impact** : technique (réversible avec effort).
+
+---
+
+## ADR-003 — Backend : Supabase auto-hébergé dans Docker
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (plan validé le 2026-12-09)
+- **Décideur** : Claude (rôle : mobile-architect / backend-engineer)
+- **Contexte** : la stack du projet impose Supabase ; l'INTAKE impose
+  `docker compose up -d --build` et un environnement local indépendant de la production.
+- **Décision** : sous-ensemble des conteneurs Supabase officiels (Postgres, GoTrue, PostgREST,
+  Storage, Edge Runtime, Kong ; Studio en option) dans notre propre `docker-compose.yml`, plus
+  admin, simulations et Mailpit. Logique métier sensible dans les Edge Functions ; tâches
+  planifiées avec `pg_cron`.
+- **Alternatives écartées** : `supabase start` (n'est pas `docker compose`) ; backend sur mesure
+  (Node + Postgres + MinIO : plus de code à écrire et sécuriser, s'écarte de la stack).
+- **Conséquences** : production possible sur Supabase Cloud ou sur un VPS avec le même compose (Q4).
+- **Impact** : technique / financier (moyen).
+
+---
+
+## ADR-002 — Clavier natif Kotlin, application Flutter
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (plan validé le 2026-12-09)
+- **Décideur** : Claude (rôle : mobile-architect / performance-engineer)
+- **Contexte** : §24 exige une réactivité immédiate, un démarrage rapide et une faible consommation
+  sur entrée de gamme ; un IME est créé et détruit très souvent.
+- **Décision** : le clavier est un `InputMethodService` Kotlin avec rendu Canvas, dans le même APK
+  que l'app Flutter. Les aperçus de l'app (détails d'un thème, Studio) affichent la vraie vue native
+  du clavier (PlatformView). Le module clavier n'a ni dépendance réseau ni dépendance publicitaire.
+- **Alternatives écartées** : clavier en Flutter (moteur de ~30-50 Mo et démarrage lent à chaque
+  ouverture) ; Jetpack Compose dans l'IME (gestion du cycle de vie plus fragile, aucun gain ici).
+- **Conséquences** : deux langages côté mobile (Dart, Kotlin) ; un seul moteur de rendu du clavier.
+- **Impact** : technique (fort, difficile à changer ensuite).
+
+---
+
+## ADR-001 — Gestion d'état : Riverpod
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté (stack du projet)
+- **Décideur** : Claude (rôle : mobile-architect / state-management-engineer)
+- **Contexte** : besoin d'une gestion d'état Flutter testable, sûre et scalable.
+- **Décision** : Riverpod.
+- **Alternatives écartées** : Bloc (plus verbeux pour un MVP), Provider seul (moins sûr à la
+  compilation), setState (ne passe pas à l'échelle), GetX (couplage et magie implicite).
+- **Conséquences** : état découplé de `BuildContext`, providers testables.
+- **Impact** : technique (réversible avec effort).
+
+---
+
+## ADR-000 — Modèle d'enregistrement
+
+- **Date** : 2026-12-09
+- **Statut** : Accepté
+- **Contexte** : établit le format des décisions.
+- **Décision** : ce gabarit pour toute décision ayant un impact sur l'architecture, les
+  dépendances, la sécurité, le coût ou le comportement produit.
+- **Conséquences** : traçabilité complète ; l'utilisateur peut revenir sur tout choix.

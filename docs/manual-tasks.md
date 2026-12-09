@@ -1,0 +1,126 @@
+# Tâches manuelles — Keyzavia
+
+> Ce que Claude **ne peut pas** faire à ta place (comptes, paiements, signatures, appareil
+> physique). Classées par moment où elles deviennent nécessaires. **Aucune n'est requise pour
+> démarrer** : tout le développement local tourne avec Docker et des simulations.
+> Les étapes détaillées seront complétées au moment de l'incrément concerné.
+
+---
+
+## Tâche 1 : Valider le plan de réalisation
+- **Pourquoi** : mode PLAN_PUIS_VALIDATION ; rien n'est codé avant ton feu vert.
+- **Quand** : maintenant.
+- **Étapes** :
+  1. Lire `docs/plan-de-realisation.md` (sections 1.5 hypothèses et 9 questions en priorité).
+  2. Répondre à Q1-Q3, ou accepter les valeurs par défaut.
+  3. Donner le feu vert (ou écrire **AUTONOME** pour enchaîner sans pause).
+- **Coût** : aucun.
+- **Vérification** : `PROJECT_STATE.md` passe en phase « Inc-1 ».
+
+## Tâche 2 : Créer le dépôt GitHub (facultatif)
+- **Pourquoi** : exécuter la CI (analyse, tests, build) à chaque push.
+- **Quand** : Inc-1 (sinon, les vérifications restent locales).
+- **Étapes** :
+  1. Sur https://github.com/new, créer un dépôt **privé** `keyzavia` sans README.
+  2. Me donner l'URL du dépôt.
+  3. Dans Settings → Branches, protéger `main` (pull request obligatoire, pas de force-push).
+- **Coût** : gratuit.
+- **Vérification** : l'onglet Actions affiche une exécution verte après le premier push.
+
+## Tâche 3 : Préparer un téléphone Android physique
+- **Pourquoi** : §20 et §25 exigent des tests sur un vrai smartphone (apps tierces, redémarrage).
+- **Quand** : Inc-3.
+- **Étapes** :
+  1. Paramètres → À propos du téléphone → appuyer 7 fois sur « Numéro de build ».
+  2. Paramètres → Options pour les développeurs → activer « Débogage USB ».
+  3. Brancher le téléphone en USB et accepter l'autorisation de débogage affichée.
+  4. Installer sur le téléphone les apps à tester (WhatsApp, Instagram, Telegram, Messenger, Gmail).
+- **Coût** : aucun.
+- **Vérification** :
+  ```powershell
+  & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices
+  ```
+  affiche ton téléphone avec l'état `device`.
+
+## Tâche 4 : Créer le compte Google Play Console
+- **Pourquoi** : publication, création des produits et de l'abonnement, tests d'achats réels.
+- **Quand** : **le plus tôt possible** (vérification d'identité de plusieurs jours) ; requis à
+  l'Inc-9 pour les tests réels et à l'Inc-13 pour la soumission.
+- **Étapes** :
+  1. Aller sur https://play.google.com/console et créer un compte développeur (personnel ou
+     organisation).
+  2. Payer les frais d'inscription et terminer la vérification d'identité.
+  3. Me dire quel type de compte tu as créé : pour un compte **personnel** récent, Google exige un
+     test fermé avec au moins 12 testeurs pendant 14 jours avant la mise en production. Un compte
+     **organisation** (numéro D-U-N-S requis) n'a pas cette contrainte.
+- **Coût** : 25 USD, une seule fois.
+- **Vérification** : tu peux créer une application vide dans la console.
+
+## Tâche 5 : Configurer Google Cloud pour la vérification des achats
+- **Pourquoi** : le backend vérifie chaque achat et reçoit les événements d'abonnement (RTDN).
+- **Quand** : Inc-10 pour les tests réels, au plus tard Inc-13.
+- **Étapes** (le détail exact sera fourni à l'Inc-10) :
+  1. Créer un projet Google Cloud et y activer « Google Play Android Developer API ».
+  2. Créer un compte de service et sa clé JSON ; ne jamais la mettre dans le dépôt.
+  3. Dans Play Console → Utilisateurs et autorisations, inviter ce compte de service avec les
+     droits sur les commandes et abonnements.
+  4. Créer un sujet Pub/Sub, autoriser Google Play à y publier, le renseigner dans Play Console
+     (notifications en temps réel pour les développeurs).
+- **Coût** : gratuit à ce volume.
+- **Vérification** : le bouton « Envoyer une notification de test » de Play Console fait
+  apparaître l'événement dans les journaux du backend.
+
+## Tâche 6 : Créer le compte AdMob
+- **Pourquoi** : publicités réelles (en développement, on utilise les identifiants de test de Google).
+- **Quand** : Inc-13.
+- **Étapes** :
+  1. Créer un compte sur https://admob.google.com.
+  2. Ajouter l'application Android, puis 4 blocs d'annonces : bannière, native, interstitiel,
+     vidéo récompensée.
+  3. Activer la vérification côté serveur (SSV) du bloc récompensé avec l'URL que je fournirai.
+  4. Dans « Confidentialité et messages », créer le message de consentement RGPD.
+- **Coût** : gratuit (génère des revenus).
+- **Vérification** : une publicité réelle s'affiche sur un appareil de test déclaré.
+
+## Tâche 7 : Créer le client OAuth Google (connexion Google facultative)
+- **Pourquoi** : permettre « Se connecter avec Google » pour le compte facultatif.
+- **Quand** : Inc-11 (sans lui, la connexion par code e-mail fonctionne seule).
+- **Étapes** : fournies à l'Inc-11 (écran de consentement OAuth, client Android avec l'empreinte
+  SHA-1 de signature, client Web pour Supabase).
+- **Coût** : gratuit.
+- **Vérification** : connexion Google réussie dans l'app de développement.
+
+## Tâche 8 : Générer et conserver la clé de signature
+- **Pourquoi** : Google Play exige que chaque version soit signée par la même clé d'envoi.
+- **Quand** : Inc-13.
+- **Étapes** : fournies à l'Inc-13 (génération avec `keytool`, stockage hors dépôt, sauvegarde en
+  deux endroits, inscription à la signature d'application Play).
+- **Coût** : aucun.
+- **Vérification** : `flutter build appbundle --flavor prod` produit un `.aab` signé.
+
+## Tâche 9 : Choisir et créer l'hébergement de production (Q4)
+- **Pourquoi** : le backend doit être accessible aux utilisateurs.
+- **Quand** : Inc-13.
+- **Étapes** : selon ton choix (Supabase Cloud ou VPS), fournies à l'Inc-13.
+- **Coût** : Supabase Cloud gratuit en bêta, environ 25 USD/mois en offre Pro ; VPS environ
+  5-10 €/mois plus la maintenance.
+- **Vérification** : l'app `prod` charge le catalogue depuis le serveur de production.
+
+## Tâche 10 : Fournir un service d'envoi d'e-mails (SMTP)
+- **Pourquoi** : codes de connexion et récupération du mot de passe administrateur en production.
+- **Quand** : Inc-13.
+- **Étapes** : créer un compte chez un fournisseur SMTP (offres gratuites disponibles), vérifier
+  ton domaine d'envoi, me transmettre les paramètres via le fichier `.env` de production.
+- **Coût** : gratuit jusqu'à plusieurs centaines d'e-mails par jour selon le fournisseur.
+- **Vérification** : un code de connexion arrive dans une vraie boîte mail.
+
+## Tâche 11 : Fournir les informations légales (Q5)
+- **Pourquoi** : politique de confidentialité, RGPD, fiche Google Play.
+- **Quand** : avant l'Inc-11.
+- **Étapes** :
+  1. Me donner le nom (personne ou société) du responsable de traitement et son pays.
+  2. Me donner un e-mail de contact public (assistance et confidentialité).
+  3. Me dire si tu possèdes un nom de domaine (sinon, page hébergée gratuitement sur GitHub Pages).
+- **Coût** : aucun (un domaine coûte environ 10-15 €/an si tu en veux un).
+- **Vérification** : les pages de confidentialité et de suppression de compte sont accessibles
+  publiquement.

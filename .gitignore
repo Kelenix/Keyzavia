@@ -1,0 +1,43 @@
+# Secrets & environnement local
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+service-account*.json
+google-services.json
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Node
+node_modules/
+dist/
+coverage/
+*.log
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+build/
+*.g.dart.tmp
+
+# Android
+.gradle/
+local.properties
+.cxx/
+captures/
+.externalNativeBuild/
+
+# Docker / données locales
+infrastructure/backups/*
+!infrastructure/backups/.gitkeep
+.claude/settings.local.json
