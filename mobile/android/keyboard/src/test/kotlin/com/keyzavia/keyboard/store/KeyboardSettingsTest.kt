@@ -34,6 +34,19 @@ class KeyboardSettingsTest {
         assertFalse(settings.autocorrect)
         assertFalse(settings.learning)
         assertTrue(settings.suggestions)
+        assertNull(settings.keyFont)
+        assertNull(settings.soundId)
+    }
+
+    @Test
+    fun `a chosen font or sound is a catalog slug, never a path`() {
+        val chosen = KeyboardSettings.parse("""{"keyFont":"comfortaa","sound":{"id":"soft-click"}}""", "en")
+        assertEquals("comfortaa", chosen.keyFont)
+        assertEquals("soft-click", chosen.soundId)
+
+        val unsafe = KeyboardSettings.parse("""{"keyFont":"../theme/x","sound":{"id":"A b"}}""", "en")
+        assertNull(unsafe.keyFont)
+        assertNull(unsafe.soundId)
     }
 
     @Test

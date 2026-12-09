@@ -4,6 +4,7 @@ import com.keyzavia.keyboard.engine.FieldProfile
 import com.keyzavia.keyboard.engine.Language
 import com.keyzavia.keyboard.engine.Layouts
 import com.keyzavia.keyboard.engine.PageKind
+import com.keyzavia.keyboard.engine.Panel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -58,5 +59,13 @@ class KeyboardGeometryTest {
         popup.select(popup.left + 81f, popup.bottom - 1f)
         assertEquals(1, popup.selected)
         assertNotNull(popup.cell(labels.lastIndex))
+    }
+
+    @Test
+    fun `a panel ends where the row of keys under it starts`() {
+        val keys = metrics.layout(Layouts.panel(Panel.EMOJI))
+        assertEquals(metrics.stripHeight, metrics.panelArea.top, 0.01f)
+        assertEquals(keys.minOf { it.cell.top }, metrics.panelArea.bottom, 0.01f)
+        assertTrue(keys.all { it.row == Layouts.PANEL_ROWS })
     }
 }

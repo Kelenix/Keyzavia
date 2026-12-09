@@ -14,7 +14,7 @@ void main() {
 
   test('reads the server rows', () {
     final neon = catalog.theme('neon-night')!;
-    expect(neon.access, ThemeAccess.premium);
+    expect(neon.access, ContentAccess.premium);
     expect(neon.isFree, isFalse);
     expect(neon.category, 'neon');
     expect(neon.thumbnail, 'themes/neon-night/v1/thumbnail.png');
@@ -27,9 +27,26 @@ void main() {
     expect(catalog.fetchedAt, DateTime.utc(2026, 12, 9, 8));
   });
 
+  test('reads sticker packs, fonts and sounds, and copies saved before them', () {
+    final moods = catalog.stickerPacks.first;
+    expect((moods.kind, moods.count, moods.sizeBytes), (ContentKind.stickerPack, 2, 10000));
+    expect(moods.thumbnail, 'stickers/keyzavia-moods/cover.png');
+    expect(catalog.stickerPacks.last.access, ContentAccess.premium);
+    final inter = catalog.fonts.first;
+    expect((inter.isBundled, inter.name.of('fr')), (true, 'Inter'));
+    expect(catalog.sounds.last.duration, const Duration(milliseconds: 120));
+    expect(catalog.sounds.first.name.of('fr'), 'Bulle');
+
+    final old = catalogRows()
+      ..removeWhere((key, _) => ['sticker_packs', 'fonts', 'sounds'].contains(key));
+    final before = Catalog.fromJson(old);
+    expect([...before.stickerPacks, ...before.fonts, ...before.sounds], isEmpty);
+    expect(before.themes, hasLength(4));
+  });
+
   test('an access type unknown to this version is never taken for free', () {
-    expect(ThemeAccess.parse('lifetime'), ThemeAccess.premium);
-    expect(ThemeAccess.parse('purchase'), ThemeAccess.purchase);
+    expect(ContentAccess.parse('lifetime'), ContentAccess.premium);
+    expect(ContentAccess.parse('purchase'), ContentAccess.purchase);
   });
 
   test('searches names in the language of the phone and in English, and keywords', () {

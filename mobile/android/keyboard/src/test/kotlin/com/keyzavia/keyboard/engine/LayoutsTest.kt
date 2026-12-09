@@ -15,7 +15,7 @@ class LayoutsTest {
     @Test
     fun `every page has four rows of at most ten units`() {
         val emailField = FieldProfile.from(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, 0)
-        for (language in Language.entries) for (kind in PageKind.entries) for (field in listOf(FieldProfile.DEFAULT, emailField)) {
+        for (language in Language.entries) for (kind in PageKind.entries - PageKind.PANEL) for (field in listOf(FieldProfile.DEFAULT, emailField)) {
             val page = Layouts.page(kind, language, field)
             assertEquals("$language $kind", 4, page.rows.size)
             page.rows.forEach { row -> assertTrue("$language $kind", row.sumOf { it.width.toDouble() } <= 10.0) }
@@ -71,5 +71,17 @@ class LayoutsTest {
         assertEquals("123-", pad.labels(0))
         val symbols = Layouts.page(PageKind.SYMBOLS, Language.FR, number)
         assertEquals("123", symbols.rows[3].first { it.action == KeyAction.Base }.label)
+    }
+
+    @Test
+    fun `panels keep only the bottom row, ten units wide`() {
+        Panel.entries.forEach { panel ->
+            val rows = Layouts.panel(panel).rows
+            assertEquals(4, rows.size)
+            assertTrue(rows.take(3).all { it.isEmpty() })
+            assertEquals(10f, rows.last().sumOf { it.width.toDouble() }.toFloat(), 0.01f)
+        }
+        assertTrue(Layouts.panel(Panel.EMOJI).rows.last().any { it.action == KeyAction.EmojiSearch })
+        assertTrue(Layouts.panel(Panel.STICKERS).rows.last().none { it.action == KeyAction.EmojiSearch })
     }
 }

@@ -547,13 +547,13 @@ abstract class AppLocalizations {
   /// No description provided for @forgetWords.
   ///
   /// In en, this message translates to:
-  /// **'Erase learned words'**
+  /// **'Erase learned words and recents'**
   String get forgetWords;
 
   /// No description provided for @forgetWordsConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Erase all learned words? This can\'t be undone.'**
+  /// **'Erase the learned words and the recent emojis and stickers? This can\'t be undone.'**
   String get forgetWordsConfirm;
 
   /// No description provided for @forgetWordsAction.
@@ -565,7 +565,7 @@ abstract class AppLocalizations {
   /// No description provided for @forgetWordsDone.
   ///
   /// In en, this message translates to:
-  /// **'Learned words erased'**
+  /// **'Learned words and recents erased'**
   String get forgetWordsDone;
 
   /// No description provided for @tryField.
@@ -679,7 +679,7 @@ abstract class AppLocalizations {
   /// No description provided for @faqWordsA.
   ///
   /// In en, this message translates to:
-  /// **'Yes, in Profile › Keyboard › Erase learned words. They are stored only on this phone.'**
+  /// **'Yes, in Profile › Keyboard › Erase learned words and recents. They are stored only on this phone, like the recent emojis and stickers.'**
   String get faqWordsA;
 
   /// No description provided for @faqOfflineQ.
@@ -1029,6 +1029,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tap the heart on a theme to find it here.'**
   String get favoritesEmptyHint;
+
+  /// No description provided for @contentUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This content is no longer available'**
+  String get contentUnavailable;
+
+  /// No description provided for @contentSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Emojis, stickers, fonts and sounds'**
+  String get contentSection;
+
+  /// No description provided for @download.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get download;
+
+  /// No description provided for @emojisTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Emojis'**
+  String get emojisTitle;
+
+  /// No description provided for @emojisSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites shown first in the keyboard'**
+  String get emojisSubtitle;
+
+  /// No description provided for @emojisHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap an emoji to add it to the keyboard’s favorites; touch and hold for skin tones.'**
+  String get emojisHint;
+
+  /// No description provided for @emojiSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search an emoji'**
+  String get emojiSearchHint;
+
+  /// No description provided for @emojiNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No emoji found'**
+  String get emojiNoResults;
+
+  /// No description provided for @emojiFavoritesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorite emojis will appear here and in the keyboard.'**
+  String get emojiFavoritesEmpty;
+
+  /// No description provided for @emojiGroupSmileys.
+  ///
+  /// In en, this message translates to:
+  /// **'Smileys & emotions'**
+  String get emojiGroupSmileys;
+
+  /// No description provided for @emojiGroupPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get emojiGroupPeople;
+
+  /// No description provided for @emojiGroupAnimals.
+  ///
+  /// In en, this message translates to:
+  /// **'Animals & nature'**
+  String get emojiGroupAnimals;
+
+  /// No description provided for @emojiGroupFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food & drink'**
+  String get emojiGroupFood;
+
+  /// No description provided for @emojiGroupTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel & places'**
+  String get emojiGroupTravel;
+
+  /// No description provided for @emojiGroupActivities.
+  ///
+  /// In en, this message translates to:
+  /// **'Activities'**
+  String get emojiGroupActivities;
+
+  /// No description provided for @emojiGroupObjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Objects'**
+  String get emojiGroupObjects;
+
+  /// No description provided for @emojiGroupSymbols.
+  ///
+  /// In en, this message translates to:
+  /// **'Symbols'**
+  String get emojiGroupSymbols;
+
+  /// No description provided for @emojiGroupFlags.
+  ///
+  /// In en, this message translates to:
+  /// **'Flags'**
+  String get emojiGroupFlags;
+
+  /// No description provided for @emojiSkinTones.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin tones'**
+  String get emojiSkinTones;
+
+  /// No description provided for @stickersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers'**
+  String get stickersTitle;
+
+  /// No description provided for @stickersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Packs to send in your conversations'**
+  String get stickersSubtitle;
+
+  /// No description provided for @stickersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded packs are in the keyboard and work without Internet.'**
+  String get stickersHint;
+
+  /// No description provided for @stickersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sticker pack yet'**
+  String get stickersEmpty;
+
+  /// No description provided for @stickerCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 sticker} other{{count} stickers}}'**
+  String stickerCount(int count);
+
+  /// No description provided for @stickerPackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a sticker to add it to the keyboard\'s favorites.'**
+  String get stickerPackHint;
+
+  /// No description provided for @stickerPackDownloadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the pack to see all its stickers and send them from the keyboard.'**
+  String get stickerPackDownloadHint;
+
+  /// No description provided for @stickerPackDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack downloaded: find it in the keyboard'**
+  String get stickerPackDownloaded;
+
+  /// No description provided for @deletePackConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}” from your phone? Its stickers leave the keyboard; you can download it again.'**
+  String deletePackConfirm(String name);
+
+  /// No description provided for @packDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack deleted'**
+  String get packDeleted;
+
+  /// No description provided for @fontsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts'**
+  String get fontsTitle;
+
+  /// No description provided for @fontsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Font of the keys and styled text'**
+  String get fontsSubtitle;
+
+  /// No description provided for @keyFontSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Font of the keys'**
+  String get keyFontSection;
+
+  /// No description provided for @keyFontHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes how Keyzavia\'s keys look. Other apps keep their own font.'**
+  String get keyFontHint;
+
+  /// No description provided for @themeFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Font of the theme'**
+  String get themeFont;
+
+  /// No description provided for @styledTextSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Styled text'**
+  String get styledTextSection;
+
+  /// No description provided for @styledTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With the Aa button of the keyboard, write with Unicode characters that look bold, italic… They are characters, not a font: some apps show them as boxes, screen readers may read them badly, and they are never offered in password fields.'**
+  String get styledTextHint;
+
+  /// No description provided for @styleBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get styleBold;
+
+  /// No description provided for @styleItalic.
+  ///
+  /// In en, this message translates to:
+  /// **'Italic'**
+  String get styleItalic;
+
+  /// No description provided for @styleScript.
+  ///
+  /// In en, this message translates to:
+  /// **'Script'**
+  String get styleScript;
+
+  /// No description provided for @styleCircled.
+  ///
+  /// In en, this message translates to:
+  /// **'Bubbles'**
+  String get styleCircled;
+
+  /// No description provided for @styleMono.
+  ///
+  /// In en, this message translates to:
+  /// **'Typewriter'**
+  String get styleMono;
+
+  /// No description provided for @styleDouble.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline'**
+  String get styleDouble;
+
+  /// No description provided for @soundsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds'**
+  String get soundsTitle;
+
+  /// No description provided for @soundsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound effects of the keys'**
+  String get soundsSubtitle;
+
+  /// No description provided for @themeSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound of the theme'**
+  String get themeSound;
+
+  /// No description provided for @playSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to {name}'**
+  String playSound(String name);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -33,7 +33,15 @@ class CatalogRepository {
     final server = backend ?? (throw const ServerUnavailable());
     await server.ensureSession();
     final client = server.client;
-    final [categories, themes, collections, trends] = await Future.wait<Object?>([
+    final [
+      categories,
+      themes,
+      collections,
+      trends,
+      stickerPacks,
+      fonts,
+      sounds,
+    ] = await Future.wait<Object?>([
       client.from('categories').select('slug,name,icon').order('position'),
       client.from('themes').select(_themeColumns).order('position'),
       client
@@ -41,6 +49,18 @@ class CatalogRepository {
           .select('slug,kind,name,description,items:collection_items(theme_id,position)')
           .order('position'),
       client.rpc<List<dynamic>>('theme_trends'),
+      client
+          .from('sticker_packs')
+          .select('id,slug,name,description,access_type,cover_path,stickers(size_bytes)')
+          .order('position'),
+      client
+          .from('fonts')
+          .select('id,slug,family,access_type,is_bundled,size_bytes,preview_path,license')
+          .order('position'),
+      client
+          .from('sounds')
+          .select('id,slug,name,access_type,size_bytes,duration_ms')
+          .order('position'),
     ]);
     final rows = <String, Object?>{
       'fetchedAt': DateTime.now().toUtc().toIso8601String(),
@@ -48,6 +68,9 @@ class CatalogRepository {
       'themes': themes,
       'collections': collections,
       'trends': trends,
+      'sticker_packs': stickerPacks,
+      'fonts': fonts,
+      'sounds': sounds,
     };
     final catalog = Catalog.fromJson(rows); // Checked before it replaces the saved copy.
     await writeAtomically(cacheFile, utf8.encode(jsonEncode(rows)));

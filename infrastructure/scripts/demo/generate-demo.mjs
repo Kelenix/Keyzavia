@@ -53,7 +53,7 @@ THEMES_DATA.forEach((theme, index) => {
     backgroundHref = `data:image/png;base64,${png.toString('base64')}`;
     size += png.length;
   }
-  const svg = renderKeyboardSvg(theme.config, { width: 1080, backgroundHref });
+  const svg = renderKeyboardSvg(theme.config, { width: 1080, backgroundHref, layout: 'azerty' });
   const preview = emit(`${dir}/preview.png`, 'catalog', `${store}/preview.png`, 'image/png', svgToPng(svg, 1080, ALL_FONTS));
   const thumb = emit(`${dir}/thumbnail.png`, 'catalog', `${store}/thumbnail.png`, 'image/png', svgToPng(svg, 540, ALL_FONTS));
   const height = Number(/height="(\d+)"/.exec(svg)[1]);
@@ -131,7 +131,7 @@ const soundRows = SOUNDS.map((sound, index) => {
   };
 });
 
-// A theme is downloaded with its sound and font (function theme-download): its size counts them.
+// A theme is downloaded with its sound and font (function content-download): its size counts them.
 const sizeOf = (rows, slug) => rows.find((row) => row.slug === slug)?.size_bytes ?? 0;
 for (const row of themeRows) {
   row.size_bytes += sizeOf(soundRows, row.config.sound?.id) + sizeOf(fontRows, row.config.text?.font);

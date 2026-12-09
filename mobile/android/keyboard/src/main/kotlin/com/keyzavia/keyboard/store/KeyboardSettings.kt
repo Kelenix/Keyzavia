@@ -14,6 +14,10 @@ data class KeyboardSettings(
     val heightScale: Float = 1f,
     val soundEnabled: Boolean = false,
     val soundVolume: Float = 0.5f,
+    /** Key sound chosen in the app (`sounds/<id>.wav`); null: the theme's sound. */
+    val soundId: String? = null,
+    /** Font of the keys chosen in the app (`fonts/<slug>.ttf`); null: the theme's font. */
+    val keyFont: String? = null,
     val vibrationEnabled: Boolean = true,
     /** Null: the theme's intensity, else 0.5. */
     val vibrationIntensity: Float? = null,
@@ -24,6 +28,9 @@ data class KeyboardSettings(
     val learning: Boolean = true,
 ) {
     companion object {
+        /** Catalog slugs: never a path, so a file name built from one stays in its folder. */
+        private val SLUG = Regex("^[a-z0-9]+(-[a-z0-9]+)*$")
+
         /** The phone's language first when supported, then the others. */
         fun defaults(deviceLanguage: String): KeyboardSettings {
             val first = Language.fromCode(deviceLanguage) ?: Language.EN
@@ -38,6 +45,7 @@ data class KeyboardSettings(
             fun flag(obj: JSONObject?, name: String, default: Boolean) = obj?.optBoolean(name, default) ?: default
             fun ratio(obj: JSONObject?, name: String, default: Float?, range: ClosedFloatingPointRange<Float> = 0f..1f) =
                 obj?.optDouble(name)?.toFloat()?.takeIf { !it.isNaN() }?.coerceIn(range) ?: default
+            fun slug(obj: JSONObject?, name: String) = obj?.optString(name)?.takeIf(SLUG::matches)
             val languages = root.optJSONArray("languages")
                 ?.let { array -> List(array.length()) { Language.fromCode(array.optString(it)) } }
                 ?.filterNotNull()?.distinct()?.ifEmpty { null }
@@ -46,6 +54,8 @@ data class KeyboardSettings(
                 heightScale = ratio(root, "heightScale", 1f, 0.8f..1.3f)!!,
                 soundEnabled = flag(sound, "enabled", defaults.soundEnabled),
                 soundVolume = ratio(sound, "volume", defaults.soundVolume)!!,
+                soundId = slug(sound, "id"),
+                keyFont = slug(root, "keyFont"),
                 vibrationEnabled = flag(vibration, "enabled", defaults.vibrationEnabled),
                 vibrationIntensity = ratio(vibration, "intensity", null),
                 suggestions = flag(root, "suggestions", true),

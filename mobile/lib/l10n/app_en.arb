@@ -86,10 +86,10 @@
   "learningSection": "Learned words",
   "learningTitle": "Learn new words",
   "learningBody": "The words you keep against a correction. Stored only on this phone.",
-  "forgetWords": "Erase learned words",
-  "forgetWordsConfirm": "Erase all learned words? This can't be undone.",
+  "forgetWords": "Erase learned words and recents",
+  "forgetWordsConfirm": "Erase the learned words and the recent emojis and stickers? This can't be undone.",
   "forgetWordsAction": "Erase",
-  "forgetWordsDone": "Learned words erased",
+  "forgetWordsDone": "Learned words and recents erased",
   "tryField": "Try the keyboard here",
   "includedThemes": "Included themes",
   "privacyScreenTitle": "Privacy",
@@ -108,7 +108,7 @@
   "faqLanguageQ": "How do I change the language?",
   "faqLanguageA": "Tap the language button in the bar above the keys. Choose the languages you use in Profile › Keyboard.",
   "faqWordsQ": "Can I erase the words Keyzavia learned?",
-  "faqWordsA": "Yes, in Profile › Keyboard › Erase learned words. They are stored only on this phone.",
+  "faqWordsA": "Yes, in Profile › Keyboard › Erase learned words and recents. They are stored only on this phone, like the recent emojis and stickers.",
   "faqOfflineQ": "Does Keyzavia work offline?",
   "faqOfflineA": "Yes. Typing, suggestions and the themes already on your phone work without the Internet. You only need a connection to download new themes.",
   "aboutTitle": "About",
@@ -226,5 +226,66 @@
     }
   },
   "favoritesEmpty": "No favorites yet",
-  "favoritesEmptyHint": "Tap the heart on a theme to find it here."
+  "favoritesEmptyHint": "Tap the heart on a theme to find it here.",
+  "contentUnavailable": "This content is no longer available",
+  "contentSection": "Emojis, stickers, fonts and sounds",
+  "download": "Download",
+  "emojisTitle": "Emojis",
+  "emojisSubtitle": "Favorites shown first in the keyboard",
+  "emojisHint": "Tap an emoji to add it to the keyboard’s favorites; touch and hold for skin tones.",
+  "emojiSearchHint": "Search an emoji",
+  "emojiNoResults": "No emoji found",
+  "emojiFavoritesEmpty": "Your favorite emojis will appear here and in the keyboard.",
+  "emojiGroupSmileys": "Smileys & emotions",
+  "emojiGroupPeople": "People",
+  "emojiGroupAnimals": "Animals & nature",
+  "emojiGroupFood": "Food & drink",
+  "emojiGroupTravel": "Travel & places",
+  "emojiGroupActivities": "Activities",
+  "emojiGroupObjects": "Objects",
+  "emojiGroupSymbols": "Symbols",
+  "emojiGroupFlags": "Flags",
+  "emojiSkinTones": "Skin tones",
+  "stickersTitle": "Stickers",
+  "stickersSubtitle": "Packs to send in your conversations",
+  "stickersHint": "Downloaded packs are in the keyboard and work without Internet.",
+  "stickersEmpty": "No sticker pack yet",
+  "stickerCount": "{count, plural, =1{1 sticker} other{{count} stickers}}",
+  "@stickerCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "stickerPackHint": "Tap a sticker to add it to the keyboard's favorites.",
+  "stickerPackDownloadHint": "Download the pack to see all its stickers and send them from the keyboard.",
+  "stickerPackDownloaded": "Pack downloaded: find it in the keyboard",
+  "deletePackConfirm": "Delete “{name}” from your phone? Its stickers leave the keyboard; you can download it again.",
+  "@deletePackConfirm": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "packDeleted": "Pack deleted",
+  "fontsTitle": "Fonts",
+  "fontsSubtitle": "Font of the keys and styled text",
+  "keyFontSection": "Font of the keys",
+  "keyFontHint": "Changes how Keyzavia's keys look. Other apps keep their own font.",
+  "themeFont": "Font of the theme",
+  "styledTextSection": "Styled text",
+  "styledTextHint": "With the Aa button of the keyboard, write with Unicode characters that look bold, italic… They are characters, not a font: some apps show them as boxes, screen readers may read them badly, and they are never offered in password fields.",
+  "styleBold": "Bold",
+  "styleItalic": "Italic",
+  "styleScript": "Script",
+  "styleCircled": "Bubbles",
+  "styleMono": "Typewriter",
+  "styleDouble": "Outline",
+  "soundsTitle": "Sounds",
+  "soundsSubtitle": "Sound effects of the keys",
+  "themeSound": "Sound of the theme",
+  "playSound": "Listen to {name}",
+  "@playSound": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  }
 }

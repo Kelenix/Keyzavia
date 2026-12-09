@@ -24,8 +24,11 @@ sealed interface KeyAction {
     /** Symbols → more symbols. */
     data object MoreSymbols : KeyAction
 
-    /** Back to the field's base page (letters or number pad). */
+    /** Back to the field's base page (letters or number pad), closing the emoji or sticker panel. */
     data object Base : KeyAction
+
+    /** Under the emoji panel: search emojis by name with the letters. */
+    data object EmojiSearch : KeyAction
 }
 
 /**
@@ -47,12 +50,33 @@ data class Key(
         get() = (action as? KeyAction.Text)?.text?.let { it.length == 1 && it[0].isLetter() } == true
 }
 
-enum class PageKind { LETTERS, SYMBOLS, MORE_SYMBOLS, NUMBER, PHONE, DATETIME }
+enum class PageKind { LETTERS, SYMBOLS, MORE_SYMBOLS, NUMBER, PHONE, DATETIME, PANEL }
+
+/** Emojis or stickers in place of the keys (INTAKE §10). */
+enum class Panel { EMOJI, STICKERS }
 
 /** Rows of keys; a row narrower than 10 units is centered. */
 class KeyboardPage(val kind: PageKind, val rows: List<List<Key>>)
 
 object Layouts {
+    /** Rows of keys an emoji or sticker panel takes the place of. */
+    const val PANEL_ROWS = 3
+
+    /**
+     * Under a panel: the panel takes the place of the first three rows, so the keyboard keeps
+     * its height; ABC goes back to the keys.
+     */
+    fun panel(panel: Panel): KeyboardPage {
+        val search = panel == Panel.EMOJI
+        val keys = listOfNotNull(
+            Key(KeyAction.Base, 2f, "ABC"),
+            Key(KeyAction.EmojiSearch, 1.5f).takeIf { search },
+            Key(KeyAction.Space, if (search) 5f else 6.5f),
+            Key(KeyAction.Delete, 1.5f),
+        )
+        return KeyboardPage(PageKind.PANEL, List(PANEL_ROWS) { emptyList<Key>() } + listOf(keys))
+    }
+
     private val LETTER_ROWS = mapOf(
         // The apostrophe is on the main layer in French (l', d', j', qu'...).
         Language.FR to listOf("azertyuiop", "qsdfghjklm", "wxcvbn'"),
@@ -91,6 +115,7 @@ object Layouts {
         PageKind.NUMBER -> pad(kind, "123-", "456,", "789", "0.")
         PageKind.PHONE -> pad(kind, "123-", "456 ", "789", "0+")
         PageKind.DATETIME -> pad(kind, "123/", "456:", "789", "0-")
+        PageKind.PANEL -> throw IllegalArgumentException("A panel page comes from panel()")
     }
 
     private fun letters(language: Language, field: FieldProfile): KeyboardPage {

@@ -11,13 +11,17 @@ import 'package:keyzavia/core/storage/preferences.dart';
 import 'package:keyzavia/features/catalog/application/catalog_providers.dart';
 import 'package:keyzavia/features/catalog/data/catalog_repository.dart';
 import 'package:keyzavia/features/catalog/domain/catalog.dart';
+import 'package:keyzavia/features/content/application/content_providers.dart';
+import 'package:keyzavia/features/content/data/content_downloader.dart';
+import 'package:keyzavia/features/content/domain/downloaded_content.dart';
+import 'package:keyzavia/features/emoji/application/emoji_providers.dart';
+import 'package:keyzavia/features/emoji/domain/emoji_catalog.dart';
 import 'package:keyzavia/features/keyboard/application/keyboard_providers.dart';
 import 'package:keyzavia/features/keyboard/data/keyboard_files.dart';
+import 'package:keyzavia/features/keyboard/domain/keyboard_favorites.dart';
 import 'package:keyzavia/features/keyboard/domain/keyboard_settings.dart';
 import 'package:keyzavia/features/onboarding/application/onboarding_provider.dart';
 import 'package:keyzavia/features/themes/application/theme_providers.dart';
-import 'package:keyzavia/features/themes/data/theme_downloader.dart';
-import 'package:keyzavia/features/themes/domain/downloaded_theme.dart';
 import 'package:keyzavia/features/themes/domain/starter_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -31,6 +35,7 @@ class FakeKeyboardBridge implements KeyboardBridge {
   int settingsOpened = 0;
   int pickerShown = 0;
   int forgotten = 0;
+  final played = <String>[];
 
   @override
   Future<KeyboardStatus> status() async => current;
@@ -43,6 +48,15 @@ class FakeKeyboardBridge implements KeyboardBridge {
 
   @override
   Future<int> freeSpace() async => 1 << 30;
+
+  @override
+  Future<List<bool>> hasGlyphs(List<String> texts) async => [for (final _ in texts) true];
+
+  @override
+  Future<bool> playSound(String path) async {
+    played.add(path);
+    return true;
+  }
 
   @override
   Future<PlatformInfo> info() => throw UnimplementedError('provided by the harness');
@@ -63,6 +77,10 @@ class FakeKeyboardFiles extends KeyboardFiles {
 
   KeyboardSettings? saved;
   String? applied;
+  KeyboardFavorites favorites = const KeyboardFavorites();
+
+  /// Paths of the shared folder written by [install].
+  final installed = <String>[];
 
   @override
   Future<KeyboardSettings> readSettings(String deviceLanguage) async =>
@@ -75,10 +93,19 @@ class FakeKeyboardFiles extends KeyboardFiles {
   Future<void> applyStarter(StarterTheme theme) async => applied = theme.slug;
 
   @override
-  Future<void> applyDownloaded(DownloadedTheme theme) async => applied = theme.slug;
+  Future<void> applyDownloaded(DownloadedContent theme) async => applied = theme.slug;
 
   @override
   Future<void> resetTheme() async => applied = null;
+
+  @override
+  Future<KeyboardFavorites> readFavorites() async => favorites;
+
+  @override
+  Future<void> writeFavorites(KeyboardFavorites favorites) async => this.favorites = favorites;
+
+  @override
+  Future<void> install(String path, File source) async => installed.add(path);
 }
 
 /// The server: [server] is what it returns, null when the phone is offline.
@@ -108,50 +135,66 @@ class FakeCatalogImages extends CatalogImages {
 }
 
 /// Downloads succeed at once unless [failure] is set.
-class FakeThemeDownloader extends ThemeDownloader {
-  FakeThemeDownloader()
+class FakeContentDownloader extends ContentDownloader {
+  FakeContentDownloader()
     : super(
         backend: null,
-        root: Directory('unused'),
+        filesDirectory: 'unused',
         images: FakeCatalogImages(),
         freeSpace: () async => 0,
       );
 
-  final themes = <DownloadedTheme>[];
+  final items = <DownloadedContent>[];
   DownloadFailure? failure;
 
-  @override
-  Future<List<DownloadedTheme>> installed() async => [...themes];
+  List<DownloadedContent> of(ContentKind kind) => [...items.where((item) => item.kind == kind)];
 
   @override
-  Future<DownloadedTheme> download(
-    CatalogTheme theme, {
+  Future<List<DownloadedContent>> installed(ContentKind kind) async => of(kind);
+
+  @override
+  Future<DownloadedContent> download(
+    Downloadable item, {
     required void Function(double progress) onProgress,
   }) async {
     onProgress(0.5);
     if (failure case final failure?) throw failure;
-    final downloaded = DownloadedTheme(
-      id: theme.id,
-      slug: theme.slug,
-      name: theme.name,
-      version: theme.version,
-      files: const ['theme.json'],
+    final downloaded = DownloadedContent(
+      kind: item.kind,
+      id: item.id,
+      slug: item.slug,
+      name: item.name,
+      version: item is CatalogTheme ? item.version : 1,
+      files: [
+        switch (item.kind) {
+          ContentKind.theme => 'theme.json',
+          ContentKind.stickerPack => 'happy.png',
+          ContentKind.font => '${item.slug}.ttf',
+          ContentKind.sound => '${item.slug}.wav',
+        },
+      ],
       sizeBytes: 150 * 1024,
-      directory: Directory('unused/${theme.slug}'),
+      directory: Directory('unused/${item.slug}'),
     );
-    themes.add(downloaded);
+    items.add(downloaded);
     return downloaded;
   }
 
   @override
-  Future<void> delete(DownloadedTheme theme) async => themes.remove(theme);
+  Future<void> delete(DownloadedContent item) async => items.remove(item);
 }
+
+/// The real emoji files in English, read once.
+final _emojis = EmojiCatalog.parse(
+  File('${EmojiCatalog.folder}/emoji.txt').readAsStringSync(),
+  [File('${EmojiCatalog.folder}/en.txt').readAsStringSync()],
+);
 
 class AppHarness {
   final bridge = FakeKeyboardBridge();
   final files = FakeKeyboardFiles();
   final catalog = FakeCatalogRepository();
-  final downloader = FakeThemeDownloader();
+  final downloader = FakeContentDownloader();
   late final SharedPreferencesWithCache preferences;
 
   Future<void> init({bool onboardingDone = false}) async {
@@ -179,7 +222,8 @@ class AppHarness {
       keyboardFilesProvider.overrideWithValue(files),
       catalogRepositoryProvider.overrideWithValue(catalog),
       catalogImagesProvider.overrideWithValue(FakeCatalogImages()),
-      themeDownloaderProvider.overrideWithValue(downloader),
+      contentDownloaderProvider.overrideWithValue(downloader),
+      emojiCatalogProvider.overrideWithValue(AsyncData(_emojis)),
       // The real list, read here: assets loaded inside a widget test may never arrive.
       starterThemesProvider.overrideWithValue(
         AsyncData(

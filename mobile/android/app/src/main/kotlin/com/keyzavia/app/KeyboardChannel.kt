@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Paint
+import android.media.MediaPlayer
 import android.os.Build
 import android.os.StatFs
 import android.os.Vibrator
@@ -16,7 +18,8 @@ import io.flutter.plugin.common.MethodChannel
 
 /**
  * What the Flutter app needs from Android about its keyboard (lib/core/platform/keyboard_bridge.dart):
- * whether it is enabled and selected, the system screens to change that, the folders and free space.
+ * whether it is enabled and selected, the system screens to change that, the folders and free space,
+ * and a key sound played once in the Sounds screen.
  */
 class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCallHandler {
     private val inputMethods = activity.getSystemService(InputMethodManager::class.java)
@@ -42,16 +45,28 @@ class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCall
                 ),
             )
             "freeSpace" -> result.success(StatFs(activity.filesDir.path).availableBytes)
-            "forgetLearnedWords" -> {
-                val file = KeyboardStore.learnedWordsFileOf(activity)
-                result.success(!file.exists() || file.delete())
-            }
+            "playSound" -> result.success(play(call.argument<String>("path")!!))
+            // Emojis newer than the phone's font are not shown (same check as the keyboard).
+            "hasGlyphs" -> result.success(call.argument<List<String>>("texts")!!.map(Paint()::hasGlyph))
+            // What the keyboard learned from use: its words and the recent emojis.
+            "forgetLearnedWords" -> result.success(KeyboardStore.usageFilesOf(activity).all { !it.exists() || it.delete() })
             // Apache 2.0 notice and license text of the dictionaries, shown in the About screen.
             "dictionaryLicense" -> result.success(
                 activity.assets.open("keyboard/dictionaries/NOTICE.txt").bufferedReader().use { it.readText() },
             )
             else -> result.notImplemented()
         }
+    }
+
+    /** Plays a short file once at the media volume; false if Android cannot read it. */
+    private fun play(path: String): Boolean {
+        val player = MediaPlayer()
+        return runCatching {
+            player.setDataSource(path)
+            player.setOnCompletionListener { it.release() }
+            player.prepare()
+            player.start()
+        }.onFailure { player.release() }.isSuccess
     }
 
     private fun isEnabled() = inputMethods.enabledInputMethodList.any { it.packageName == activity.packageName }

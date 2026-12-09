@@ -12,7 +12,7 @@ tierces :
 | Orbitron | Police du catalogue (premium) | SIL Open Font License 1.1 | github.com/google/fonts (ofl/orbitron) | `assets/fonts/catalog/Orbitron-OFL.txt` |
 | Playfair Display | Police du catalogue (premium) | SIL Open Font License 1.1 | github.com/google/fonts (ofl/playfairdisplay) | `assets/fonts/catalog/PlayfairDisplay-OFL.txt` |
 | Pacifico | Police du catalogue (premium) et stickers « mots » | SIL Open Font License 1.1 | github.com/google/fonts (ofl/pacifico) | `assets/fonts/catalog/Pacifico-OFL.txt` |
-
+| Données emoji (liste, catégories, noms et mots-clés fr/en/it) | Panneau emoji de l'app et du clavier | Unicode License v3 | `emoji-test.txt` d'Unicode 17.0 et annotations CLDR 49, versions figées dans `infrastructure/scripts/emoji/build-emoji.mjs` | `mobile/assets/emoji/LICENSE.txt` |
 | Dictionnaires anglais, français, italien | Suggestions et correction du clavier (sur l'appareil) | Apache License 2.0 | AOSP LatinIME `dictionaries/*.combined.gz`, commit figé dans `infrastructure/scripts/dictionaries/build-dictionaries.mjs` | `mobile/android/keyboard/src/main/assets/keyboard/dictionaries/NOTICE.txt` |
 
 Les dictionnaires sont convertis (mot, fréquence) par `npm run dictionaries` : chaque fichier
@@ -34,7 +34,8 @@ l'écran « À propos » de l'application (`showLicensePage`).
 
 Écran « Profil › À propos › Licences open source » (fait en Inc-4) : Flutter y liste seul les
 packages Dart et le moteur Flutter. `mobile/lib/features/about/licenses.dart` y ajoute ce qu'il ne
-voit pas : Inter et Plus Jakarta Sans (texte OFL), les dictionnaires du clavier (avis et licence
-Apache 2.0 lus dans l'APK) et les bibliothèques Android du clavier (AndroidX Core, AndroidX
-CustomView, Kotlin Standard Library). Les polices du catalogue y seront ajoutées avec leur
-téléchargement (Inc-6).
+voit pas : Inter et Plus Jakarta Sans, les polices du catalogue Comfortaa, Orbitron, Playfair
+Display et Pacifico (texte OFL, copié dans `mobile/assets/fonts/`), les données emoji (licence
+Unicode), les dictionnaires du clavier (avis et licence Apache 2.0 lus dans l'APK) et les
+bibliothèques Android du clavier (AndroidX Core, AndroidX CustomView, Kotlin Standard Library).
+Les emojis eux-mêmes sont dessinés par la police du téléphone : aucune image d'emoji n'est livrée.

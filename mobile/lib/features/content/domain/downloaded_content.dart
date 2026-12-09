@@ -2,10 +2,12 @@ import 'dart:io';
 
 import '../../catalog/domain/catalog.dart';
 
-/// A catalog theme saved on the phone, usable offline. Its folder holds `theme.json` (the
-/// configuration the keyboard reads), the files it refers to, `thumbnail.png` and [manifest].
-class DownloadedTheme {
-  const DownloadedTheme({
+/// A catalog item saved on the phone, usable offline. Its folder holds its files, its picture
+/// (`thumbnail.png`, if any) and [manifest]. A theme also has `theme.json`, the configuration the
+/// keyboard reads.
+class DownloadedContent {
+  const DownloadedContent({
+    required this.kind,
     required this.id,
     required this.slug,
     required this.name,
@@ -15,8 +17,13 @@ class DownloadedTheme {
     required this.directory,
   });
 
-  factory DownloadedTheme.fromJson(Map<String, Object?> json, Directory directory) =>
-      DownloadedTheme(
+  factory DownloadedContent.fromJson(Map<String, Object?> json, Directory directory) =>
+      DownloadedContent(
+        // Copies made before Inc-6 were all themes.
+        kind: ContentKind.values.firstWhere(
+          (kind) => kind.wire == json['kind'],
+          orElse: () => ContentKind.theme,
+        ),
         id: json['id']! as String,
         slug: json['slug']! as String,
         name: LocalizedText.fromJson(json['name']),
@@ -29,13 +36,15 @@ class DownloadedTheme {
   /// Written last: a folder without it is an unfinished download.
   static const manifest = 'package.json';
 
+  final ContentKind kind;
   final String id;
   final String slug;
   final LocalizedText name;
   final int version;
 
-  /// What the keyboard needs, relative to [directory]: `theme.json`, the background, and
-  /// `sounds/<id>.wav` or `fonts/<slug>.ttf` (contract in docs/keyboard.md).
+  /// Relative to [directory]. A theme: `theme.json`, the background, `sounds/<id>.wav` and
+  /// `fonts/<slug>.ttf`; a sticker pack: `<sticker>.png`; a font or a sound: its single file
+  /// (contract in docs/keyboard.md).
   final List<String> files;
   final int sizeBytes;
   final Directory directory;
@@ -43,6 +52,7 @@ class DownloadedTheme {
   File get thumbnail => File('${directory.path}/thumbnail.png');
 
   Map<String, Object?> toJson() => {
+    'kind': kind.wire,
     'id': id,
     'slug': slug,
     'name': name.values,
@@ -52,19 +62,19 @@ class DownloadedTheme {
   };
 }
 
-/// Why a theme could not be downloaded; each case has its own message.
+/// Why an item could not be downloaded; each case has its own message.
 sealed class DownloadFailure implements Exception {
   const DownloadFailure();
 }
 
-/// Premium theme without Keyzavia Plus or a purchase.
+/// Premium item without Keyzavia Plus or a purchase.
 class EntitlementRequired extends DownloadFailure {
   const EntitlementRequired();
 }
 
 /// Withdrawn from the catalog since the list was loaded.
-class ThemeUnavailable extends DownloadFailure {
-  const ThemeUnavailable();
+class ContentUnavailable extends DownloadFailure {
+  const ContentUnavailable();
 }
 
 class NotEnoughSpace extends DownloadFailure {

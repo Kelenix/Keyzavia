@@ -60,640 +60,640 @@
     "bucket": "catalog",
     "path": "themes/black-marble/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "d7f35ab3bda8bff7d7b7f2de4e629ebda8cd316ce7e9367e3cfbe75924a2ca07",
-    "size": 391208
+    "sha256": "624a15d272b8c4b798e74971a4116b0e079da267d283df37039e3bb08554bc04",
+    "size": 393255
   },
   {
     "file": "assets/themes/black-marble/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/black-marble/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "5712bb9c26be04703c6d7eb95d8ff66a095e81f3a6e1fa383801c543ba66b335",
-    "size": 159631
+    "sha256": "8a51b8a2f08cbe34d1aa55872bce79e16c6eeee5a1cc81d593475c56ce49d8ff",
+    "size": 159681
   },
   {
     "file": "assets/themes/bogolan-earth/preview.png",
     "bucket": "catalog",
     "path": "themes/bogolan-earth/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "c7661295b248b221a5f9dd0a24decc71df2e11af9c70f05f4b4490170a8e3681",
-    "size": 78013
+    "sha256": "457df6a8536a788385158be188a6f120a68f531243a23a798b15fc2aa6aaf6ff",
+    "size": 78178
   },
   {
     "file": "assets/themes/bogolan-earth/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/bogolan-earth/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "387a7cdea3edc8d12fe1eb695e4930142029c7d8d5e133648b731815cb8951ad",
-    "size": 38126
+    "sha256": "8775317a4a43e60d132e98e2210a01dec925df6441477c7d8f40661f1beb42d6",
+    "size": 37387
   },
   {
     "file": "assets/themes/bubble-tea/preview.png",
     "bucket": "catalog",
     "path": "themes/bubble-tea/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "50d25e4143b09b81de73af2f7580883e6eec372a02e99875e2ce150bbd88cf13",
-    "size": 113761
+    "sha256": "4ab4ec9c2ac0083fa2110f57c37530506c6fdab33a70360e339d3b33073aeec5",
+    "size": 115718
   },
   {
     "file": "assets/themes/bubble-tea/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/bubble-tea/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "66dbaf5683b78fbd12b4e3e35d3379eb67c5e633139a99ee4c80d05bdf64492e",
-    "size": 55852
+    "sha256": "c703da0268d18102d6722e03e7b1b50a8df49430d3b7b540ed799f5797893fac",
+    "size": 56786
   },
   {
     "file": "assets/themes/champagne/preview.png",
     "bucket": "catalog",
     "path": "themes/champagne/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "941611f42f695263426b70d74de84f5ef810af16a51ec37f78202c9819b2f6ca",
-    "size": 150519
+    "sha256": "092154f68aaff068b3d949ac26ffee2e04c1e62238ce07cd840966ac352f88df",
+    "size": 151462
   },
   {
     "file": "assets/themes/champagne/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/champagne/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "e0ffb46c93f769142f6e08c87d7a031f490de80e220c149b358cae77e732064d",
-    "size": 77010
+    "sha256": "4a125a475fab6a38cca4c827fd37e60381e59dd89bacb0b316b570ee709fa7ca",
+    "size": 77738
   },
   {
     "file": "assets/themes/cherry-kiss/preview.png",
     "bucket": "catalog",
     "path": "themes/cherry-kiss/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "83997184239239a3e1820ebce0619540d8b5ed0b5a346c2606352f30b160632f",
-    "size": 280022
+    "sha256": "d4bbaf3cb5048b7f47afe88d4cbfcd011b51e1e89313227e9259636066b2cc3f",
+    "size": 284157
   },
   {
     "file": "assets/themes/cherry-kiss/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/cherry-kiss/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "131ffac68555dc54ab774e4c2205f029c9331b2fa190afff53d25f1d97ce9f33",
-    "size": 122494
+    "sha256": "456a7b4f8924a7434623682c4eb3f100f190c448f3e8737892ede243ac742b78",
+    "size": 124271
   },
   {
     "file": "assets/themes/christmas-night/preview.png",
     "bucket": "catalog",
     "path": "themes/christmas-night/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "68fdfb574b0070e7ba99c92b3ef00ac3573a278dc7dc69a25f76c479b896c840",
-    "size": 142351
+    "sha256": "b211f2befe7a8ac9f0c9c47e39d5352abb47593cf95aa64138db3c34e0829d60",
+    "size": 142519
   },
   {
     "file": "assets/themes/christmas-night/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/christmas-night/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "78c3fc2d6a140a979ba34984c64a857724347acf8b639ffd5fc1092ccca67b41",
-    "size": 71255
+    "sha256": "c00a0d1eabc7b4a97f9c00d8523e927a223d280856bc0537d816a7f3546c5232",
+    "size": 71175
   },
   {
     "file": "assets/themes/circuit-board/preview.png",
     "bucket": "catalog",
     "path": "themes/circuit-board/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "d8189f5f49fc2067c4f11f6656800a3834604dd37d279ed3c8c4b59440983457",
-    "size": 114875
+    "sha256": "587c61c242096a9533216f58de976a04e0d36eb0fbc38986b677c8a5c40c3281",
+    "size": 115557
   },
   {
     "file": "assets/themes/circuit-board/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/circuit-board/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "a17ae88125114065f1222da67c905c5076a26b51fa4cb58876b59fdaab24fe95",
-    "size": 60030
+    "sha256": "f11da5eeab0c781f1bac98f3e814be150462466144b273b1887ef024662e0867",
+    "size": 59769
   },
   {
     "file": "assets/themes/cyber-arena/preview.png",
     "bucket": "catalog",
     "path": "themes/cyber-arena/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "5012c3f7eca84e2521bf248a734b5462987727f72fb2edc41ac886865d962021",
-    "size": 254043
+    "sha256": "a192f448fcfe062628ab558110ecf18ea31fd353ef9a796523d3d83eb5b55b16",
+    "size": 255292
   },
   {
     "file": "assets/themes/cyber-arena/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/cyber-arena/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "1e198eb57a88dd91b9a13d75a14f3cc1667a3abb73744125140fccf7d91c71ef",
-    "size": 107035
+    "sha256": "9a7156f688b82c065b382b700c3707444b900a296f288efd4726cc96465195dc",
+    "size": 107311
   },
   {
     "file": "assets/themes/electric-wave/preview.png",
     "bucket": "catalog",
     "path": "themes/electric-wave/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "6a1840c7288d0ea36b46f1626edec517072c2eee2b721dfa199fc89f2b1968d3",
-    "size": 418364
+    "sha256": "a5a00983f8aa13fee622fc421dc6aff6ba7cc91f04fbb9aab75dc186f087bb41",
+    "size": 415673
   },
   {
     "file": "assets/themes/electric-wave/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/electric-wave/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "3f8d139c0940e4dbc2ea97420bb99ce29718f8b50a396df6b1f36e796539b57a",
-    "size": 172197
+    "sha256": "dafa93eb3b4793804640e50c3a288b082211b4bcb9ec2c1d3b85007d572e8506",
+    "size": 171222
   },
   {
     "file": "assets/themes/fluid-waves/preview.png",
     "bucket": "catalog",
     "path": "themes/fluid-waves/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "dc005e8c6b028eb6ad13aae3a63f2b76206a3641a1f33fe688700599b565db14",
-    "size": 91765
+    "sha256": "a8fa4e4bf198545a61566ac4d3eb785c7a77626788723fcb21ccf43139da65cf",
+    "size": 92773
   },
   {
     "file": "assets/themes/fluid-waves/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/fluid-waves/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "ae3ef7bb642d9a0d59b51811b09b0d28b91d42ec83308e71e6efcd9e5327a9a4",
-    "size": 47568
+    "sha256": "e94b2adaf9ee3bffe59b5e5ff26df3b42bf5a05ef7e7b2b899b50834500a71d2",
+    "size": 48023
   },
   {
     "file": "assets/themes/graphite/preview.png",
     "bucket": "catalog",
     "path": "themes/graphite/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "798706dbc9bdb7e753c059cf31ece36dd6e695d3fa3920b954fa51052f836133",
-    "size": 54385
+    "sha256": "1ffa1a417bb235c7fec11f3c4c96d9ac4fdced54b3978c9d551197a2d0671d73",
+    "size": 54535
   },
   {
     "file": "assets/themes/graphite/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/graphite/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "2261f0acd2808ff5a052ac33a773482a15471f94b9545a729169553d55666080",
-    "size": 21890
+    "sha256": "dbb740624affc850571f0fcb2c9961cc54369461ea2cd0e8ebe4eb875730d4fe",
+    "size": 21356
   },
   {
     "file": "assets/themes/halloween-party/preview.png",
     "bucket": "catalog",
     "path": "themes/halloween-party/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "e29e354c01d711b79eafa8299c1eab9b31f9f72a9cb888f0aef8efe57fffb427",
-    "size": 105432
+    "sha256": "244583ce62e318eb009c897a4966e2cbf6cad3e7d839cfb7d9c1c2904c9acc15",
+    "size": 107225
   },
   {
     "file": "assets/themes/halloween-party/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/halloween-party/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "b6d35bd79d10b8c79b14b7f2100dd30365573af4fdf597c259069a9524cb15c0",
-    "size": 54172
+    "sha256": "d1a3acdd10dd8e51c3980af71a61c9320eba1a36764975f4c91b90cfe6628268",
+    "size": 54717
   },
   {
     "file": "assets/themes/hex-arena/preview.png",
     "bucket": "catalog",
     "path": "themes/hex-arena/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "7dd5c6dc98bb7ea9ba740f0ee5ba0749569109b4b4d8b23e89570c488d4f3419",
-    "size": 157805
+    "sha256": "739b0a20af695ad83a822e2cc2740298cd15bb1a53532948f4821a80b7c4353a",
+    "size": 158537
   },
   {
     "file": "assets/themes/hex-arena/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/hex-arena/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "6392e664b9b2ac75927d0510a70596f035e13c31e99ce7a55da70360534a6c87",
-    "size": 95327
+    "sha256": "0e8ff08d4266c1336ad5f3b30720ba03490c3e188e92d914357222d36ade499e",
+    "size": 96615
   },
   {
     "file": "assets/themes/imperial-gold/preview.png",
     "bucket": "catalog",
     "path": "themes/imperial-gold/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "f8ec4bdc13cd6d8204cbc1c14ce28b29799110f8d145e47a711be08a13ac7c61",
-    "size": 231302
+    "sha256": "39f490ba5a4df589c8b618fe6238f3c0516e96d772c45d004f886c75209b89ec",
+    "size": 229797
   },
   {
     "file": "assets/themes/imperial-gold/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/imperial-gold/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "cf8cd5c0d7de01610798cec84a8ab0f3081af19048164c65a072c7e602a4acdd",
-    "size": 120128
+    "sha256": "eacf75d448df0c9794694095e421b21cb5b1caef73ec61da52a250a08eabeda9",
+    "size": 117058
   },
   {
     "file": "assets/themes/kawaii-stars/preview.png",
     "bucket": "catalog",
     "path": "themes/kawaii-stars/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "f827902cd8112e930fb2b0f94617cb9a8d6e220f12a18a361d834efab13acc5e",
-    "size": 113851
+    "sha256": "d79a1cb1ec7cc8bffbea43b4b508e063311b4fb350792f8b48b76926642286ba",
+    "size": 114707
   },
   {
     "file": "assets/themes/kawaii-stars/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/kawaii-stars/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "9ec95a564e2f7c163efff846c8944d9d6011353775616d415812682bf68eca48",
-    "size": 57922
+    "sha256": "f07919e8693ad77d06e8f15d3cd699aede81ad8843d2aaef8253f3f129be27c8",
+    "size": 58396
   },
   {
     "file": "assets/themes/kente-royal/preview.png",
     "bucket": "catalog",
     "path": "themes/kente-royal/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "a64691bd40863f2dd4df8f94f43f664245c6b3e00e49e7c8ee7ca8dc1420edeb",
-    "size": 126324
+    "sha256": "b52206c668cf56761ca54b35895a44a06ede52b8c68e9e4dc2093d317ffc084d",
+    "size": 126870
   },
   {
     "file": "assets/themes/kente-royal/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/kente-royal/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "3c3d74bc1b8c27ccc2e3a609361187a866e8d69f33c0bdbcae1c37eb4f95c689",
-    "size": 67219
+    "sha256": "b9de3285e3960f017d0055a8eaa31a21f2f36920c58b36d7bf24f5d59866d734",
+    "size": 68739
   },
   {
     "file": "assets/themes/match-ball/preview.png",
     "bucket": "catalog",
     "path": "themes/match-ball/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "ba1a8e377b0e221cb0ae7fe53f2a463ea23809e6452f4c5e36e10a5f6e8358be",
-    "size": 131413
+    "sha256": "ebc694cfda28507eb8afa95714a9b1d0bdc825c9970da7f560772d433e45ae61",
+    "size": 129346
   },
   {
     "file": "assets/themes/match-ball/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/match-ball/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "bec22ffe0df8fad4364b33ccf7f106aa970aca84dcc1c24d2cdb339d124abc6e",
-    "size": 69501
+    "sha256": "1b832d9db840728d55d3ce326d91e7c57c55c806262c9b7d0b7327afb6eb1c07",
+    "size": 68308
   },
   {
     "file": "assets/themes/memphis-party/preview.png",
     "bucket": "catalog",
     "path": "themes/memphis-party/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "f6422c6eaabd3681bc355ced16d79e1b94e0f654a3d972dbad3de5d9cbb0a861",
-    "size": 114629
+    "sha256": "fccfbaea29bdc219d3bbeef73fe6226e63ee6b7bef2609235813edbceebfe9a4",
+    "size": 113916
   },
   {
     "file": "assets/themes/memphis-party/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/memphis-party/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "931cf9e17411984fbd4fd7b3eae3e8882310618d465c72d2176bc730d566f7e5",
-    "size": 58305
+    "sha256": "554ac42632f60e058d427cf6b8d099c3b4cbf5ac27040e6c9ce68207d2b2c118",
+    "size": 57684
   },
   {
     "file": "assets/themes/mountain-mist/preview.png",
     "bucket": "catalog",
     "path": "themes/mountain-mist/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "2641711818daf28f322d9679c4e41dd09db1e1e78d27ccee3943e886b67bca12",
-    "size": 103919
+    "sha256": "19d2776df7dc52a9460b44908b067249d6f1a93e5c2ea387a816e228f9479f72",
+    "size": 104538
   },
   {
     "file": "assets/themes/mountain-mist/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/mountain-mist/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "b68027f6f28a64e76b34d1034d2a3525cd254196798045e28f1c94d602e0bd3c",
-    "size": 55061
+    "sha256": "ff2625d8f97ef71244b1cb0887660330ec80d00eca854d1d9cb5da30a5214f20",
+    "size": 54666
   },
   {
     "file": "assets/themes/neon-night/preview.png",
     "bucket": "catalog",
     "path": "themes/neon-night/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "d5dd848a3a375c49d151359e8c267ff42da2ad7b09457eca4a5be0b72b268b69",
-    "size": 381290
+    "sha256": "34f160800b4c75eb578cf9031012a62fa24e96cbd607156bbf9c7cf4c369c8ce",
+    "size": 384412
   },
   {
     "file": "assets/themes/neon-night/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/neon-night/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "5947c6443df4f710a7e81d46f531828399b8d611cc1b7d888f86f7adeea60f5f",
-    "size": 171420
+    "sha256": "c8d037e66f531882172b24c695476d096d79871964f08b2cc9278d2ddccb6683",
+    "size": 172820
   },
   {
     "file": "assets/themes/neon-pulse/preview.png",
     "bucket": "catalog",
     "path": "themes/neon-pulse/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "3caacfecfe5dbce10469149c900b156e7d9a901f883b4246773e46f8d6ad435c",
-    "size": 612960
+    "sha256": "725cf9f0688c9fe5b2427c887f3fa2dd8ab3c9c5842a7e52450179af81f311e0",
+    "size": 612754
   },
   {
     "file": "assets/themes/neon-pulse/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/neon-pulse/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "d15633abc3ac796c99d5e4424e6397ac94e9becee41c1df8a9a145bb87a19736",
-    "size": 256350
+    "sha256": "f4476a3a903ef841bdb6938586e6710fc9084f3b29039ca1713158b6ac2f9ca9",
+    "size": 256020
   },
   {
     "file": "assets/themes/pastel-clouds/preview.png",
     "bucket": "catalog",
     "path": "themes/pastel-clouds/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "8f30735fc73d4719a7caef83111b7f7ebcc1d5e438d3cdac585511b4142794ce",
-    "size": 103787
+    "sha256": "359e62f2338539b0a61ea326d62a0883ad665e9c9a16bd243a33b4520726ceb3",
+    "size": 105475
   },
   {
     "file": "assets/themes/pastel-clouds/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/pastel-clouds/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "3fc3539911dc8257a80caa836fdb955ad34af0b80cc2bb2a9a1acfb153d2c67b",
-    "size": 51280
+    "sha256": "800e647ec1b313172d81d134adb6b1c887b4a878f75620ae34c086dae08aa6b0",
+    "size": 51811
   },
   {
     "file": "assets/themes/paw-prints/preview.png",
     "bucket": "catalog",
     "path": "themes/paw-prints/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "3833f8619a8a3b4fb0d5e7e9fcf63ff11f3a409eef0c7205ff11c5f421777ea7",
-    "size": 124227
+    "sha256": "890ab65aa0412f9bafd106457bc7a0d6a8577da73d3d074d366c577a2399bb95",
+    "size": 125231
   },
   {
     "file": "assets/themes/paw-prints/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/paw-prints/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "fc449370957546d9d2abe808db0c356ef71cee9126c64fb421a1d3b1976853dc",
-    "size": 61941
+    "sha256": "c7cd7ab7db520dc54749051a0625b4f8a45ec1fa83e1cbc63dbe563558d6bd34",
+    "size": 61893
   },
   {
     "file": "assets/themes/pitch-day/preview.png",
     "bucket": "catalog",
     "path": "themes/pitch-day/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "02da8f1d529a759cbc70d507b7fe936b07925a3e2e2cd1b32b711137cfcea47d",
-    "size": 90861
+    "sha256": "538802d5ea73e37dd8e7a71c625c775253e72c93b4ba6354e2345b89b32eb778",
+    "size": 91377
   },
   {
     "file": "assets/themes/pitch-day/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/pitch-day/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "c5a6884496c9003a3d7cba1ea36d3e463435d99f15c13f85b7a74c42df845a98",
-    "size": 41958
+    "sha256": "0f701e9e3b055c07247b61babe479d6d07ab52843d6a6c84b1d8286e0f8ef7b6",
+    "size": 43096
   },
   {
     "file": "assets/themes/pixel-quest/preview.png",
     "bucket": "catalog",
     "path": "themes/pixel-quest/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "dc5cce9c52bac80f73535e371e79eb3414bbcd179ffcff95e7b58d490edf7435",
-    "size": 72589
+    "sha256": "46af22d9ce669893e4696d37843aa84b86bfcf91f0f9142b7a665bc6cb57a391",
+    "size": 71807
   },
   {
     "file": "assets/themes/pixel-quest/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/pixel-quest/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "ab158ca629440f6dcfe7a368ee3d6d5b35b1477725213ffef272bc8b016bf194",
-    "size": 36435
+    "sha256": "66f1c14dc78643f739fab34d145e31e38cdce788dfce197b64de7178b4fcd2ef",
+    "size": 36130
   },
   {
     "file": "assets/themes/pure-white/preview.png",
     "bucket": "catalog",
     "path": "themes/pure-white/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "19dc56ae7d66258775932b0949c028b218d2943c8e18bbafe86d0372c4478244",
-    "size": 67397
+    "sha256": "7717c68bb99aa443e19e88c10f2a3b03c365e899b1b1df3c7cd506324f7737dd",
+    "size": 68011
   },
   {
     "file": "assets/themes/pure-white/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/pure-white/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "3128c4a2c521c46b0c7a5ea1b805dfe7af78233223cedaf41a0522e6e3ef7e02",
-    "size": 30639
+    "sha256": "5bddb1a91d736efb058ec52f38cef838480cfe834b2f90da270526f29f04f3e9",
+    "size": 30733
   },
   {
     "file": "assets/themes/ramadan-lanterns/preview.png",
     "bucket": "catalog",
     "path": "themes/ramadan-lanterns/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "ee5f565a2df389dfc732399af80c7c9b9be72a7f14b8dd2a95726c18ec4f1750",
-    "size": 180536
+    "sha256": "07950b8c2cc4e75dc01bbd5a811a533b13fbc93eb7119558d34dc76a5a98cd88",
+    "size": 182245
   },
   {
     "file": "assets/themes/ramadan-lanterns/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/ramadan-lanterns/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "1cab9d9d5c3776c44fc9877ce32476b82dfabe276de5b865068cc62baeb93132",
-    "size": 80058
+    "sha256": "58ee9c733a5f1b507f0204eb6594f8f53178cdb83554e9698616c96fb2055162",
+    "size": 79946
   },
   {
     "file": "assets/themes/rose-velvet/preview.png",
     "bucket": "catalog",
     "path": "themes/rose-velvet/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "b1bc97f85fca86765d17f5f03f95820e177a2de485ede66256ff9a1ee86fc1e5",
-    "size": 213793
+    "sha256": "371e09f097e0fb5cecf37ac42d0e729d98bfedf6db9816dfc5a22636a314f65f",
+    "size": 216151
   },
   {
     "file": "assets/themes/rose-velvet/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/rose-velvet/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "0fd2e5cc2d62b857ccd6c942f0648564409d9e99f84585384696a75b292098cd",
-    "size": 108652
+    "sha256": "0fe0a66d4ac793a030d4479889d415cb16ecd7b1a539d6fd176a196eacdbeeb7",
+    "size": 108903
   },
   {
     "file": "assets/themes/sakura-breeze/preview.png",
     "bucket": "catalog",
     "path": "themes/sakura-breeze/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "c22b4c731e3e7f2a573e3fc5bede94d8bb2f5a48c94efc69b974789a30266d79",
-    "size": 99051
+    "sha256": "4c1106b5311ad94c7ae7e251e92d9d50f47ae41c016ada2a8d8fc10270d907f9",
+    "size": 99401
   },
   {
     "file": "assets/themes/sakura-breeze/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/sakura-breeze/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "c25de237026e6aff4bf3eeb527371052d4d484b6f096ecd2f74289f486f3bdb7",
-    "size": 48342
+    "sha256": "b576d85601077fbc803d4b4c45eb37002510ccca5380e81ff396dce697617996",
+    "size": 48247
   },
   {
     "file": "assets/themes/sakura-twilight/preview.png",
     "bucket": "catalog",
     "path": "themes/sakura-twilight/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "cbb69054f602e4614e4db11dbc7636a1d92616d55c4f714ba23b8a5bf67c7d79",
-    "size": 199338
+    "sha256": "2bee076bddc80d1e1564bd12379725c3eb4b0ec2c59e5e1d0abea7c15c0d4315",
+    "size": 201346
   },
   {
     "file": "assets/themes/sakura-twilight/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/sakura-twilight/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "f2aa06bf628bd71c76167aef5dd96f01eb0f1cb4de832630d55c4049fb65cb6b",
-    "size": 96824
+    "sha256": "4f4ca9cdba6d937017c78a8e0ee7d3f04e6aaed997d4adb9936c844457d13d73",
+    "size": 98466
   },
   {
     "file": "assets/themes/savanna-dusk/preview.png",
     "bucket": "catalog",
     "path": "themes/savanna-dusk/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "1bea46c3f5936583e5e91601bfdd1069ef698981ab5879e4973c0dccb1f44751",
-    "size": 86572
+    "sha256": "67506ecf53bbee983d6ab2f96d2bda04633a5de2278c0003d4c968fc912425ff",
+    "size": 87946
   },
   {
     "file": "assets/themes/savanna-dusk/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/savanna-dusk/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "0946b780af51edd4ab941e0520d4e587b923679963197fd10b8778b642de7fdb",
-    "size": 46581
+    "sha256": "d68c0f5d68bf901ba253a4b67bf1f7e2f6826e45fc08de00e7472ed14f9e0ff9",
+    "size": 46991
   },
   {
     "file": "assets/themes/sky-dreams/preview.png",
     "bucket": "catalog",
     "path": "themes/sky-dreams/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "7dcef47c45bfb6880226b61bab3076f10a7baadfd2b0ad987c55a6fa0af17cb7",
-    "size": 209852
+    "sha256": "fe50f16d06786f0ef2daa569aa33e2083db3dc7a85b92dcfbbb025a6c9c14164",
+    "size": 212319
   },
   {
     "file": "assets/themes/sky-dreams/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/sky-dreams/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "62c2f7653fdcfe2262e9d0dbc60d96ff0a30ffbdace64f9462c621a5233178de",
-    "size": 89238
+    "sha256": "6b824665e2f4b14ce0d04b76672996aa4e73fee99db5de8d3167860898c68584",
+    "size": 91123
   },
   {
     "file": "assets/themes/snowy-day/preview.png",
     "bucket": "catalog",
     "path": "themes/snowy-day/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "77d81c16cbb438bade19e4a0c43189132367dc32e33e488a7f87c4b3c83120a6",
-    "size": 146786
+    "sha256": "486d5505e20f55fa2ed7bea8e76ca41c2a625ace29c62b61bb94dfb71e6d42f3",
+    "size": 148343
   },
   {
     "file": "assets/themes/snowy-day/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/snowy-day/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "7ce4ecd9c01715d881df1d8453d7bf026e8b050c05ea7866e5c6784d38c5e6ce",
-    "size": 71262
+    "sha256": "05f3f2cee44c6df45dec9d68977a6a111cdf618ef4da24bf6551b18ef7724322",
+    "size": 71304
   },
   {
     "file": "assets/themes/stadium-lights/preview.png",
     "bucket": "catalog",
     "path": "themes/stadium-lights/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "f82691ff0fe96169447546b951f714f6c749612360088fb1020a30a4d1783819",
-    "size": 151996
+    "sha256": "38cae8894eccba7cc9524b3ae29595d2dbffae7fbfc18c4f733d0988e8d27328",
+    "size": 153573
   },
   {
     "file": "assets/themes/stadium-lights/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/stadium-lights/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "405ecbda3c1f9841af5ad7ad702df3ed2d9c188e9f289ee6830b5fb4b9a06331",
-    "size": 82731
+    "sha256": "f5a66d8a2e43089742c5c189e96a3e8a5287e37518e19ad63b5ce54d5af4e36a",
+    "size": 83982
   },
   {
     "file": "assets/themes/sweet-hearts/preview.png",
     "bucket": "catalog",
     "path": "themes/sweet-hearts/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "86d8e83eb5152c1caaac6e6ae22a28a4e6408711a48da55c50d901992422a6ff",
-    "size": 128610
+    "sha256": "f233a24b27df52207e6b2bb86cf1cf37e236d99d9e4ce9b69c122dc076789321",
+    "size": 130779
   },
   {
     "file": "assets/themes/sweet-hearts/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/sweet-hearts/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "ad4636f131a64d015588b31823ffa95e3fc102f1769634728029883ff16661af",
-    "size": 65266
+    "sha256": "62786c8cec0923823336851262a2def3f43cc017d3dbfe768e186207d4d0f1a2",
+    "size": 66169
   },
   {
     "file": "assets/themes/thin-lines/preview.png",
     "bucket": "catalog",
     "path": "themes/thin-lines/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "109f8b1a85d757649c73c09819c582812898b7a102735853ff1d54a138390b56",
-    "size": 58781
+    "sha256": "706506c5deb99de39af24515db94ed678237ec7f9406151fc57517c286f4a375",
+    "size": 59468
   },
   {
     "file": "assets/themes/thin-lines/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/thin-lines/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "03cea9fdcb394a0dd00c548bb88e4ec5afb2f95def40ca61787eb4a54a1b1ba9",
-    "size": 27116
+    "sha256": "9c4fbc40a95b0bc383343f0415a4acded7735c69c6cea0f6f5a045df04adcd2c",
+    "size": 27630
   },
   {
     "file": "assets/themes/tropical-leaves/preview.png",
     "bucket": "catalog",
     "path": "themes/tropical-leaves/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "52fed989c786a2074466510efce023e218277473e961861846908d414172b0b3",
-    "size": 167677
+    "sha256": "cec865c68fdb2509765ff753618942a2799590bd1b05554c2dab50fa01f64841",
+    "size": 168601
   },
   {
     "file": "assets/themes/tropical-leaves/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/tropical-leaves/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "9f7eebf80076c40f749586f3d0762a768d4a9be23d436de933557ac729cd6469",
-    "size": 92815
+    "sha256": "9958f48e721919da4c529b6df1a9c981c2c19155974973ab13792a54fa07fc08",
+    "size": 93059
   },
   {
     "file": "assets/themes/wax-sunrise/preview.png",
     "bucket": "catalog",
     "path": "themes/wax-sunrise/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "ef70466498578efeac86103e438f32522872443639446a5afbaff15d1e6c9c8e",
-    "size": 136534
+    "sha256": "d9b4cb723b431989bf0834de189b37f113677aa77be53f417282773f7c2a22d2",
+    "size": 136806
   },
   {
     "file": "assets/themes/wax-sunrise/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/wax-sunrise/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "ed148c3bc7f186238ea25956e0f4f5e296f4e2215140ca114b37f96ee31a9810",
-    "size": 73848
+    "sha256": "7312510148ae3711de97f6498d4aa3f88e310e40309d103e1159fe04aeb4a86f",
+    "size": 73412
   },
   {
     "file": "assets/themes/wild-flowers/preview.png",
     "bucket": "catalog",
     "path": "themes/wild-flowers/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "985a4f7a5933425d2141633673f92d07096d01d49e15ba0ece111a56796c5f34",
-    "size": 125967
+    "sha256": "72f547187926eded2dd48f4d9b403bf9ab4fc8c591d96e8ed4ff7f6fba89981f",
+    "size": 126322
   },
   {
     "file": "assets/themes/wild-flowers/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/wild-flowers/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "c1d80240cd4feced9821c3b5a8cfe7fbe6e46eb23c9a15016f7a63c2b9231e5c",
-    "size": 66728
+    "sha256": "1024920412c8955fc87efdf95cf2145c5e182b1af994854ded1dd0d3022d9315",
+    "size": 66373
   },
   {
     "file": "assets/themes/wild-spots/preview.png",
     "bucket": "catalog",
     "path": "themes/wild-spots/v1/preview.png",
     "contentType": "image/png",
-    "sha256": "d8be0a8ab4917bafc272e86010cfbdbd188c5caf5015ca2991bf540485a6bee8",
-    "size": 185943
+    "sha256": "a3341ac1ddef9db55ca4acedfbdd3bc926495e3676980d4d6e020c320cab4604",
+    "size": 187689
   },
   {
     "file": "assets/themes/wild-spots/thumbnail.png",
     "bucket": "catalog",
     "path": "themes/wild-spots/v1/thumbnail.png",
     "contentType": "image/png",
-    "sha256": "cb1e69e54b1ce76a5c01dcb8925293e86bda94566de1c456a7f413ef3e723176",
-    "size": 102009
+    "sha256": "adbe2a2fe3980b6af6213be927188a16fd8fd8047e78c063243638112b5e8805",
+    "size": 102466
   },
   {
     "file": "assets/fonts/catalog/Comfortaa-Variable.ttf",

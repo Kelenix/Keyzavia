@@ -23,10 +23,13 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-enum class Icon { SHIFT, SHIFT_ON, CAPS_LOCK, DELETE, NEWLINE, GO, SEARCH, SEND, NEXT, PREVIOUS, DONE, THEMES, SETTINGS }
+enum class Icon { SHIFT, SHIFT_ON, CAPS_LOCK, DELETE, NEWLINE, GO, SEARCH, SEND, NEXT, PREVIOUS, DONE, THEMES, SETTINGS, CLOSE, INFO, EMOJI, STICKER, BACK }
 
 /** One cell of the suggestion strip: [label] is shown, [value] is typed. */
 data class Slot(val label: String, val value: String, val highlighted: Boolean = false)
+
+/** An emoji in the strip (a panel tab or a search result), or a sticker pack's [picture]. */
+class StripItem(val value: String, val description: String, val picture: Bitmap? = null)
 
 /**
  * Draws a theme on a Canvas, shape for shape like `render-svg.ts` (the catalog previews).
@@ -44,6 +47,7 @@ internal class KeyboardPainter(private val dp: Float) {
         strokeJoin = Paint.Join.ROUND
     }
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val pictures = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val rect = RectF()
     private val path = Path()
     private var gradient: Shader? = null
@@ -232,6 +236,17 @@ internal class KeyboardPainter(private val dp: Float) {
     fun drawToolbarIcon(canvas: Canvas, icon: Icon, cx: Float, cy: Float) =
         drawIcon(canvas, icon, cx, cy, 11 * dp, withAlpha(theme.toolbarIconColor, 0.9f))
 
+    /** « Aa » on the toolbar, and each style of the « Aa » bar written in itself; [active] is the one typed. */
+    fun drawSample(canvas: Canvas, sample: String, cx: Float, cy: Float, active: Boolean) {
+        if (active) {
+            fill.color = withAlpha(theme.suggestionHighlightColor, 0.22f)
+            rect.set(cx - 19 * dp, cy - 14 * dp, cx + 19 * dp, cy + 14 * dp)
+            canvas.drawRoundRect(rect, 8 * dp, 8 * dp, fill)
+        }
+        val color = if (active) theme.suggestionHighlightColor else withAlpha(theme.toolbarIconColor, 0.9f)
+        drawText(canvas, sample, cx, cy, 17 * dp, color, Typeface.create(typeface, Typeface.BOLD))
+    }
+
     /** Language code in a rounded frame, e.g. « FR ». */
     fun drawLanguage(canvas: Canvas, code: String, cx: Float, cy: Float) {
         val color = withAlpha(theme.toolbarIconColor, 0.9f)
@@ -242,21 +257,59 @@ internal class KeyboardPainter(private val dp: Float) {
         drawText(canvas, code, cx, cy, 11 * dp, color, Typeface.create(typeface, Typeface.BOLD))
     }
 
-    fun drawSuggestions(canvas: Canvas, slots: List<Slot?>, width: Float, height: Float) {
-        val cell = width / slots.size
-        slots.forEachIndexed { i, slot ->
-            if (i > 0) {
-                fill.color = withAlpha(theme.suggestionTextColor, 0.2f)
-                canvas.drawRect(i * cell, height * 0.3f, i * cell + dp, height * 0.7f, fill)
-            }
-            slot ?: return@forEachIndexed
-            val color = if (slot.highlighted) theme.suggestionHighlightColor else theme.suggestionTextColor
-            val face = if (slot.highlighted) Typeface.create(typeface, Typeface.BOLD) else typeface
-            text.textSize = 16 * dp
-            text.typeface = face
-            val shown = TextUtils.ellipsize(slot.label, text, cell - 12 * dp, TextUtils.TruncateAt.END).toString()
-            drawText(canvas, shown, i * cell + cell / 2, height / 2, 16 * dp, color, face)
+    /** A suggestion; [separator]: a thin line on its left. */
+    fun drawSlot(canvas: Canvas, slot: Slot?, box: Box, separator: Boolean) {
+        if (separator) {
+            fill.color = withAlpha(theme.suggestionTextColor, 0.2f)
+            canvas.drawRect(box.left, box.height * 0.3f, box.left + dp, box.height * 0.7f, fill)
         }
+        slot ?: return
+        val color = if (slot.highlighted) theme.suggestionHighlightColor else theme.suggestionTextColor
+        val face = if (slot.highlighted) Typeface.create(typeface, Typeface.BOLD) else typeface
+        text.textSize = 16 * dp
+        text.typeface = face
+        val shown = TextUtils.ellipsize(slot.label, text, box.width - 12 * dp, TextUtils.TruncateAt.END).toString()
+        drawText(canvas, shown, box.centerX, box.centerY, 16 * dp, color, face)
+    }
+
+    /** An emoji or pack picture of the strip; [selected] (the open tab) is underlined, [dim] ones are lighter. */
+    fun drawItem(canvas: Canvas, item: StripItem, box: Box, selected: Boolean, dim: Boolean) {
+        val picture = item.picture
+        if (picture == null) {
+            drawText(canvas, item.value, box.centerX, box.centerY, 20 * dp, withAlpha(BLACK, if (dim) 0.55f else 1f), typeface)
+        } else {
+            val scale = 24 * dp / maxOf(picture.width, picture.height)
+            val halfWidth = picture.width * scale / 2
+            val halfHeight = picture.height * scale / 2
+            rect.set(box.centerX - halfWidth, box.centerY - halfHeight, box.centerX + halfWidth, box.centerY + halfHeight)
+            pictures.alpha = if (dim) 140 else 255
+            canvas.drawBitmap(picture, null, rect, pictures)
+        }
+        if (selected) {
+            fill.color = theme.suggestionHighlightColor
+            rect.set(box.centerX - 10 * dp, box.bottom - 4 * dp, box.centerX + 10 * dp, box.bottom - 2 * dp)
+            canvas.drawRoundRect(rect, dp, dp, fill)
+        }
+    }
+
+    /** The emoji search: [query] (or [hint] while empty) in a rounded field, a caret after it. */
+    fun drawSearchField(canvas: Canvas, box: Box, query: String, hint: String) {
+        fill.color = withAlpha(theme.suggestionTextColor, 0.1f)
+        rect.set(box.left, box.top + 7 * dp, box.right, box.bottom - 7 * dp)
+        canvas.drawRoundRect(rect, rect.height() / 2, rect.height() / 2, fill)
+        text.textSize = 14 * dp
+        text.typeface = typeface
+        val room = rect.width() - 24 * dp
+        val shown = if (query.isEmpty()) {
+            TextUtils.ellipsize(hint, text, room, TextUtils.TruncateAt.END).toString()
+        } else {
+            TextUtils.ellipsize(query, text, room, TextUtils.TruncateAt.START).toString()
+        }
+        val color = if (query.isEmpty()) withAlpha(theme.suggestionTextColor, 0.55f) else theme.suggestionTextColor
+        drawText(canvas, shown, rect.centerX(), rect.centerY(), 14 * dp, color, typeface)
+        val caret = if (query.isEmpty()) rect.centerX() - text.measureText(shown) / 2 - 3 * dp else rect.centerX() + text.measureText(shown) / 2 + 2 * dp
+        fill.color = theme.suggestionHighlightColor
+        canvas.drawRect(caret, rect.centerY() - 8 * dp, caret + 1.5f * dp, rect.centerY() + 8 * dp, fill)
     }
 
     private fun drawText(canvas: Canvas, value: String, cx: Float, cy: Float, size: Float, color: Int, face: Typeface) {
@@ -365,6 +418,45 @@ internal class KeyboardPainter(private val dp: Float) {
                 stroke.pathEffect = null
                 stroke.strokeCap = Paint.Cap.ROUND
                 canvas.drawCircle(cx, cy, s * 0.24f, fill)
+            }
+            Icon.CLOSE -> {
+                path.moveTo(cx - s * 0.55f, cy - s * 0.55f)
+                path.rLineTo(s * 1.1f, s * 1.1f)
+                path.rMoveTo(0f, -s * 1.1f)
+                path.rLineTo(-s * 1.1f, s * 1.1f)
+                canvas.drawPath(path, stroke)
+            }
+            Icon.INFO -> {
+                canvas.drawCircle(cx, cy, s * 0.9f, stroke)
+                canvas.drawCircle(cx, cy - s * 0.42f, s * 0.13f, fill)
+                canvas.drawLine(cx, cy - s * 0.08f, cx, cy + s * 0.48f, stroke)
+            }
+            Icon.EMOJI -> {
+                canvas.drawCircle(cx, cy, s, stroke)
+                canvas.drawCircle(cx - s * 0.35f, cy - s * 0.2f, s * 0.12f, fill)
+                canvas.drawCircle(cx + s * 0.35f, cy - s * 0.2f, s * 0.12f, fill)
+                stroke.strokeWidth = 1.8f * dp
+                path.moveTo(cx - s * 0.45f, cy + s * 0.25f)
+                path.quadTo(cx, cy + s * 0.7f, cx + s * 0.45f, cy + s * 0.25f)
+                canvas.drawPath(path, stroke)
+            }
+            Icon.STICKER -> {
+                // A sheet with its top right corner folded.
+                path.moveTo(cx - s, cy - s)
+                path.rLineTo(s * 1.24f, 0f)
+                path.rLineTo(s * 0.76f, s * 0.76f)
+                path.rLineTo(0f, s * 1.24f)
+                path.rLineTo(-s * 2, 0f)
+                path.close()
+                canvas.drawPath(path, stroke)
+            }
+            Icon.BACK -> {
+                path.moveTo(cx + s * 0.9f, cy)
+                path.rLineTo(-s * 1.8f, 0f)
+                path.rMoveTo(s * 0.7f, -s * 0.7f)
+                path.rLineTo(-s * 0.7f, s * 0.7f)
+                path.rLineTo(s * 0.7f, s * 0.7f)
+                canvas.drawPath(path, stroke)
             }
         }
     }

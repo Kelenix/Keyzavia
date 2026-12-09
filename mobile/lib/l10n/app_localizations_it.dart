@@ -248,17 +248,17 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le parole che mantieni nonostante una correzione. Salvate solo su questo telefono.';
 
   @override
-  String get forgetWords => 'Cancella le parole apprese';
+  String get forgetWords => 'Cancella parole apprese e recenti';
 
   @override
   String get forgetWordsConfirm =>
-      'Cancellare tutte le parole apprese? L\'operazione è definitiva.';
+      'Cancellare le parole apprese e le emoji e gli sticker recenti? L\'operazione è definitiva.';
 
   @override
   String get forgetWordsAction => 'Cancella';
 
   @override
-  String get forgetWordsDone => 'Parole apprese cancellate';
+  String get forgetWordsDone => 'Parole apprese e recenti cancellate';
 
   @override
   String get tryField => 'Prova la tastiera qui';
@@ -321,7 +321,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get faqWordsA =>
-      'Sì, in Profilo › Tastiera › Cancella le parole apprese. Sono salvate solo su questo telefono.';
+      'Sì, in Profilo › Tastiera › Cancella parole apprese e recenti. Sono salvate solo su questo telefono, come le emoji e gli sticker recenti.';
 
   @override
   String get faqOfflineQ => 'Keyzavia funziona senza Internet?';
@@ -539,4 +539,159 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get favoritesEmptyHint => 'Tocca il cuore di un tema per ritrovarlo qui.';
+
+  @override
+  String get contentUnavailable => 'Questo contenuto non è più disponibile';
+
+  @override
+  String get contentSection => 'Emoji, sticker, caratteri e suoni';
+
+  @override
+  String get download => 'Scarica';
+
+  @override
+  String get emojisTitle => 'Emoji';
+
+  @override
+  String get emojisSubtitle => 'Preferiti mostrati per primi nella tastiera';
+
+  @override
+  String get emojisHint =>
+      'Tocca un’emoji per aggiungerla ai preferiti della tastiera; tieni premuto per le tonalità della pelle.';
+
+  @override
+  String get emojiSearchHint => 'Cerca un\'emoji';
+
+  @override
+  String get emojiNoResults => 'Nessuna emoji trovata';
+
+  @override
+  String get emojiFavoritesEmpty => 'Le tue emoji preferite appariranno qui e nella tastiera.';
+
+  @override
+  String get emojiGroupSmileys => 'Faccine ed emozioni';
+
+  @override
+  String get emojiGroupPeople => 'Persone';
+
+  @override
+  String get emojiGroupAnimals => 'Animali e natura';
+
+  @override
+  String get emojiGroupFood => 'Cibo e bevande';
+
+  @override
+  String get emojiGroupTravel => 'Viaggi e luoghi';
+
+  @override
+  String get emojiGroupActivities => 'Attività';
+
+  @override
+  String get emojiGroupObjects => 'Oggetti';
+
+  @override
+  String get emojiGroupSymbols => 'Simboli';
+
+  @override
+  String get emojiGroupFlags => 'Bandiere';
+
+  @override
+  String get emojiSkinTones => 'Tonalità della pelle';
+
+  @override
+  String get stickersTitle => 'Sticker';
+
+  @override
+  String get stickersSubtitle => 'Pacchetti da inviare nelle tue conversazioni';
+
+  @override
+  String get stickersHint =>
+      'I pacchetti scaricati sono nella tastiera e funzionano senza Internet.';
+
+  @override
+  String get stickersEmpty => 'Ancora nessun pacchetto di sticker';
+
+  @override
+  String stickerCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sticker',
+      one: '1 sticker',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stickerPackHint => 'Tocca uno sticker per aggiungerlo ai preferiti della tastiera.';
+
+  @override
+  String get stickerPackDownloadHint =>
+      'Scarica il pacchetto per vedere tutti i suoi sticker e inviarli dalla tastiera.';
+
+  @override
+  String get stickerPackDownloaded => 'Pacchetto scaricato: lo trovi nella tastiera';
+
+  @override
+  String deletePackConfirm(String name) {
+    return 'Eliminare «$name» dal telefono? I suoi sticker escono dalla tastiera; potrai scaricarlo di nuovo.';
+  }
+
+  @override
+  String get packDeleted => 'Pacchetto eliminato';
+
+  @override
+  String get fontsTitle => 'Caratteri';
+
+  @override
+  String get fontsSubtitle => 'Carattere dei tasti e testo stilizzato';
+
+  @override
+  String get keyFontSection => 'Carattere dei tasti';
+
+  @override
+  String get keyFontHint =>
+      'Cambia l\'aspetto dei tasti di Keyzavia. Le altre app mantengono il proprio carattere.';
+
+  @override
+  String get themeFont => 'Carattere del tema';
+
+  @override
+  String get styledTextSection => 'Testo stilizzato';
+
+  @override
+  String get styledTextHint =>
+      'Con il tasto Aa della tastiera, scrivi con caratteri Unicode che sembrano grassetto, corsivo… Sono caratteri, non un font: alcune app li mostrano come quadrati, gli screen reader possono leggerli male e non sono mai proposti nei campi password.';
+
+  @override
+  String get styleBold => 'Grassetto';
+
+  @override
+  String get styleItalic => 'Corsivo';
+
+  @override
+  String get styleScript => 'Calligrafico';
+
+  @override
+  String get styleCircled => 'Bolle';
+
+  @override
+  String get styleMono => 'Macchina da scrivere';
+
+  @override
+  String get styleDouble => 'Contorno';
+
+  @override
+  String get soundsTitle => 'Suoni';
+
+  @override
+  String get soundsSubtitle => 'Effetti sonori dei tasti';
+
+  @override
+  String get themeSound => 'Suono del tema';
+
+  @override
+  String playSound(String name) {
+    return 'Ascolta $name';
+  }
 }
