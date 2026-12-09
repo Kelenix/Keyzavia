@@ -1,0 +1,16 @@
+{
+  "name": "keyzavia-scripts",
+  "private": true,
+  "type": "module",
+  "description": "Générateurs de ressources Keyzavia (brand kit, contenus de démonstration).",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "brand": "node brand/generate-brand.mjs"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "opentype.js": "^1.3.4"
+  }
+}

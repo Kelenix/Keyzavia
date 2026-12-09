@@ -1,0 +1,12 @@
+{
+  "@@locale": "en",
+  "appName": "Keyzavia",
+  "slogan": "Your keys. Your style.",
+  "navHome": "Home",
+  "navExplore": "Explore",
+  "navCreate": "Create",
+  "navMyThemes": "My themes",
+  "navProfile": "Profile",
+  "emptyTitle": "Nothing here yet",
+  "myThemesEmptyMessage": "Themes you download or create will appear here."
+}

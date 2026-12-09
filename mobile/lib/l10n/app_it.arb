@@ -1,0 +1,12 @@
+{
+  "@@locale": "it",
+  "appName": "Keyzavia",
+  "slogan": "La tua tastiera. Il tuo stile.",
+  "navHome": "Home",
+  "navExplore": "Esplora",
+  "navCreate": "Crea",
+  "navMyThemes": "I miei temi",
+  "navProfile": "Profilo",
+  "emptyTitle": "Ancora niente qui",
+  "myThemesEmptyMessage": "I temi che scarichi o crei appariranno qui."
+}
