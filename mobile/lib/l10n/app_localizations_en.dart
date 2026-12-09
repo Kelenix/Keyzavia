@@ -550,7 +550,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emojisSubtitle => 'Favorites shown first in the keyboard';
 
   @override
-  String get emojisHint => 'Tap an emoji to add it to the keyboard\'s favorites.';
+  String get emojisHint =>
+      'Tap an emoji to add it to the keyboard’s favorites; touch and hold for skin tones.';
 
   @override
   String get emojiSearchHint => 'Search an emoji';

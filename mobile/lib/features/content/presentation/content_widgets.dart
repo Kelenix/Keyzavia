@@ -88,7 +88,7 @@ class ContentChoiceTile extends ConsumerWidget {
       enabled: !locked,
       leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked),
       title: Text(title),
-      subtitle: locked ? Text(AppLocalizations.of(context).premiumIncluded) : subtitle,
+      subtitle: subtitle ?? (locked ? Text(AppLocalizations.of(context).premiumIncluded) : null),
       trailing: locked
           ? const PremiumBadge()
           : progress != null

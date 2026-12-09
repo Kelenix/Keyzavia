@@ -59,7 +59,7 @@ class FontsScreen extends ConsumerWidget {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(AppTheme.smallRadius),
                           child: SizedBox(
-                            height: 48,
+                            height: 64,
                             child: AspectRatio(aspectRatio: 3, child: CatalogImage(font.preview)),
                           ),
                         ),

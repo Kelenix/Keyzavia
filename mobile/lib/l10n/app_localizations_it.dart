@@ -556,7 +556,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get emojisSubtitle => 'Preferiti mostrati per primi nella tastiera';
 
   @override
-  String get emojisHint => 'Tocca un\'emoji per aggiungerla ai preferiti della tastiera.';
+  String get emojisHint =>
+      'Tocca un’emoji per aggiungerla ai preferiti della tastiera; tieni premuto per le tonalità della pelle.';
 
   @override
   String get emojiSearchHint => 'Cerca un\'emoji';

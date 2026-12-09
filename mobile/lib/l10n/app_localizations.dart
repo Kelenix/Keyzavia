@@ -1063,7 +1063,7 @@ abstract class AppLocalizations {
   /// No description provided for @emojisHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap an emoji to add it to the keyboard\'s favorites.'**
+  /// **'Tap an emoji to add it to the keyboard’s favorites; touch and hold for skin tones.'**
   String get emojisHint;
 
   /// No description provided for @emojiSearchHint.
