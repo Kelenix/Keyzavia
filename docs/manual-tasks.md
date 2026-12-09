@@ -124,3 +124,15 @@
 - **Coût** : aucun (un domaine coûte environ 10-15 €/an si tu en veux un).
 - **Vérification** : les pages de confidentialité et de suppression de compte sont accessibles
   publiquement.
+
+## Tâche 12 : Essayer le clavier sur un vrai téléphone
+- **Pourquoi** : l'émulateur est trop lent pour valider l'ouverture du clavier en moins de 300 ms
+  (H17) ; un vrai téléphone, idéalement d'entrée de gamme, donne la mesure réelle.
+- **Quand** : quand tu veux, au plus tard avant l'Inc-12 (tests et optimisation).
+- **Étapes** :
+  1. Activer le mode développeur et le débogage USB du téléphone, puis le brancher au PC.
+  2. Me le dire : j'installe l'application et je lance les tests du clavier dessus.
+  3. Taper quelques messages (SMS, WhatsApp…) et me dire ce qui gêne.
+- **Coût** : aucun.
+- **Vérification** : le test `opensAsFastAsTheSystemKeyboard` passe sur le téléphone avec une
+  ouverture médiane inférieure à 300 ms.

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Languages are switched inside the keyboard (toolbar), so no system subtypes are declared.
+     Switching to another keyboard: long press on the space bar opens the system picker. -->
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:supportsSwitchingToNextInputMethod="false" />

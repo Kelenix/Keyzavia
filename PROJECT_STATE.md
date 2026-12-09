@@ -7,8 +7,8 @@
 
 - **Phase courante** : 4 — Implémentation (mode AUTONOME)
 - **Dernière mise à jour** : 2026-12-09
-- **Santé** : 🟠 Bloqué (Docker Desktop indisponible)
-- **Prochaine action** : terminer Inc-2 dès que Docker Desktop est réinstallé : `docker compose up -d --build`, vérifier l'envoi des fichiers de démo, lancer `npm run test:db`, tester sauvegarde/restauration, puis fusionner la branche `feat/inc-2-docker-data`.
+- **Santé** : 🟠 Inc-2 bloqué (Docker Desktop indisponible), le reste avance
+- **Prochaine action** : Inc-4 (onboarding et navigation) sur une branche partie de `feat/inc-3-keyboard`. Dès que Docker Desktop est réinstallé : supprimer les conteneurs Kelenix (demande de l'utilisateur, en gardant ses données et les images partagées), `docker compose up -d --build`, vérifier l'envoi des fichiers de démo, `npm run test:db`, sauvegarde/restauration, puis fusionner Inc-2 puis Inc-3 dans `main`.
 
 ## Avancement par phase
 
@@ -33,7 +33,7 @@
 | Inc-0 | Cadrage et plan | §31 | S | ✅ |
 | Inc-1 | Fondations et brand kit | §2, §21, §28 ph. 1-2 | M | ✅ |
 | Inc-2 | Docker, modèle de données, données de démo | §16, §20, §22 | L | 🔄 (vérification restante) |
-| Inc-3 | Clavier système Android | §6, §18, §19 | XL | ⬜ |
+| Inc-3 | Clavier système Android | §6, §18, §19 | XL | ✅ (fusion après Inc-2) |
 | Inc-4 | Onboarding et navigation | §7, §11 | L | ⬜ |
 | Inc-5 | Catalogue et thèmes | §8, §11, §18 | L | ⬜ |
 | Inc-6 | Emojis, stickers, polices, sons | §10 | L | ⬜ |
@@ -68,6 +68,7 @@
 
 ## Journal de session (résumé court, le plus récent en haut)
 
+- 2026-12-09 — Inc-3 livré sur `feat/inc-3-keyboard` (partie d'Inc-2, fusion dans `main` après Inc-2) : clavier Kotlin dans son propre processus, dispositions EN/FR/IT, adaptation aux champs, suggestions et correction sur l'appareil (dictionnaires AOSP), apprentissage local, thèmes du catalogue, accessibilité, barre Thèmes/Langue/Réglages. Vérifié : 59 tests unitaires et 3 tests instrumentés verts sur l'émulateur (frappe réelle, champ mot de passe, ouverture aussi rapide que Gboard) ; mémoire 44-47 Mo en release (Gboard 173 Mo) ; version release essayée à la main. Reste : confirmer les 300 ms sur un vrai téléphone (tâche 12) ; boutons emojis, stickers, polices en Inc-6 (ADR-021).
 - 2026-12-09 — Inc-2 en cours (commit WIP 38b4f64 sur `feat/inc-2-docker-data`) : 8 migrations avec RLS, générateur de démo (40 thèmes, 60 stickers, 7 sons, 5 polices), seeds (2 admins, 50 utilisateurs, 100 transactions), pile Docker, scripts `npm run …`, tests pgTAP écrits. Vérifié : migrations et seeds appliqués sans erreur sur la pile. Non vérifié : envoi des fichiers (interrompu par la saturation mémoire), tests pgTAP, sauvegarde/restauration. Produit `kz_fonts_premium` retiré (l'OFL interdit de vendre une police seule).
 - 2026-12-09 — Inc-1 livré : dépôt Git, brand kit (logo 6 variantes, icône adaptative + thématique, splash natif), app Flutter (variantes dev/prod, FR/EN/IT, thème clair/sombre, 5 onglets), CI. Vérifié : analyze OK, 2 tests verts, APK dev lancé sur l'émulateur Keyzavia_Pixel.
 - 2026-12-09 — Lecture de l'INTAKE et des références visuelles ; plan de réalisation, ADR-002 à

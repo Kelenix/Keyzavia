@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Test host only: exported so that it can also be opened by hand (`adb shell am start`). -->
+        <activity
+            android:name="com.keyzavia.keyboard.TypingActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize|stateAlwaysHidden" />
+    </application>
+</manifest>

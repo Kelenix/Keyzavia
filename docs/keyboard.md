@@ -1,0 +1,111 @@
+# Clavier Keyzavia (Android)
+
+Clavier système natif en Kotlin (ADR-002), module Gradle `mobile/android/keyboard`, intégré à
+l'application Flutter. Il s'exécute dans son **propre processus** (`:keyboard`) : taper du texte
+ne charge jamais Flutter ni le SDK publicitaire de l'application.
+
+## Fonctions (INTAKE §6)
+
+| Fonction | Détail |
+|---|---|
+| Dispositions | QWERTY (anglais), AZERTY (français), QWERTY italien ; symboles sur 2 pages ; pavés chiffres, téléphone, date |
+| Adaptation au champ | e-mail (`@`, sans suggestion), adresse web (`/`), nom de personne (sans correction), chiffres, téléphone ; touche Entrée = action du champ (Suivant, Rechercher, Envoyer…) |
+| Champs sensibles | mots de passe et codes : **aucune suggestion, aucun apprentissage, aucun agrandissement de touche** |
+| Suggestions | 3 propositions au-dessus des touches ; le mot tapé entre guillemets, la correction en gras |
+| Correction automatique | appliquée à l'espace ou à la ponctuation, **annulée par Effacer** ; prudente (ADR-020) |
+| Apprentissage | un mot est appris quand l'utilisateur annule une correction (Effacer) ou choisit le mot tapé (entre guillemets) ; 1 000 mots au plus, fichier local exclu des sauvegardes |
+| Saisie | majuscule automatique, double espace → point, appui long = accents (é è ê ë…) et chiffres, Maj appui long = verrouillage, Effacer maintenu = répétition, frappe rapide à deux pouces (une touche part dès que la suivante est touchée) |
+| Barre d'outils | Thèmes (ouvre l'app sur Explorer), langue (EN → FR → IT), réglages (ouvre l'app sur Profil). Emojis, stickers et polices : Inc-6 (ADR-021) |
+| Langue | appui long sur Espace = choix du clavier système |
+| Thèmes | couleur, dégradé ou image, 8 formes de touches, bordures, ombres, effets d'appui (agrandissement, halo, onde), police, sons, vibrations |
+| Accessibilité | chaque touche est annoncée par TalkBack (nœuds virtuels) ; textes en anglais, français, italien |
+| Écran | portrait et paysage (touches moins hautes), hauteur réglable (80 % à 130 %), barre de navigation teintée comme le bas du thème |
+
+## Contrat de fichiers entre l'application et le clavier
+
+L'application Flutter écrit, le clavier lit (même UID, stockage interne privé). Tout fichier absent
+ou illisible est remplacé par une valeur par défaut : le clavier ne plante jamais à cause d'un
+fichier.
+
+| Fichier (`filesDir/keyboard/`) | Contenu |
+|---|---|
+| `settings.json` | réglages (ci-dessous) |
+| `theme/theme.json` + image | thème actif, format unique ADR-005 (`schemaVersion: 1`) ; image référencée par `background.image` |
+| `fonts/<slug>.ttf` | police du thème (Inter embarquée par défaut) |
+| `sounds/<id>.wav` | son de touche du thème |
+
+```json
+{
+  "languages": ["fr", "en"],
+  "heightScale": 1.0,
+  "sound": { "enabled": false, "volume": 0.5 },
+  "vibration": { "enabled": true, "intensity": 0.5 },
+  "suggestions": true,
+  "autocorrect": true,
+  "autoCapitalize": true,
+  "doubleSpacePeriod": true,
+  "learning": true
+}
+```
+
+Sans `settings.json`, la langue de l'appareil passe en premier (anglais sinon). Sans thème, le
+clavier suit le mode clair ou sombre du système (`assets/keyboard/default-light|dark.json`).
+Le clavier relit un fichier seulement si sa date de modification a changé.
+
+Données propres au clavier : mots appris dans `noBackupFilesDir/keyboard/learned-words.txt`, langue
+courante dans les préférences `kz_keyboard_state`.
+
+## Confidentialité (INTAKE §19)
+
+- Le clavier **n'enregistre jamais** les frappes, les mots de passe, les conversations ni le
+  presse-papiers, et **n'envoie rien** : aucun accès réseau, aucun journal (`Log`) du texte saisi.
+- Les suggestions sont calculées sur l'appareil avec des dictionnaires embarqués.
+- Seuls sont conservés, sur l'appareil, les mots appris (hors champs sensibles et hors navigation
+  privée — drapeau `IME_FLAG_NO_PERSONALIZED_LEARNING`) ; l'utilisateur peut couper l'apprentissage.
+- Garanties vérifiées par `PrivacyTest` à chaque build : aucune API réseau, de journalisation, de
+  presse-papiers ou de télémétrie dans le code du clavier ; aucune permission Internet dans son
+  manifeste ; seules les dépendances `androidx.core` et `androidx.customview` sont autorisées.
+- **Limite honnête** : Android accorde les permissions par application, pas par processus.
+  L'application Keyzavia ayant besoin d'Internet (catalogue, publicités), le processus du clavier
+  pourrait techniquement y accéder. La garantie repose donc sur le code (vérifié par `PrivacyTest`
+  et la revue) et sur la séparation des processus, pas sur une interdiction du système.
+
+## Tests
+
+| Commande (dans `mobile/android`) | Ce qui est vérifié |
+|---|---|
+| `gradlew :keyboard:testDebugUnitTest` | 59 tests JVM : dispositions, profils de champ, majuscules, moteur de frappe (correction, annulation, double espace), suggestions sur les vrais dictionnaires, mots appris, les 44 thèmes du catalogue, réglages, géométrie, confidentialité |
+| `gradlew :keyboard:connectedDebugAndroidTest` | 3 tests sur émulateur ou téléphone, avec de vrais appuis sur les touches : correction dans un champ texte ; ni suggestion ni correction dans un champ mot de passe ; ouverture du clavier aussi rapide que le clavier du système |
+
+## Performances mesurées (H17)
+
+Émulateur Pixel, Android 13, x86_64, le 2026-12-09. Le clavier Google (Gboard) sert de référence
+sur le même appareil.
+
+| Mesure | Keyzavia | Gboard | Objectif H17 |
+|---|---|---|---|
+| Ouverture (médiane, de l'appui sur le champ à l'apparition du clavier) | 822 à 955 ms | 845 à 878 ms | < 300 ms |
+| Mémoire, version optimisée (release), thème avec image | 44 à 47 Mo | 173 Mo | < 60 Mo |
+| Mémoire, version de développement (debug) | 58 à 77 Mo | — | — |
+
+- L'ouverture est aussi rapide que Gboard : sur cet émulateur lent, le temps est celui du
+  système. Les 300 ms restent à confirmer sur un vrai téléphone d'entrée de gamme
+  (`docs/manual-tasks.md`). Le test instrumenté échoue si Keyzavia devient plus de 20 % plus lent
+  que le clavier du système.
+- Mémoire : le dictionnaire (≈ 8 Mo pour le français) est lu en deux passes vers des tableaux de
+  taille exacte ; l'image de fond n'est jamais décodée plus large que l'écran (≈ 3 Mo).
+- La version de développement pèse plus lourd (code non optimisé, outils de débogage) : elle ne
+  sert pas de référence.
+
+Écran de test manuel (après `connectedDebugAndroidTest` ou `installDebugAndroidTest`) :
+
+```powershell
+adb shell am start -n com.keyzavia.keyboard.test/com.keyzavia.keyboard.TypingActivity
+```
+
+Activer le clavier de l'application de développement :
+
+```powershell
+adb shell ime enable com.keyzavia.app.dev/com.keyzavia.keyboard.KeyzaviaInputMethodService
+adb shell ime set com.keyzavia.app.dev/com.keyzavia.keyboard.KeyzaviaInputMethodService
+```

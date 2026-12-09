@@ -1,0 +1,542 @@
+package com.keyzavia.keyboard.view
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Rect
+import android.graphics.Typeface
+import android.os.Bundle
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.customview.widget.ExploreByTouchHelper
+import com.keyzavia.keyboard.R
+import com.keyzavia.keyboard.dictionary.Suggestions
+import com.keyzavia.keyboard.engine.EnterAction
+import com.keyzavia.keyboard.engine.Key
+import com.keyzavia.keyboard.engine.KeyAction
+import com.keyzavia.keyboard.engine.KeyboardPage
+import com.keyzavia.keyboard.engine.Language
+import com.keyzavia.keyboard.engine.PageKind
+import com.keyzavia.keyboard.engine.ShiftMode
+import com.keyzavia.keyboard.theme.BackgroundType
+import com.keyzavia.keyboard.theme.KeyboardTheme
+import com.keyzavia.keyboard.theme.PressEffect
+import java.io.File
+import kotlin.math.abs
+
+/** The keyboard drawn on a Canvas (no Flutter in the typing path, ADR-002). */
+@SuppressLint("ViewConstructor")
+class KeyboardView(context: Context, private val listener: Listener) : View(context) {
+
+    interface Listener {
+        /** Finger down on a key: sound and vibration. */
+        fun onPress(key: Key)
+
+        /** A key is typed; [alternative] is the character picked after a long press. */
+        fun onKey(key: Key, alternative: String?)
+
+        /** Long press on a key without alternatives (space, shift); true when handled. */
+        fun onLongPress(key: Key): Boolean
+        fun onSuggestion(value: String)
+        fun onToolbar(item: ToolbarItem)
+    }
+
+    enum class ToolbarItem(val icon: Icon?, val description: Int) {
+        THEMES(Icon.THEMES, R.string.kz_toolbar_themes),
+        LANGUAGE(null, R.string.kz_toolbar_language),
+        SETTINGS(Icon.SETTINGS, R.string.kz_toolbar_settings),
+    }
+
+    private class Pointer(val id: Int, val downX: Float, var x: Float, var y: Float) {
+        var box: KeyBox? = null
+        var inStrip = false
+
+        /** The key was already typed (rollover, long press): nothing more on release. */
+        var done = false
+    }
+
+    private class Ripple(val box: KeyBox, val x: Float, val y: Float, val start: Long)
+
+    private val dp = resources.displayMetrics.density
+    private val painter = KeyboardPainter(dp)
+    private val accessibility = Accessibility()
+
+    private var theme: KeyboardTheme? = null
+    private var backgroundStamp = ""
+    private var heightScale = 1f
+    private var bottomInset = 0
+    private var page: KeyboardPage? = null
+    private var shift = ShiftMode.OFF
+    private var enter = EnterAction.NEWLINE
+    private var language = Language.EN
+    private var sensitive = false
+    private var slots: List<Slot?>? = null
+
+    private var metrics: KeyboardMetrics? = null
+    private var boxes: List<KeyBox> = emptyList()
+    private val pointers = LinkedHashMap<Int, Pointer>()
+    private var popup: AlternativesPopup? = null
+    private var ripple: Ripple? = null
+    private var longPress: Runnable? = null
+    private var longPressPointer = -1
+    private var repeat: Runnable? = null
+    private var repeatPointer = -1
+
+    init {
+        ViewCompat.setAccessibilityDelegate(this, accessibility)
+    }
+
+    fun setAppearance(theme: KeyboardTheme, typeface: Typeface, backgroundFile: File?, heightScale: Float) {
+        val resize = heightScale != this.heightScale || this.theme?.let { it.gapX != theme.gapX || it.gapY != theme.gapY } != false
+        this.theme = theme
+        painter.theme = theme
+        painter.typeface = typeface
+        painter.resetCaches()
+        this.heightScale = heightScale
+        val stamp = backgroundFile?.let { "${it.path}:${it.lastModified()}" }.orEmpty()
+        if (stamp != backgroundStamp) {
+            backgroundStamp = stamp
+            painter.background = backgroundFile?.let(::decodeBackground)
+        }
+        bottomColor = edgeColor(theme, painter.background)
+        if (resize) requestLayout()
+        relayout()
+        invalidate()
+    }
+
+    /** Opaque colour along the keyboard's bottom edge, for the navigation bar below it. */
+    var bottomColor: Int = 0
+        private set
+
+    private fun edgeColor(theme: KeyboardTheme, image: Bitmap?): Int {
+        val base = when {
+            theme.backgroundType == BackgroundType.IMAGE && image != null -> {
+                val rows = maxOf(1, image.height / 12)
+                val edge = Bitmap.createBitmap(image, 0, image.height - rows, image.width, rows)
+                Bitmap.createScaledBitmap(edge, 1, 1, true).getPixel(0, 0)
+            }
+            theme.backgroundType == BackgroundType.GRADIENT && theme.gradientColors.size >= 2 -> theme.gradientColors.last()
+            else -> theme.backgroundColor
+        }
+        val shade = if (theme.brightness < 0) Color.BLACK else Color.WHITE
+        return KeyboardPainter.blend(base or Color.BLACK, shade, abs(theme.brightness) * 0.6f)
+    }
+
+    fun setKeyboard(page: KeyboardPage, shift: ShiftMode, enter: EnterAction, language: Language, sensitive: Boolean) {
+        val changed = page !== this.page
+        this.page = page
+        this.shift = shift
+        this.enter = enter
+        this.language = language
+        this.sensitive = sensitive
+        if (changed) {
+            cancelTouches()
+            relayout()
+        }
+        invalidate()
+    }
+
+    /** Suggestions for the word being typed; null shows the toolbar. */
+    fun setSuggestions(suggestions: Suggestions?) {
+        slots = suggestions?.takeIf { it.typed.isNotEmpty() }?.let(::slotsFor)
+        accessibility.invalidateRoot()
+        invalidate()
+    }
+
+    /** Height of the system navigation bar drawn over the keyboard (edge-to-edge windows). */
+    fun setBottomInset(px: Int) {
+        if (px == bottomInset) return
+        bottomInset = px
+        requestLayout()
+    }
+
+    fun cancelTouches() {
+        pointers.clear()
+        popup = null
+        ripple = null
+        cancelPendingLongPress()
+        cancelRepeat()
+        invalidate()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        setMeasuredDimension(width, metricsFor(width.toFloat()).height.toInt() + bottomInset)
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        relayout()
+    }
+
+    override fun onDetachedFromWindow() {
+        cancelTouches()
+        super.onDetachedFromWindow()
+    }
+
+    private fun metricsFor(width: Float): KeyboardMetrics {
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        return KeyboardMetrics(
+            width = width,
+            dp = dp,
+            stripHeight = 44 * dp * (if (landscape) 0.8f else 1f),
+            rowHeight = 52 * dp * heightScale * (if (landscape) 0.72f else 1f),
+            gapX = (theme?.gapX ?: 3f) * dp,
+            gapY = (theme?.gapY ?: 5f) * dp,
+        )
+    }
+
+    private fun relayout() {
+        if (width == 0) return
+        val m = metricsFor(width.toFloat())
+        metrics = m
+        boxes = page?.let(m::layout).orEmpty()
+        accessibility.invalidateRoot()
+    }
+
+    private fun decodeBackground(file: File): Bitmap? = runCatching {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        // Never decode more pixels than the screen shows (memory on entry-level phones).
+        val target = resources.displayMetrics.widthPixels
+        var sample = 1
+        while (bounds.outWidth / (sample * 2) >= target) sample *= 2
+        BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
+    }.getOrNull()
+
+    override fun onDraw(canvas: Canvas) {
+        val m = metrics ?: return
+        val t = theme ?: return
+        val w = width.toFloat()
+        painter.drawBackground(canvas, w, height.toFloat())
+        painter.drawStripBackground(canvas, w, m.stripHeight)
+        val currentSlots = slots
+        if (currentSlots != null) {
+            painter.drawSuggestions(canvas, currentSlots, w, m.stripHeight)
+        } else {
+            toolbarCenters().forEachIndexed { i, cx ->
+                val item = ToolbarItem.entries[i]
+                if (item.icon == null) {
+                    painter.drawLanguage(canvas, language.code.uppercase(), cx, m.stripHeight / 2)
+                } else {
+                    painter.drawToolbarIcon(canvas, item.icon, cx, m.stripHeight / 2)
+                }
+            }
+        }
+        val pressed = pointers.values.mapNotNullTo(HashSet()) { p -> p.box?.takeIf { !p.done || p.id == popup?.pointerId } }
+        for (box in boxes) {
+            val spaceLabel = language.displayName.takeIf { box.key.action == KeyAction.Space && page?.kind == PageKind.LETTERS }
+            painter.drawKey(canvas, box, labelFor(box.key), iconFor(box.key), box in pressed, box.key.hint, spaceLabel)
+        }
+        ripple?.let { r ->
+            val progress = (SystemClock.uptimeMillis() - r.start) / RIPPLE_MILLIS.toFloat()
+            if (progress < 1f) {
+                painter.drawRipple(canvas, r.box, r.x, r.y, progress)
+                postInvalidateOnAnimation()
+            } else {
+                ripple = null
+            }
+        }
+        val open = popup
+        if (open != null) {
+            painter.drawPopup(canvas, open)
+        } else if (t.pressEffect == PressEffect.POP && !sensitive) {
+            for (box in pressed) {
+                val label = labelFor(box.key)
+                if (box.key.action is KeyAction.Text && label?.length == 1) painter.drawPreview(canvas, box, label, w)
+            }
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility") // Keys are exposed to accessibility services by [Accessibility].
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN ->
+                event.actionIndex.let { down(event.getPointerId(it), event.getX(it), event.getY(it)) }
+            MotionEvent.ACTION_MOVE ->
+                for (i in 0 until event.pointerCount) move(event.getPointerId(i), event.getX(i), event.getY(i))
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP ->
+                event.actionIndex.let { up(event.getPointerId(it), event.getX(it), event.getY(it)) }
+            MotionEvent.ACTION_CANCEL -> cancelTouches()
+        }
+        return true
+    }
+
+    override fun dispatchHoverEvent(event: MotionEvent): Boolean =
+        accessibility.dispatchHoverEvent(event) || super.dispatchHoverEvent(event)
+
+    private fun down(id: Int, x: Float, y: Float) {
+        val m = metrics ?: return
+        // Rollover: when another finger lands, the key under the previous one is typed at once,
+        // so fast typing keeps its order (and shift + letter works as a chord).
+        if (popup == null) {
+            for (p in pointers.values) {
+                val box = p.box ?: continue
+                if (!p.done && (box.key.action is KeyAction.Text || box.key.action == KeyAction.Shift)) {
+                    p.done = true
+                    if (longPressPointer == p.id) cancelPendingLongPress()
+                    listener.onKey(box.key, null)
+                }
+            }
+        }
+        val pointer = Pointer(id, x, x, y)
+        pointers[id] = pointer
+        if (y < m.stripHeight) {
+            pointer.inStrip = true
+            return
+        }
+        val box = boxAt(x, y) ?: return
+        pointer.box = box
+        listener.onPress(box.key)
+        if (theme?.pressEffect == PressEffect.RIPPLE) ripple = Ripple(box, x, y, SystemClock.uptimeMillis())
+        if (box.key.action == KeyAction.Delete) {
+            listener.onKey(box.key, null)
+            startRepeat(pointer, box)
+        } else {
+            scheduleLongPress(pointer, box)
+        }
+        invalidate()
+    }
+
+    private fun move(id: Int, x: Float, y: Float) {
+        val pointer = pointers[id] ?: return
+        pointer.x = x
+        pointer.y = y
+        popup?.takeIf { it.pointerId == id }?.let {
+            it.select(x, y)
+            invalidate()
+            return
+        }
+        val current = pointer.box ?: return
+        if (pointer.done || current.key.action == KeyAction.Delete) return
+        val box = boxAt(x, y) ?: return
+        if (box !== current) {
+            pointer.box = box
+            scheduleLongPress(pointer, box)
+            invalidate()
+        }
+    }
+
+    private fun up(id: Int, x: Float, y: Float) {
+        val pointer = pointers.remove(id) ?: return
+        val open = popup
+        when {
+            open != null && open.pointerId == id -> {
+                popup = null
+                open.select(x, y)
+                listener.onKey(open.key, open.labels[open.selected])
+            }
+            pointer.inStrip -> if (y < (metrics?.stripHeight ?: 0f)) tapStrip(stripIndex(pointer.downX))
+            !pointer.done && pointer.box?.key?.action != KeyAction.Delete -> pointer.box?.let { listener.onKey(it.key, null) }
+        }
+        if (longPressPointer == id) cancelPendingLongPress()
+        if (repeatPointer == id) cancelRepeat()
+        invalidate()
+    }
+
+    private fun scheduleLongPress(pointer: Pointer, box: KeyBox) {
+        cancelPendingLongPress()
+        val key = box.key
+        if (key.alternatives.isEmpty() && key.action != KeyAction.Space && key.action != KeyAction.Shift) return
+        longPressPointer = pointer.id
+        longPress = Runnable {
+            longPress = null
+            if (pointers[pointer.id] !== pointer || pointer.box !== box || pointer.done) return@Runnable
+            val m = metrics ?: return@Runnable
+            if (key.alternatives.isNotEmpty()) {
+                val upper = shift != ShiftMode.OFF && page?.kind == PageKind.LETTERS
+                val labels = key.alternatives.map { if (upper) it.uppercase() else it }
+                popup = AlternativesPopup(pointer.id, key, labels, box.body, maxOf(box.body.width, 32 * dp), m.rowHeight * 0.9f, width.toFloat())
+                    .also { it.select(pointer.x, pointer.y) }
+                pointer.done = true
+            } else if (listener.onLongPress(key)) {
+                pointer.done = true
+            }
+            invalidate()
+        }.also { postDelayed(it, LONG_PRESS_MILLIS) }
+    }
+
+    private fun cancelPendingLongPress() {
+        longPress?.let(::removeCallbacks)
+        longPress = null
+        longPressPointer = -1
+    }
+
+    /** Delete keeps deleting while held. */
+    private fun startRepeat(pointer: Pointer, box: KeyBox) {
+        cancelRepeat()
+        repeatPointer = pointer.id
+        repeat = object : Runnable {
+            override fun run() {
+                if (pointers[pointer.id] !== pointer) return
+                listener.onKey(box.key, null)
+                postDelayed(this, REPEAT_MILLIS)
+            }
+        }.also { postDelayed(it, REPEAT_DELAY_MILLIS) }
+    }
+
+    private fun cancelRepeat() {
+        repeat?.let(::removeCallbacks)
+        repeat = null
+        repeatPointer = -1
+    }
+
+    private fun boxAt(x: Float, y: Float): KeyBox? = boxes.firstOrNull { it.cell.contains(x, y) }
+
+    private fun toolbarCenters(): List<Float> {
+        val icon = 22 * dp
+        val step = (width - 32 * dp - icon) / (ToolbarItem.entries.size - 1)
+        return ToolbarItem.entries.indices.map { 16 * dp + it * step + icon / 2 }
+    }
+
+    private fun stripIndex(x: Float): Int {
+        val current = slots
+        if (current != null) return (x / (width.toFloat() / current.size)).toInt().coerceIn(0, current.lastIndex)
+        return toolbarCenters().withIndex().minBy { abs(it.value - x) }.index
+    }
+
+    private fun tapStrip(index: Int) {
+        val current = slots
+        if (current != null) {
+            current.getOrNull(index)?.let { listener.onSuggestion(it.value) }
+        } else {
+            listener.onToolbar(ToolbarItem.entries[index])
+        }
+    }
+
+    private fun slotsFor(s: Suggestions): List<Slot?> {
+        fun slot(word: String?) = word?.let { Slot(it, it) }
+        val typed = Slot("“${s.typed}”", s.typed)
+        return when {
+            s.autocorrect != null -> listOf(typed, Slot(s.autocorrect, s.autocorrect, highlighted = true), slot(s.words.firstOrNull { it != s.autocorrect }))
+            s.typedIsValid -> listOf(slot(s.words.getOrNull(0)), Slot(s.typed, s.typed), slot(s.words.getOrNull(1)))
+            else -> listOf(typed, slot(s.words.getOrNull(0)), slot(s.words.getOrNull(1)))
+        }
+    }
+
+    private fun labelFor(key: Key): String? = when (key.action) {
+        is KeyAction.Text ->
+            if (key.isLetter && shift != ShiftMode.OFF && page?.kind == PageKind.LETTERS) key.label.uppercase() else key.label
+        KeyAction.Symbols, KeyAction.MoreSymbols, KeyAction.Base -> key.label
+        KeyAction.Space -> key.label.ifEmpty { null }
+        else -> null
+    }
+
+    private fun iconFor(key: Key): Icon? = when (key.action) {
+        KeyAction.Shift -> when (shift) {
+            ShiftMode.OFF -> Icon.SHIFT
+            ShiftMode.ONCE -> Icon.SHIFT_ON
+            ShiftMode.LOCKED -> Icon.CAPS_LOCK
+        }
+        KeyAction.Delete -> Icon.DELETE
+        KeyAction.Enter -> when (enter) {
+            EnterAction.NEWLINE -> Icon.NEWLINE
+            EnterAction.GO -> Icon.GO
+            EnterAction.SEARCH -> Icon.SEARCH
+            EnterAction.SEND -> Icon.SEND
+            EnterAction.NEXT -> Icon.NEXT
+            EnterAction.PREVIOUS -> Icon.PREVIOUS
+            EnterAction.DONE -> Icon.DONE
+        }
+        else -> null
+    }
+
+    /** What a screen reader says for a key. */
+    private fun describe(key: Key): String = when (key.action) {
+        is KeyAction.Text -> labelFor(key).orEmpty()
+        KeyAction.Space -> context.getString(R.string.kz_key_space)
+        KeyAction.Delete -> context.getString(R.string.kz_key_delete)
+        KeyAction.Symbols -> context.getString(R.string.kz_key_symbols)
+        KeyAction.MoreSymbols -> context.getString(R.string.kz_key_more_symbols)
+        KeyAction.Base -> context.getString(if (key.label == "ABC") R.string.kz_key_letters else R.string.kz_key_numbers)
+        KeyAction.Shift -> context.getString(
+            when (shift) {
+                ShiftMode.OFF -> R.string.kz_key_shift
+                ShiftMode.ONCE -> R.string.kz_key_shift_on
+                ShiftMode.LOCKED -> R.string.kz_key_caps_lock
+            },
+        )
+        KeyAction.Enter -> context.getString(
+            when (enter) {
+                EnterAction.NEWLINE -> R.string.kz_key_enter
+                EnterAction.GO -> R.string.kz_action_go
+                EnterAction.SEARCH -> R.string.kz_action_search
+                EnterAction.SEND -> R.string.kz_action_send
+                EnterAction.NEXT -> R.string.kz_action_next
+                EnterAction.PREVIOUS -> R.string.kz_action_previous
+                EnterAction.DONE -> R.string.kz_action_done
+            },
+        )
+    }
+
+    /** Keys, suggestions and toolbar buttons as virtual views, for TalkBack and UI tests. */
+    private inner class Accessibility : ExploreByTouchHelper(this) {
+        override fun getVirtualViewAt(x: Float, y: Float): Int {
+            val m = metrics ?: return INVALID_ID
+            if (y < m.stripHeight) return STRIP + stripIndex(x)
+            return boxes.indexOfFirst { it.cell.contains(x, y) }.takeIf { it >= 0 } ?: INVALID_ID
+        }
+
+        override fun getVisibleVirtualViews(ids: MutableList<Int>) {
+            ids.addAll(boxes.indices)
+            val current = slots
+            if (current == null) {
+                ToolbarItem.entries.indices.forEach { ids.add(STRIP + it) }
+            } else {
+                current.forEachIndexed { i, slot -> if (slot != null) ids.add(STRIP + i) }
+            }
+        }
+
+        @Suppress("DEPRECATION") // ExploreByTouchHelper requires the bounds in parent.
+        override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
+            val m = metrics
+            if (id >= STRIP) {
+                val index = id - STRIP
+                val current = slots
+                node.contentDescription = current?.getOrNull(index)?.label
+                    ?: context.getString(ToolbarItem.entries[index.coerceIn(0, ToolbarItem.entries.lastIndex)].description)
+                val stripHeight = (m?.stripHeight ?: 0f).toInt()
+                if (current != null) {
+                    val cell = width / current.size
+                    node.setBoundsInParent(Rect(index * cell, 0, (index + 1) * cell, stripHeight))
+                } else {
+                    val cx = toolbarCenters()[index.coerceIn(0, ToolbarItem.entries.lastIndex)].toInt()
+                    val half = (22 * dp).toInt()
+                    node.setBoundsInParent(Rect(cx - half, 0, cx + half, stripHeight))
+                }
+            } else {
+                val box = boxes.getOrNull(id)
+                node.contentDescription = box?.let { describe(it.key) }.orEmpty()
+                val b = box?.body ?: Box(0f, 0f, 1f, 1f)
+                node.setBoundsInParent(Rect(b.left.toInt(), b.top.toInt(), b.right.toInt(), b.bottom.toInt()))
+            }
+            node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
+        }
+
+        override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
+            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
+            if (id >= STRIP) {
+                tapStrip(id - STRIP)
+            } else {
+                val box = boxes.getOrNull(id) ?: return false
+                listener.onPress(box.key)
+                listener.onKey(box.key, null)
+            }
+            return true
+        }
+    }
+
+    private companion object {
+        const val STRIP = 1000
+        const val LONG_PRESS_MILLIS = 350L
+        const val REPEAT_DELAY_MILLIS = 400L
+        const val REPEAT_MILLIS = 50L
+        const val RIPPLE_MILLIS = 220L
+    }
+}

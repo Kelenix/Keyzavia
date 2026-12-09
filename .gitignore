@@ -44,3 +44,6 @@ infrastructure/backups/*
 
 # Configuration locale générée par npm run env
 mobile/env/*.json
+
+# Téléchargements des générateurs (dictionnaires AOSP)
+infrastructure/scripts/.cache/
