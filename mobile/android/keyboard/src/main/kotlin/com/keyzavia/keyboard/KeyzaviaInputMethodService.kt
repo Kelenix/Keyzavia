@@ -30,6 +30,7 @@ import com.keyzavia.keyboard.engine.KeyboardState
 import com.keyzavia.keyboard.engine.Language
 import com.keyzavia.keyboard.engine.Layouts
 import com.keyzavia.keyboard.engine.PageKind
+import com.keyzavia.keyboard.engine.TextStyle
 import com.keyzavia.keyboard.engine.TextTarget
 import com.keyzavia.keyboard.engine.TypingEngine
 import com.keyzavia.keyboard.engine.WordService
@@ -102,9 +103,9 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         profile = if (settings.suggestions) field else field.copy(suggestions = false, autocorrect = false)
         multiLine = info.inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0
         language = Language.fromCode(store.currentLanguage)?.takeIf { it in settings.languages } ?: settings.languages.first()
-        state.startField(profile)
+        state.startField(profile, restarting)
         engine.reset()
-        engine.profile = profile
+        engine.profile = typingProfile()
         engine.language = language
         engine.autocorrectEnabled = settings.autocorrect
         engine.learningEnabled = settings.learning
@@ -112,9 +113,13 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         if (profile.suggestions) loadDictionary(language)
         worker.execute { learned.refresh() } // The app may have erased the learned words.
         applyAppearance()
+        view?.setStyles(state.stylesOpen, state.style)
         onComposingChanged("")
         updateShift()
     }
+
+    /** Without suggestions while the « Aa » bar is open: the dictionary has no styled words. */
+    private fun typingProfile() = if (state.stylesOpen) profile.copy(suggestions = false, autocorrect = false) else profile
 
     override fun onFinishInputView(finishingInput: Boolean) {
         view?.cancelTouches()
@@ -130,13 +135,17 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         oldSelStart: Int, oldSelEnd: Int, newSelStart: Int, newSelEnd: Int, candidatesStart: Int, candidatesEnd: Int,
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
-        // The user moved the cursor away from the word being typed: leave that word as it is.
-        if (engine.composing.isNotEmpty() && (newSelStart != newSelEnd || newSelEnd != candidatesEnd)) {
-            engine.reset()
-            currentInputConnection?.finishComposingText()
-            onComposingChanged("")
-        }
+        // The user moved the cursor away from the word being typed.
+        if (newSelStart != newSelEnd || newSelEnd != candidatesEnd) leaveWord()
         updateShift()
+    }
+
+    /** The word being typed stays as it is, uncorrected. */
+    private fun leaveWord() {
+        if (engine.composing.isEmpty()) return
+        engine.reset()
+        currentInputConnection?.finishComposingText()
+        onComposingChanged("")
     }
 
     private fun applyAppearance() {
@@ -194,7 +203,7 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
     override fun onKey(key: Key, alternative: String?) {
         when (val action = key.action) {
             is KeyAction.Text -> {
-                engine.type(alternative ?: state.textFor(action.text))
+                engine.type(state.textFor(alternative ?: action.text))
                 state.consumeShift()
             }
             KeyAction.Space -> {
@@ -248,9 +257,22 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
     override fun onToolbar(item: KeyboardView.ToolbarItem) {
         when (item) {
             KeyboardView.ToolbarItem.LANGUAGE -> switchLanguage()
+            KeyboardView.ToolbarItem.STYLES -> changeStyles(state::openStyles)
             KeyboardView.ToolbarItem.THEMES -> openApp("/explore")
             KeyboardView.ToolbarItem.SETTINGS -> openApp("/profile/keyboard")
         }
+    }
+
+    override fun onStyle(style: TextStyle?) = changeStyles { if (style == null) state.closeStyles() else state.pickStyle(style) }
+
+    /** The app's Fonts screen says what styled text can and cannot do. */
+    override fun onStylesHelp() = openApp("/fonts")
+
+    private fun changeStyles(change: () -> Unit) {
+        leaveWord()
+        change()
+        engine.profile = typingProfile()
+        view?.setStyles(state.stylesOpen, state.style)
     }
 
     private fun switchLanguage() {

@@ -25,6 +25,7 @@ import com.keyzavia.keyboard.engine.KeyboardPage
 import com.keyzavia.keyboard.engine.Language
 import com.keyzavia.keyboard.engine.PageKind
 import com.keyzavia.keyboard.engine.ShiftMode
+import com.keyzavia.keyboard.engine.TextStyle
 import com.keyzavia.keyboard.theme.BackgroundType
 import com.keyzavia.keyboard.theme.KeyboardTheme
 import com.keyzavia.keyboard.theme.PressEffect
@@ -46,9 +47,15 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         fun onLongPress(key: Key): Boolean
         fun onSuggestion(value: String)
         fun onToolbar(item: ToolbarItem)
+
+        /** In the « Aa » bar: a style, or null for ✕ (back to the toolbar). */
+        fun onStyle(style: TextStyle?)
+        fun onStylesHelp()
     }
 
-    enum class ToolbarItem(val icon: Icon?, val description: Int) {
+    /** [inPasswords]: also shown in password fields, where styled text never is (INTAKE §19). */
+    enum class ToolbarItem(val icon: Icon?, val description: Int, val inPasswords: Boolean = true) {
+        STYLES(null, R.string.kz_toolbar_styles, inPasswords = false),
         THEMES(Icon.THEMES, R.string.kz_toolbar_themes),
         LANGUAGE(null, R.string.kz_toolbar_language),
         SETTINGS(Icon.SETTINGS, R.string.kz_toolbar_settings),
@@ -78,6 +85,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private var language = Language.EN
     private var sensitive = false
     private var slots: List<Slot?>? = null
+    private var toolbar: List<ToolbarItem> = ToolbarItem.entries
+    private var stylesOpen = false
+    private var activeStyle: TextStyle? = null
 
     private var metrics: KeyboardMetrics? = null
     private var boxes: List<KeyBox> = emptyList()
@@ -136,6 +146,11 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         this.enter = enter
         this.language = language
         this.sensitive = sensitive
+        val items = if (sensitive) ToolbarItem.entries.filter { it.inPasswords } else ToolbarItem.entries
+        if (items != toolbar) {
+            toolbar = items
+            accessibility.invalidateRoot()
+        }
         if (changed) {
             cancelTouches()
             relayout()
@@ -146,6 +161,14 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     /** Suggestions for the word being typed; null shows the toolbar. */
     fun setSuggestions(suggestions: Suggestions?) {
         slots = suggestions?.takeIf { it.typed.isNotEmpty() }?.let(::slotsFor)
+        accessibility.invalidateRoot()
+        invalidate()
+    }
+
+    /** The « Aa » bar in place of the toolbar; [style] is highlighted (null: plain text). */
+    fun setStyles(open: Boolean, style: TextStyle?) {
+        stylesOpen = open
+        activeStyle = style
         accessibility.invalidateRoot()
         invalidate()
     }
@@ -217,15 +240,24 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         painter.drawBackground(canvas, w, height.toFloat())
         painter.drawStripBackground(canvas, w, m.stripHeight)
         val currentSlots = slots
-        if (currentSlots != null) {
-            painter.drawSuggestions(canvas, currentSlots, w, m.stripHeight)
-        } else {
-            toolbarCenters().forEachIndexed { i, cx ->
-                val item = ToolbarItem.entries[i]
-                if (item.icon == null) {
-                    painter.drawLanguage(canvas, language.code.uppercase(), cx, m.stripHeight / 2)
-                } else {
-                    painter.drawToolbarIcon(canvas, item.icon, cx, m.stripHeight / 2)
+        val cy = m.stripHeight / 2
+        when {
+            currentSlots != null -> painter.drawSuggestions(canvas, currentSlots, w, m.stripHeight)
+            stylesOpen -> stripCenters(STYLE_CELLS).forEachIndexed { i, cx ->
+                val style = TextStyle.entries.getOrNull(i - 1)
+                when {
+                    style != null -> painter.drawSample(canvas, STYLE_SAMPLES[i - 1], cx, cy, style == activeStyle)
+                    i == 0 -> painter.drawToolbarIcon(canvas, Icon.CLOSE, cx, cy)
+                    else -> painter.drawToolbarIcon(canvas, Icon.INFO, cx, cy)
+                }
+            }
+            else -> stripCenters(toolbar.size).forEachIndexed { i, cx ->
+                val item = toolbar[i]
+                val icon = item.icon
+                when {
+                    icon != null -> painter.drawToolbarIcon(canvas, icon, cx, cy)
+                    item == ToolbarItem.LANGUAGE -> painter.drawLanguage(canvas, language.code.uppercase(), cx, cy)
+                    else -> painter.drawSample(canvas, "Aa", cx, cy, active = false)
                 }
             }
         }
@@ -389,25 +421,52 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     private fun boxAt(x: Float, y: Float): KeyBox? = boxes.firstOrNull { it.cell.contains(x, y) }
 
-    private fun toolbarCenters(): List<Float> {
+    /** Suggestions, else the « Aa » bar, else the toolbar. */
+    private fun stripCount(): Int = slots?.size ?: if (stylesOpen) STYLE_CELLS else toolbar.size
+
+    /** Buttons spread from edge to edge, 16 dp in. */
+    private fun stripCenters(count: Int): List<Float> {
         val icon = 22 * dp
-        val step = (width - 32 * dp - icon) / (ToolbarItem.entries.size - 1)
-        return ToolbarItem.entries.indices.map { 16 * dp + it * step + icon / 2 }
+        val step = (width - 32 * dp - icon) / (count - 1)
+        return List(count) { 16 * dp + it * step + icon / 2 }
     }
 
     private fun stripIndex(x: Float): Int {
         val current = slots
         if (current != null) return (x / (width.toFloat() / current.size)).toInt().coerceIn(0, current.lastIndex)
-        return toolbarCenters().withIndex().minBy { abs(it.value - x) }.index
+        return stripCenters(stripCount()).withIndex().minBy { abs(it.value - x) }.index
     }
 
     private fun tapStrip(index: Int) {
         val current = slots
-        if (current != null) {
-            current.getOrNull(index)?.let { listener.onSuggestion(it.value) }
-        } else {
-            listener.onToolbar(ToolbarItem.entries[index])
+        when {
+            current != null -> current.getOrNull(index)?.let { listener.onSuggestion(it.value) }
+            stylesOpen -> when (index) {
+                0 -> listener.onStyle(null)
+                STYLE_CELLS - 1 -> listener.onStylesHelp()
+                else -> TextStyle.entries.getOrNull(index - 1)?.let(listener::onStyle)
+            }
+            else -> toolbar.getOrNull(index)?.let(listener::onToolbar)
         }
+    }
+
+    private fun describeStrip(index: Int): String {
+        val current = slots
+        if (current != null) return current.getOrNull(index)?.label.orEmpty()
+        val text = if (stylesOpen) {
+            when (val style = TextStyle.entries.getOrNull(index - 1)) {
+                null -> if (index == 0) R.string.kz_styles_close else R.string.kz_styles_help
+                TextStyle.BOLD -> R.string.kz_style_bold
+                TextStyle.ITALIC -> R.string.kz_style_italic
+                TextStyle.SCRIPT -> R.string.kz_style_script
+                TextStyle.CIRCLED -> R.string.kz_style_circled
+                TextStyle.MONO -> R.string.kz_style_mono
+                TextStyle.DOUBLE -> R.string.kz_style_double
+            }
+        } else {
+            toolbar[index.coerceIn(0, toolbar.lastIndex)].description
+        }
+        return context.getString(text)
     }
 
     private fun slotsFor(s: Suggestions): List<Slot?> {
@@ -487,7 +546,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             ids.addAll(boxes.indices)
             val current = slots
             if (current == null) {
-                ToolbarItem.entries.indices.forEach { ids.add(STRIP + it) }
+                repeat(stripCount()) { ids.add(STRIP + it) }
             } else {
                 current.forEachIndexed { i, slot -> if (slot != null) ids.add(STRIP + i) }
             }
@@ -499,14 +558,16 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             if (id >= STRIP) {
                 val index = id - STRIP
                 val current = slots
-                node.contentDescription = current?.getOrNull(index)?.label
-                    ?: context.getString(ToolbarItem.entries[index.coerceIn(0, ToolbarItem.entries.lastIndex)].description)
+                node.contentDescription = describeStrip(index)
+                node.isSelected = current == null && stylesOpen && activeStyle != null &&
+                    TextStyle.entries.getOrNull(index - 1) == activeStyle
                 val stripHeight = (m?.stripHeight ?: 0f).toInt()
                 if (current != null) {
                     val cell = width / current.size
                     node.setBoundsInParent(Rect(index * cell, 0, (index + 1) * cell, stripHeight))
                 } else {
-                    val cx = toolbarCenters()[index.coerceIn(0, ToolbarItem.entries.lastIndex)].toInt()
+                    val centers = stripCenters(stripCount())
+                    val cx = centers[index.coerceIn(0, centers.lastIndex)].toInt()
                     val half = (22 * dp).toInt()
                     node.setBoundsInParent(Rect(cx - half, 0, cx + half, stripHeight))
                 }
@@ -534,6 +595,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     private companion object {
         const val STRIP = 1000
+
+        /** ✕, the styles, ⓘ. */
+        val STYLE_CELLS = TextStyle.entries.size + 2
+        val STYLE_SAMPLES = TextStyle.entries.map { it.apply("Aa") }
         const val LONG_PRESS_MILLIS = 350L
         const val REPEAT_DELAY_MILLIS = 400L
         const val REPEAT_MILLIS = 50L

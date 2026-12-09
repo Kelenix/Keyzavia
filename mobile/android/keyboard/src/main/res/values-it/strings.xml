@@ -20,4 +20,13 @@
     <string name="kz_toolbar_themes">Temi</string>
     <string name="kz_toolbar_language">Cambia lingua</string>
     <string name="kz_toolbar_settings">Impostazioni tastiera</string>
+    <string name="kz_toolbar_styles">Testo stilizzato</string>
+    <string name="kz_style_bold">Grassetto</string>
+    <string name="kz_style_italic">Corsivo</string>
+    <string name="kz_style_script">Calligrafico</string>
+    <string name="kz_style_circled">Bolle</string>
+    <string name="kz_style_mono">Macchina da scrivere</string>
+    <string name="kz_style_double">Contorno</string>
+    <string name="kz_styles_close">Chiudi il testo stilizzato</string>
+    <string name="kz_styles_help">Informazioni sul testo stilizzato</string>
 </resources>

@@ -23,7 +23,7 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-enum class Icon { SHIFT, SHIFT_ON, CAPS_LOCK, DELETE, NEWLINE, GO, SEARCH, SEND, NEXT, PREVIOUS, DONE, THEMES, SETTINGS }
+enum class Icon { SHIFT, SHIFT_ON, CAPS_LOCK, DELETE, NEWLINE, GO, SEARCH, SEND, NEXT, PREVIOUS, DONE, THEMES, SETTINGS, CLOSE, INFO }
 
 /** One cell of the suggestion strip: [label] is shown, [value] is typed. */
 data class Slot(val label: String, val value: String, val highlighted: Boolean = false)
@@ -232,6 +232,17 @@ internal class KeyboardPainter(private val dp: Float) {
     fun drawToolbarIcon(canvas: Canvas, icon: Icon, cx: Float, cy: Float) =
         drawIcon(canvas, icon, cx, cy, 11 * dp, withAlpha(theme.toolbarIconColor, 0.9f))
 
+    /** « Aa » on the toolbar, and each style of the « Aa » bar written in itself; [active] is the one typed. */
+    fun drawSample(canvas: Canvas, sample: String, cx: Float, cy: Float, active: Boolean) {
+        if (active) {
+            fill.color = withAlpha(theme.suggestionHighlightColor, 0.22f)
+            rect.set(cx - 19 * dp, cy - 14 * dp, cx + 19 * dp, cy + 14 * dp)
+            canvas.drawRoundRect(rect, 8 * dp, 8 * dp, fill)
+        }
+        val color = if (active) theme.suggestionHighlightColor else withAlpha(theme.toolbarIconColor, 0.9f)
+        drawText(canvas, sample, cx, cy, 17 * dp, color, Typeface.create(typeface, Typeface.BOLD))
+    }
+
     /** Language code in a rounded frame, e.g. « FR ». */
     fun drawLanguage(canvas: Canvas, code: String, cx: Float, cy: Float) {
         val color = withAlpha(theme.toolbarIconColor, 0.9f)
@@ -365,6 +376,18 @@ internal class KeyboardPainter(private val dp: Float) {
                 stroke.pathEffect = null
                 stroke.strokeCap = Paint.Cap.ROUND
                 canvas.drawCircle(cx, cy, s * 0.24f, fill)
+            }
+            Icon.CLOSE -> {
+                path.moveTo(cx - s * 0.55f, cy - s * 0.55f)
+                path.rLineTo(s * 1.1f, s * 1.1f)
+                path.rMoveTo(0f, -s * 1.1f)
+                path.rLineTo(-s * 1.1f, s * 1.1f)
+                canvas.drawPath(path, stroke)
+            }
+            Icon.INFO -> {
+                canvas.drawCircle(cx, cy, s * 0.9f, stroke)
+                canvas.drawCircle(cx, cy - s * 0.42f, s * 0.13f, fill)
+                canvas.drawLine(cx, cy - s * 0.08f, cx, cy + s * 0.48f, stroke)
             }
         }
     }

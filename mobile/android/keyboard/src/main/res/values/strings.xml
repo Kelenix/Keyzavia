@@ -21,4 +21,13 @@
     <string name="kz_toolbar_themes">Themes</string>
     <string name="kz_toolbar_language">Change language</string>
     <string name="kz_toolbar_settings">Keyboard settings</string>
+    <string name="kz_toolbar_styles">Styled text</string>
+    <string name="kz_style_bold">Bold</string>
+    <string name="kz_style_italic">Italic</string>
+    <string name="kz_style_script">Script</string>
+    <string name="kz_style_circled">Bubbles</string>
+    <string name="kz_style_mono">Typewriter</string>
+    <string name="kz_style_double">Outline</string>
+    <string name="kz_styles_close">Close styled text</string>
+    <string name="kz_styles_help">About styled text</string>
 </resources>
