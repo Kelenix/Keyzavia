@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "background": {
+    "type": "image",
+    "image": "background.png"
+  },
+  "keys": {
+    "shape": "square",
+    "color": "#24204A",
+    "opacity": 0.9,
+    "border": {
+      "color": "#6A4CFF",
+      "width": 2
+    }
+  },
+  "specialKeys": {
+    "color": "#6A4CFF",
+    "textColor": "#FFFFFF"
+  },
+  "text": {
+    "color": "#FFD166"
+  },
+  "effects": {
+    "press": "pop"
+  },
+  "sound": {
+    "id": "typewriter",
+    "volume": 0.6
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "background": {
+    "type": "image",
+    "image": "background.png"
+  },
+  "keys": {
+    "shape": "rounded",
+    "color": "#1A1A1A",
+    "opacity": 0.78
+  },
+  "specialKeys": {
+    "color": "#0E7C7B",
+    "textColor": "#FFFFFF"
+  },
+  "text": {
+    "color": "#FFFFFF"
+  },
+  "toolbar": {
+    "background": "#00000059",
+    "iconColor": "#FFFFFF"
+  },
+  "effects": {
+    "press": "pop"
+  },
+  "sound": {
+    "id": "soft-click",
+    "volume": 0.6
+  }
+}

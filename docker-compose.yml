@@ -1,0 +1,240 @@
+# Keyzavia local environment (ADR-003). Start with `npm run env` once, then:
+#   docker compose up -d --build
+# API gateway http://localhost:8000 · e-mails http://localhost:8025 · Studio (profile "tools") :3010
+# Every port is bound to 127.0.0.1: nothing is reachable from the network.
+name: keyzavia
+
+services:
+  db:
+    image: public.ecr.aws/supabase/postgres:17.11.0.006
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: supabase_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run "npm run env" first}
+      POSTGRES_DB: postgres
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_INITDB_ARGS: --allow-group-access --locale-provider=icu --encoding=UTF-8 --icu-locale=en_US.UTF-8
+      JWT_SECRET: ${JWT_SECRET:?run "npm run env" first}
+      JWT_EXP: 3600
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./infrastructure/docker/db/init.sql:/etc/postgresql.schema.sql:ro
+    ports:
+      - 127.0.0.1:${DB_PORT:-5433}:5432
+    healthcheck:
+      test: pg_isready -U postgres -h 127.0.0.1 -p 5432
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  auth:
+    image: public.ecr.aws/supabase/gotrue:v2.197.0
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      API_EXTERNAL_URL: ${PUBLIC_URL:-http://localhost:8000}
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_DB_MIGRATIONS_PATH: /usr/local/etc/auth/migrations
+      GOTRUE_SITE_URL: ${ADMIN_URL:-http://localhost:3001}
+      GOTRUE_URI_ALLOW_LIST: ${ADMIN_URL:-http://localhost:3001}/**,com.keyzavia.app://login-callback,com.keyzavia.app.dev://login-callback
+      GOTRUE_DISABLE_SIGNUP: 'false'
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      # ADR-006: anonymous session at first launch, optional account by e-mail code (or Google).
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: 'true'
+      GOTRUE_RATE_LIMIT_ANONYMOUS_USERS: 300
+      GOTRUE_SECURITY_MANUAL_LINKING_ENABLED: 'true'
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true'
+      GOTRUE_EXTERNAL_PHONE_ENABLED: 'false'
+      GOTRUE_MAILER_AUTOCONFIRM: 'false'
+      GOTRUE_MAILER_OTP_LENGTH: 6
+      GOTRUE_MAILER_OTP_EXP: 600
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+      GOTRUE_SMTP_HOST: mailpit
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_SMTP_ADMIN_EMAIL: no-reply@keyzavia.test
+      GOTRUE_SMTP_SENDER_NAME: Keyzavia
+      # Administrators must confirm with a TOTP code (aal2) before writing (§15.1).
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: 'true'
+      GOTRUE_MFA_TOTP_VERIFY_ENABLED: 'true'
+      GOTRUE_PASSWORD_MIN_LENGTH: 12
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: 'true'
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://127.0.0.1:9999/health
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  rest:
+    image: public.ecr.aws/supabase/postgrest:v16.5
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+
+  storage:
+    image: public.ecr.aws/supabase/storage-api:v1.84.19
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ANON_KEY: ${ANON_KEY:?run "npm run env" first}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY:?run "npm run env" first}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      FILE_SIZE_LIMIT: 52428800
+      TENANT_ID: stub
+      GLOBAL_S3_BUCKET: stub
+      STORAGE_S3_REGION: local
+      ENABLE_IMAGE_TRANSFORMATION: 'false'
+      IMAGE_TRANSFORMATION_ENABLED: 'false'
+      S3_PROTOCOL_ENABLED: 'false'
+    volumes:
+      - storage-data:/var/lib/storage
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://127.0.0.1:5000/status
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # One-shot: migrations, default settings, demo data. Waits for Auth and Storage, which create
+  # the auth.* and storage.* tables the migrations rely on.
+  migrate:
+    image: public.ecr.aws/supabase/postgres:17.11.0.006
+    depends_on:
+      auth: { condition: service_healthy }
+      storage: { condition: service_healthy }
+    entrypoint: [sh, /migrate.sh]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      KEYZAVIA_ENV: ${KEYZAVIA_ENV:-development}
+      DEMO_DATA: ${DEMO_DATA:-false}
+      ADMIN_SEED_PASSWORD: ${ADMIN_SEED_PASSWORD:-}
+    volumes:
+      - ./infrastructure/docker/migrate/migrate.sh:/migrate.sh:ro
+      - ./backend/supabase/migrations:/supabase/migrations:ro
+      - ./backend/supabase/seed:/supabase/seed:ro
+    restart: 'no'
+
+  # One-shot: uploads the generated demo files (assets/demo-manifest.json) to Storage.
+  seed-assets:
+    image: node:20-alpine
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    command: [node, /upload.mjs]
+    environment:
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      DEMO_DATA: ${DEMO_DATA:-false}
+    volumes:
+      - ./infrastructure/docker/seed-assets/upload.mjs:/upload.mjs:ro
+      - ./assets:/assets:ro
+    restart: 'no'
+
+  functions:
+    image: public.ecr.aws/supabase/edge-runtime:v1.77.8
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    command: [start, --main-service, /home/deno/functions/main]
+    environment:
+      KEYZAVIA_ENV: ${KEYZAVIA_ENV:-development}
+      ALLOW_MOCKS: ${ALLOW_MOCKS:-false}
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      SUPABASE_DB_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+      JWT_SECRET: ${JWT_SECRET}
+    volumes:
+      - ./backend/supabase/functions:/home/deno/functions:ro
+
+  kong:
+    image: public.ecr.aws/supabase/kong:2.8.1
+    restart: unless-stopped
+    depends_on:
+      auth: { condition: service_healthy }
+    entrypoint: >-
+      sh -c 'sed -e "s|\$$ANON_KEY|$$ANON_KEY|g" -e "s|\$$SERVICE_ROLE_KEY|$$SERVICE_ROLE_KEY|g"
+      /home/kong/template.yml > /home/kong/kong.yml && exec /docker-entrypoint.sh kong docker-start'
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      KONG_DATABASE: 'off'
+      KONG_DECLARATIVE_CONFIG: /home/kong/kong.yml
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl
+      # One worker is plenty locally (the default, one per CPU, costs ~700 MB).
+      KONG_NGINX_WORKER_PROCESSES: 1
+      KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
+      KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
+    volumes:
+      - ./infrastructure/docker/kong/kong.yml:/home/kong/template.yml:ro
+    ports:
+      - 127.0.0.1:${KONG_HTTP_PORT:-8000}:8000
+    healthcheck:
+      test: kong health
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: public.ecr.aws/supabase/mailpit:v1.31.3
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:${MAILPIT_PORT:-8025}:8025
+
+  # Optional database tools: docker compose --profile tools up -d
+  meta:
+    image: public.ecr.aws/supabase/postgres-meta:v0.100.0
+    profiles: [tools]
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PG_META_PORT: 8080
+      PG_META_DB_HOST: db
+      PG_META_DB_PORT: 5432
+      PG_META_DB_NAME: postgres
+      PG_META_DB_USER: postgres
+      PG_META_DB_PASSWORD: ${POSTGRES_PASSWORD}
+
+  studio:
+    image: public.ecr.aws/supabase/studio:2026.10.19-sha-b375769
+    profiles: [tools]
+    depends_on:
+      meta: { condition: service_started }
+    environment:
+      STUDIO_PG_META_URL: http://meta:8080
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DEFAULT_ORGANIZATION_NAME: Keyzavia
+      DEFAULT_PROJECT_NAME: Keyzavia (local)
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8000}
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      NEXT_PUBLIC_ENABLE_LOGS: 'false'
+      NEXT_ANALYTICS_BACKEND_PROVIDER: postgres
+    ports:
+      - 127.0.0.1:${STUDIO_PORT:-3010}:3000
+
+volumes:
+  db-data:
+  storage-data:

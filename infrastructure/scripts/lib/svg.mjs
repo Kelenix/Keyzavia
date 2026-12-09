@@ -49,6 +49,8 @@ export function write(relativePath, content) {
   return file;
 }
 
-export function svgToPng(svg, width) {
-  return new Resvg(svg, { fitTo: { mode: 'width', value: width } }).render().asPng();
+/** `fontFiles` makes text rendering deterministic (no system fonts). */
+export function svgToPng(svg, width, fontFiles) {
+  const font = fontFiles && { fontFiles, loadSystemFonts: false, defaultFontFamily: 'Inter' };
+  return new Resvg(svg, { fitTo: { mode: 'width', value: width }, font }).render().asPng();
 }

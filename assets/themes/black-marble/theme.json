@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "background": {
+    "type": "image",
+    "image": "background.png"
+  },
+  "keys": {
+    "shape": "soft",
+    "color": "#000000",
+    "opacity": 0.55,
+    "border": {
+      "color": "#FFFFFF33",
+      "width": 1
+    }
+  },
+  "specialKeys": {
+    "color": "#D4AF37",
+    "textColor": "#121212"
+  },
+  "text": {
+    "color": "#FFFFFF",
+    "font": "playfair-display"
+  },
+  "effects": {
+    "press": "pop"
+  },
+  "sound": {
+    "id": "crystal",
+    "volume": 0.6
+  }
+}

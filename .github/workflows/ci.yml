@@ -32,3 +32,21 @@ jobs:
       - run: flutter analyze
       - run: flutter test
       - run: flutter build apk --debug --flavor dev
+
+  backend:
+    name: Backend (Docker + tests pgTAP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm run env
+      - run: docker compose up -d --build --wait --wait-timeout 600 db auth rest storage kong functions
+      - run: docker compose run --rm --no-deps migrate
+      - run: docker compose run --rm --no-deps seed-assets
+      - run: npm run test:db
+      - name: Edge Functions répondent via la passerelle
+        run: curl --fail --silent http://localhost:8000/functions/v1/health
+      - if: failure()
+        run: docker compose logs --tail 200

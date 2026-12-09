@@ -7,8 +7,8 @@
 
 - **Phase courante** : 4 — Implémentation (mode AUTONOME)
 - **Dernière mise à jour** : 2026-12-09
-- **Santé** : 🟢 OK
-- **Prochaine action** : Inc-2 (Docker, modèle de données, données de démonstration).
+- **Santé** : 🟠 Bloqué (Docker Desktop indisponible)
+- **Prochaine action** : terminer Inc-2 dès que Docker Desktop est réinstallé : `docker compose up -d --build`, vérifier l'envoi des fichiers de démo, lancer `npm run test:db`, tester sauvegarde/restauration, puis fusionner la branche `feat/inc-2-docker-data`.
 
 ## Avancement par phase
 
@@ -32,7 +32,7 @@
 |----|-----------|------------------------|--------|------|
 | Inc-0 | Cadrage et plan | §31 | S | ✅ |
 | Inc-1 | Fondations et brand kit | §2, §21, §28 ph. 1-2 | M | ✅ |
-| Inc-2 | Docker, modèle de données, données de démo | §16, §20, §22 | L | ⬜ |
+| Inc-2 | Docker, modèle de données, données de démo | §16, §20, §22 | L | 🔄 (vérification restante) |
 | Inc-3 | Clavier système Android | §6, §18, §19 | XL | ⬜ |
 | Inc-4 | Onboarding et navigation | §7, §11 | L | ⬜ |
 | Inc-5 | Catalogue et thèmes | §8, §11, §18 | L | ⬜ |
@@ -56,7 +56,10 @@
 
 ## Blocages
 
-- Aucun. Outils présents : Flutter 3.41.7, Docker 29.10.1, Java 17, Node 24, Supabase CLI 2.121,
+- 2026-12-09 14:34 — Docker Desktop a disparu du poste (dossier d'installation supprimé, aucun
+  processus). Le disque de données `%LOCALAPPDATA%/Docker/vm-data` est intact. À réinstaller par
+  l'utilisateur. La VM Docker n'avait que 1,9 Go de mémoire pour trois projets : prévoir plus.
+- Outils présents : Flutter 3.41.7, Docker 29.10.1, Java 17, Node 24, Supabase CLI 2.121,
   SDK Android (API 31 à 36.1) avec émulateur. `adb` n'est pas dans le PATH (non bloquant).
 
 ## Tâches manuelles utilisateur en attente
@@ -65,6 +68,7 @@
 
 ## Journal de session (résumé court, le plus récent en haut)
 
+- 2026-12-09 — Inc-2 en cours (commit WIP 38b4f64 sur `feat/inc-2-docker-data`) : 8 migrations avec RLS, générateur de démo (40 thèmes, 60 stickers, 7 sons, 5 polices), seeds (2 admins, 50 utilisateurs, 100 transactions), pile Docker, scripts `npm run …`, tests pgTAP écrits. Vérifié : migrations et seeds appliqués sans erreur sur la pile. Non vérifié : envoi des fichiers (interrompu par la saturation mémoire), tests pgTAP, sauvegarde/restauration. Produit `kz_fonts_premium` retiré (l'OFL interdit de vendre une police seule).
 - 2026-12-09 — Inc-1 livré : dépôt Git, brand kit (logo 6 variantes, icône adaptative + thématique, splash natif), app Flutter (variantes dev/prod, FR/EN/IT, thème clair/sombre, 5 onglets), CI. Vérifié : analyze OK, 2 tests verts, APK dev lancé sur l'émulateur Keyzavia_Pixel.
 - 2026-12-09 — Lecture de l'INTAKE et des références visuelles ; plan de réalisation, ADR-002 à
   ADR-012 (proposés), tâches manuelles et état initialisés.

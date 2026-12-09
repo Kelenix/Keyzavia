@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "background": {
+    "type": "image",
+    "image": "background.png"
+  },
+  "keys": {
+    "shape": "rounded",
+    "color": "#151515",
+    "opacity": 0.92,
+    "border": {
+      "color": "#D4AF37",
+      "width": 1
+    },
+    "shadow": true
+  },
+  "specialKeys": {
+    "color": "#D4AF37",
+    "textColor": "#0E0E0E"
+  },
+  "text": {
+    "color": "#D4AF37",
+    "font": "playfair-display"
+  },
+  "effects": {
+    "press": "pop"
+  },
+  "sound": {
+    "id": "mechanical",
+    "volume": 0.6
+  }
+}

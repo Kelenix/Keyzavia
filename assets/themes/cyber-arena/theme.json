@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "background": {
+    "type": "image",
+    "image": "background.png"
+  },
+  "keys": {
+    "shape": "rounded",
+    "color": "#1A0B3D",
+    "opacity": 0.7,
+    "border": {
+      "color": "#00E5FF",
+      "width": 1.5
+    }
+  },
+  "specialKeys": {
+    "color": "#FF3E9A",
+    "textColor": "#FFFFFF"
+  },
+  "text": {
+    "color": "#00E5FF",
+    "font": "orbitron"
+  },
+  "effects": {
+    "press": "glow"
+  },
+  "sound": {
+    "id": "retro-8bit",
+    "volume": 0.6
+  }
+}

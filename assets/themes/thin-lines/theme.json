@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "background": {
+    "type": "image",
+    "image": "background.png"
+  },
+  "keys": {
+    "shape": "underline",
+    "color": "#14243B"
+  },
+  "specialKeys": {
+    "color": "#14243B",
+    "textColor": "#14243B"
+  },
+  "text": {
+    "color": "#14243B"
+  },
+  "effects": {
+    "press": "ripple"
+  },
+  "sound": {
+    "id": "soft-click",
+    "volume": 0.6
+  }
+}

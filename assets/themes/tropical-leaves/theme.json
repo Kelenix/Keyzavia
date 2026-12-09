@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "background": {
+    "type": "image",
+    "image": "background.png"
+  },
+  "keys": {
+    "shape": "soft",
+    "color": "#0D3B2E",
+    "opacity": 0.7
+  },
+  "specialKeys": {
+    "color": "#2FA36B",
+    "textColor": "#FFFFFF"
+  },
+  "text": {
+    "color": "#D8F5E6"
+  },
+  "effects": {
+    "press": "pop"
+  },
+  "sound": {
+    "id": "wood-block",
+    "volume": 0.6
+  }
+}

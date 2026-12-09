@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "background": {
+    "type": "image",
+    "image": "background.png"
+  },
+  "keys": {
+    "shape": "rounded",
+    "color": "#0D0614",
+    "opacity": 0.75
+  },
+  "specialKeys": {
+    "color": "#FF7A00",
+    "textColor": "#1A0B2E"
+  },
+  "text": {
+    "color": "#FF9A2E",
+    "font": "pacifico"
+  },
+  "effects": {
+    "press": "pop"
+  },
+  "sound": {
+    "id": "soft-click",
+    "volume": 0.6
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "background": {
+    "type": "gradient",
+    "gradient": {
+      "kind": "linear",
+      "colors": [
+        "#B3123E",
+        "#FF5C8A",
+        "#FFB3C7"
+      ],
+      "angle": 160
+    }
+  },
+  "keys": {
+    "shape": "pill",
+    "color": "#FFFFFF",
+    "opacity": 0.22,
+    "border": {
+      "color": "#FFFFFF",
+      "width": 1
+    }
+  },
+  "specialKeys": {
+    "color": "#FFFFFF40",
+    "textColor": "#FFFFFF"
+  },
+  "text": {
+    "color": "#FFFFFF"
+  },
+  "effects": {
+    "press": "pop"
+  },
+  "sound": {
+    "id": "soft-click",
+    "volume": 0.6
+  }
+}

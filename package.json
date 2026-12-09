@@ -1,0 +1,21 @@
+{
+  "name": "keyzavia",
+  "private": true,
+  "description": "Commandes de l'environnement local Keyzavia (voir README).",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "env": "node infrastructure/scripts/kz.mjs env",
+    "up": "node infrastructure/scripts/kz.mjs up",
+    "down": "node infrastructure/scripts/kz.mjs down",
+    "logs": "node infrastructure/scripts/kz.mjs logs",
+    "restart": "node infrastructure/scripts/kz.mjs restart",
+    "test:db": "node infrastructure/scripts/kz.mjs test",
+    "reset": "node infrastructure/scripts/kz.mjs reset",
+    "wipe": "node infrastructure/scripts/kz.mjs wipe",
+    "backup": "node infrastructure/scripts/kz.mjs backup",
+    "restore": "node infrastructure/scripts/kz.mjs restore",
+    "demo": "npm --prefix infrastructure/scripts run demo"
+  }
+}

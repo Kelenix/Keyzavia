@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "background": {
+    "type": "image",
+    "image": "background.png"
+  },
+  "keys": {
+    "shape": "pill",
+    "color": "#FFFFFF",
+    "opacity": 0.55
+  },
+  "specialKeys": {
+    "color": "#C9A46A",
+    "textColor": "#FFFFFF"
+  },
+  "text": {
+    "color": "#6B4F2A"
+  },
+  "effects": {
+    "press": "pop"
+  },
+  "sound": {
+    "id": "crystal",
+    "volume": 0.6
+  }
+}
