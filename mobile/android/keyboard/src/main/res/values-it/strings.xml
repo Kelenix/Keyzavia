@@ -30,6 +30,7 @@
     <string name="kz_styles_close">Chiudi il testo stilizzato</string>
     <string name="kz_styles_help">Informazioni sul testo stilizzato</string>
     <string name="kz_toolbar_emoji">Emoji</string>
+    <string name="kz_toolbar_stickers">Sticker</string>
     <string name="kz_emoji_favorites">Preferiti</string>
     <string name="kz_emoji_recent">Recenti</string>
     <string name="kz_emoji_group_smileys">Faccine ed emozioni</string>
@@ -46,6 +47,10 @@
     <string name="kz_emoji_recent_empty">Le emoji che invii appariranno qui.</string>
     <string name="kz_emoji_favorites_empty">Scegli le tue emoji preferite nell\'app Keyzavia.</string>
     <string name="kz_open_app">Apri Keyzavia</string>
+    <string name="kz_stickers_empty">Scarica pacchetti di sticker nell\'app Keyzavia.</string>
+    <string name="kz_sticker_favorites_empty">Scegli i tuoi sticker preferiti nell\'app Keyzavia.</string>
+    <string name="kz_sticker_recent_empty">Gli sticker che invii appariranno qui.</string>
+    <string name="kz_sticker_share">Invia lo sticker</string>
     <string name="kz_emoji_tone_1">carnagione chiara</string>
     <string name="kz_emoji_tone_2">carnagione abbastanza chiara</string>
     <string name="kz_emoji_tone_3">carnagione olivastra</string>

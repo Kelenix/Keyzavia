@@ -23,13 +23,13 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-enum class Icon { SHIFT, SHIFT_ON, CAPS_LOCK, DELETE, NEWLINE, GO, SEARCH, SEND, NEXT, PREVIOUS, DONE, THEMES, SETTINGS, CLOSE, INFO, EMOJI, BACK }
+enum class Icon { SHIFT, SHIFT_ON, CAPS_LOCK, DELETE, NEWLINE, GO, SEARCH, SEND, NEXT, PREVIOUS, DONE, THEMES, SETTINGS, CLOSE, INFO, EMOJI, STICKER, BACK }
 
 /** One cell of the suggestion strip: [label] is shown, [value] is typed. */
 data class Slot(val label: String, val value: String, val highlighted: Boolean = false)
 
-/** An emoji in the strip: a panel tab or a search result. */
-class StripItem(val value: String, val description: String)
+/** An emoji in the strip (a panel tab or a search result), or a sticker pack's [picture]. */
+class StripItem(val value: String, val description: String, val picture: Bitmap? = null)
 
 /**
  * Draws a theme on a Canvas, shape for shape like `render-svg.ts` (the catalog previews).
@@ -47,6 +47,7 @@ internal class KeyboardPainter(private val dp: Float) {
         strokeJoin = Paint.Join.ROUND
     }
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val pictures = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val rect = RectF()
     private val path = Path()
     private var gradient: Shader? = null
@@ -271,9 +272,19 @@ internal class KeyboardPainter(private val dp: Float) {
         drawText(canvas, shown, box.centerX, box.centerY, 16 * dp, color, face)
     }
 
-    /** An emoji of the strip; [selected] (the open tab) is underlined, [dim] ones are lighter. */
+    /** An emoji or pack picture of the strip; [selected] (the open tab) is underlined, [dim] ones are lighter. */
     fun drawItem(canvas: Canvas, item: StripItem, box: Box, selected: Boolean, dim: Boolean) {
-        drawText(canvas, item.value, box.centerX, box.centerY, 20 * dp, withAlpha(BLACK, if (dim) 0.55f else 1f), typeface)
+        val picture = item.picture
+        if (picture == null) {
+            drawText(canvas, item.value, box.centerX, box.centerY, 20 * dp, withAlpha(BLACK, if (dim) 0.55f else 1f), typeface)
+        } else {
+            val scale = 24 * dp / maxOf(picture.width, picture.height)
+            val halfWidth = picture.width * scale / 2
+            val halfHeight = picture.height * scale / 2
+            rect.set(box.centerX - halfWidth, box.centerY - halfHeight, box.centerX + halfWidth, box.centerY + halfHeight)
+            pictures.alpha = if (dim) 140 else 255
+            canvas.drawBitmap(picture, null, rect, pictures)
+        }
         if (selected) {
             fill.color = theme.suggestionHighlightColor
             rect.set(box.centerX - 10 * dp, box.bottom - 4 * dp, box.centerX + 10 * dp, box.bottom - 2 * dp)
@@ -427,6 +438,16 @@ internal class KeyboardPainter(private val dp: Float) {
                 stroke.strokeWidth = 1.8f * dp
                 path.moveTo(cx - s * 0.45f, cy + s * 0.25f)
                 path.quadTo(cx, cy + s * 0.7f, cx + s * 0.45f, cy + s * 0.25f)
+                canvas.drawPath(path, stroke)
+            }
+            Icon.STICKER -> {
+                // A sheet with its top right corner folded.
+                path.moveTo(cx - s, cy - s)
+                path.rLineTo(s * 1.24f, 0f)
+                path.rLineTo(s * 0.76f, s * 0.76f)
+                path.rLineTo(0f, s * 1.24f)
+                path.rLineTo(-s * 2, 0f)
+                path.close()
                 canvas.drawPath(path, stroke)
             }
             Icon.BACK -> {

@@ -1,6 +1,9 @@
 package com.keyzavia.keyboard
 
 import android.app.LocaleManager
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipDescription
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -16,10 +19,14 @@ import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import androidx.core.content.FileProvider
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.inputmethod.EditorInfoCompat
+import androidx.core.view.inputmethod.InputConnectionCompat
+import androidx.core.view.inputmethod.InputContentInfoCompat
 import com.keyzavia.keyboard.dictionary.Dictionary
 import com.keyzavia.keyboard.dictionary.LearnedWords
 import com.keyzavia.keyboard.dictionary.Proximity
@@ -44,6 +51,7 @@ import com.keyzavia.keyboard.engine.WordService
 import com.keyzavia.keyboard.store.KeyboardSettings
 import com.keyzavia.keyboard.store.KeyboardStore
 import com.keyzavia.keyboard.store.RecentItems
+import com.keyzavia.keyboard.store.StickerPack
 import com.keyzavia.keyboard.view.KeyboardFrame
 import com.keyzavia.keyboard.view.KeyboardPainter
 import com.keyzavia.keyboard.view.KeyboardView
@@ -62,6 +70,7 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
     private lateinit var feedback: KeyFeedback
     private lateinit var learned: LearnedWords
     private lateinit var recentEmojis: RecentItems
+    private lateinit var recentStickers: RecentItems
     private lateinit var engine: TypingEngine
     private lateinit var worker: ExecutorService
     private val main = Handler(Looper.getMainLooper())
@@ -85,11 +94,20 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
     /** Read on [worker] when the panel first opens, named in [emojisLanguage]; set on the main thread. */
     private var emojis: EmojiCatalog? = null
     private var emojisLanguage: Language? = null
-    private var emojiTab = FAVORITES_TAB
+
+    /** The open tab of the emoji or sticker panel. */
+    private var tab = FAVORITES_TAB
 
     /** The emoji search typed with the letters: in memory only, never written, learned or sent. */
     private var emojiQuery = ""
     private var emojiTabs: List<StripItem> = emptyList()
+
+    /** Read on [worker] each time the sticker panel opens (the app may have downloaded more); set on the main thread. */
+    private var stickerPacks: List<StickerPack>? = null
+    private var stickerTabs: List<StripItem> = emptyList()
+
+    /** Favorites and recent ones: the first tabs of both panels. */
+    private var firstTabs: List<StripItem> = emptyList()
 
     /** Texts in the app's language (see [appLanguage]). */
     private var texts: Context = this
@@ -100,6 +118,7 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         feedback = KeyFeedback(this)
         learned = LearnedWords(store.learnedWordsFile)
         recentEmojis = RecentItems(store.recentEmojisFile)
+        recentStickers = RecentItems(store.recentStickersFile)
         worker = Executors.newSingleThreadExecutor()
         engine = TypingEngine(ConnectionTarget(), this, SystemClock::uptimeMillis)
         engine.onComposingChanged = ::onComposingChanged
@@ -113,10 +132,10 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
 
     override fun onCreateInputView(): View {
         texts = appLanguage()
-        emojiTabs = listOf(StripItem("⭐", texts.getString(R.string.kz_emoji_favorites)), StripItem("🕘", texts.getString(R.string.kz_emoji_recent))) +
-            EmojiGroup.entries.map(::groupTab)
+        firstTabs = listOf(StripItem("⭐", texts.getString(R.string.kz_emoji_favorites)), StripItem("🕘", texts.getString(R.string.kz_emoji_recent)))
+        emojiTabs = firstTabs + EmojiGroup.entries.map(::groupTab)
         val keyboard = KeyboardView(texts, this)
-        val grid = PanelGrid(texts, this).apply { visibility = View.GONE }
+        val grid = PanelGrid(texts, this, worker).apply { visibility = View.GONE }
         view = keyboard
         panelGrid = grid
         return KeyboardFrame(texts, keyboard, grid).also { frame ->
@@ -159,9 +178,10 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         engine.doubleSpacePeriod = settings.doubleSpacePeriod
         if (profile.suggestions) loadDictionary(language)
         worker.execute {
-            // The app may have erased the learned words and recent emojis.
+            // The app may have erased the learned words, recent emojis and stickers.
             learned.refresh()
             recentEmojis.refresh()
+            recentStickers.refresh()
         }
         applyAppearance()
         view?.setStyles(state.stylesOpen, state.style)
@@ -319,6 +339,7 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
     override fun onToolbar(item: KeyboardView.ToolbarItem) {
         when (item) {
             KeyboardView.ToolbarItem.EMOJI -> openEmojis()
+            KeyboardView.ToolbarItem.STICKERS -> openStickers()
             KeyboardView.ToolbarItem.LANGUAGE -> switchLanguage()
             KeyboardView.ToolbarItem.STYLES -> changeStyles(state::openStyles)
             KeyboardView.ToolbarItem.THEMES -> openApp("/explore")
@@ -343,7 +364,7 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
     private fun openEmojis() {
         leaveWord()
         state.openPanel(Panel.EMOJI)
-        emojiTab = when {
+        tab = when {
             store.favorites().emojis.isNotEmpty() -> FAVORITES_TAB
             recentEmojis.items.isNotEmpty() -> RECENT_TAB
             else -> FIRST_GROUP_TAB
@@ -370,20 +391,24 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         }
     }
 
-    /** Strip and grid follow the state: the panel's tabs and emojis, the search, or the keys. */
+    /** Strip and grid follow the state: the panel's tabs and content, the search, or the keys. */
     private fun showPanel() {
         val keyboard = view ?: return
         val shown = state.panelShown
         panelGrid?.visibility = if (shown) View.VISIBLE else View.GONE
         if (state.searching) showSearch() else keyboard.setSearch(null, emptyList())
-        keyboard.setTabs(emojiTabs.takeIf { shown }, emojiTab)
+        keyboard.setTabs(panelTabs().takeIf { shown }, tab)
         if (shown) showTab()
     }
 
-    private fun showTab() {
+    private fun panelTabs() = if (state.panel == Panel.STICKERS) stickerTabs else emojiTabs
+
+    private fun showTab() = if (state.panel == Panel.STICKERS) showStickerTab() else showEmojiTab()
+
+    private fun showEmojiTab() {
         val grid = panelGrid ?: return
         val catalog = emojis ?: return grid.show(emptyList(), null, null)
-        when (emojiTab) {
+        when (tab) {
             FAVORITES_TAB -> grid.show(
                 items(catalog, store.favorites().emojis),
                 texts.getString(R.string.kz_emoji_favorites_empty),
@@ -391,7 +416,7 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
             )
             RECENT_TAB -> grid.show(items(catalog, recentEmojis.items), texts.getString(R.string.kz_emoji_recent_empty), null)
             else -> grid.show(
-                catalog.of(EmojiGroup.entries[emojiTab - FIRST_GROUP_TAB]).map { emoji ->
+                catalog.of(EmojiGroup.entries[tab - FIRST_GROUP_TAB]).map { emoji ->
                     PanelGrid.Item(emoji.value, describe(catalog, emoji.value), emoji.variants.map { PanelGrid.Item(it, describe(catalog, it)) })
                 },
                 null,
@@ -424,27 +449,30 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
     }
 
     override fun onTab(index: Int) {
-        emojiTab = index
-        view?.setTabs(emojiTabs, index)
+        tab = index
+        view?.setTabs(panelTabs(), index)
         showTab()
     }
 
-    override fun onPick(value: String) = insertEmoji(value)
+    override fun onPick(value: String) = if (state.panel == Panel.STICKERS) sendSticker(value) else insertEmoji(value)
 
     override fun onSearchResult(value: String) = insertEmoji(value)
 
-    /** Recent emojis stay on the device; none are kept where nothing is learned (incognito). */
     private fun insertEmoji(value: String) {
         feedback.keyDown(KeyAction.Text(value))
         engine.type(value)
-        if (profile.learning && settings.learning) {
-            recentEmojis.add(value)
-            worker.execute { recentEmojis.save() }
-        }
+        remember(recentEmojis, value)
     }
 
-    /** An empty favorites tab: they are chosen in the app. */
-    override fun onEmptyAction() = openApp("/emojis")
+    /** Recent emojis and stickers stay on the device; none are kept where nothing is learned (incognito). */
+    private fun remember(recent: RecentItems, value: String) {
+        if (!profile.learning || !settings.learning) return
+        recent.add(value)
+        worker.execute { recent.save() }
+    }
+
+    /** An empty tab: favorites and sticker packs are chosen in the app. */
+    override fun onEmptyAction() = openApp(if (state.panel == Panel.STICKERS) "/stickers" else "/emojis")
 
     /** During the emoji search the keys type the query, not text; false for keys that act as usual. */
     private fun searchKey(action: KeyAction, alternative: String?): Boolean {
@@ -473,6 +501,99 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         emojiQuery = ""
         render()
         showPanel()
+    }
+
+    // Sticker panel (INTAKE §10): favorites from the app, recent ones, then the downloaded packs.
+
+    private fun openStickers() {
+        leaveWord()
+        state.openPanel(Panel.STICKERS)
+        stickerPacks = null
+        stickerTabs = emptyList()
+        render()
+        showPanel()
+        val language = texts.resources.configuration.locales[0].language
+        val side = (TAB_PICTURE_DP * resources.displayMetrics.density).toInt()
+        worker.execute {
+            val packs = store.stickerPacks()
+            val tabs = packs.take(MAX_PACK_TABS).map { pack ->
+                val name = pack.name(language)
+                StripItem(name.take(1), name, pack.picture?.let { PanelGrid.decode(it, side) })
+            }
+            main.post {
+                if (state.panel != Panel.STICKERS) return@post
+                stickerPacks = packs
+                stickerTabs = firstTabs + tabs
+                tab = when {
+                    stickerItems(store.favorites().stickers).isNotEmpty() -> FAVORITES_TAB
+                    stickerItems(recentStickers.items).isNotEmpty() -> RECENT_TAB
+                    else -> FIRST_PACK_TAB.coerceAtMost(stickerTabs.size - 1)
+                }
+                showPanel()
+            }
+        }
+    }
+
+    private fun showStickerTab() {
+        val grid = panelGrid ?: return
+        val packs = stickerPacks ?: return grid.show(emptyList(), null, null)
+        val openApp = texts.getString(R.string.kz_open_app)
+        when {
+            packs.isEmpty() -> grid.show(emptyList(), texts.getString(R.string.kz_stickers_empty), openApp)
+            tab == FAVORITES_TAB -> grid.show(stickerItems(store.favorites().stickers), texts.getString(R.string.kz_sticker_favorites_empty), openApp)
+            tab == RECENT_TAB -> grid.show(stickerItems(recentStickers.items), texts.getString(R.string.kz_sticker_recent_empty), null)
+            else -> packs[tab - FIRST_PACK_TAB].let { pack -> grid.show(pack.stickers.map { stickerItem(pack, it) }, null, null) }
+        }
+    }
+
+    /** The stickers named `pack/sticker` that are still on the phone. */
+    private fun stickerItems(ids: List<String>): List<PanelGrid.Item> {
+        val packs = stickerPacks.orEmpty().associateBy { it.slug }
+        return ids.mapNotNull { id ->
+            val pack = packs[id.substringBefore('/')] ?: return@mapNotNull null
+            id.substringAfter('/').takeIf { it in pack.stickers }?.let { stickerItem(pack, it) }
+        }
+    }
+
+    private fun stickerItem(pack: StickerPack, sticker: String) =
+        PanelGrid.Item(pack.idOf(sticker), sticker.replace('-', ' '), picture = pack.file(sticker))
+
+    /** Inserted as an image where the app accepts one, else shared to it. */
+    private fun sendSticker(id: String) {
+        val pack = stickerPacks?.find { it.slug == id.substringBefore('/') } ?: return
+        val file = pack.file(id.substringAfter('/')).takeIf { it.isFile } ?: return
+        feedback.keyDown(KeyAction.Text(id))
+        leaveWord()
+        val uri = FileProvider.getUriForFile(this, "$packageName.stickers", file)
+        val info = currentInputEditorInfo
+        if (info == null || !commitSticker(info, uri, id)) shareSticker(uri, info?.packageName)
+        remember(recentStickers, id)
+    }
+
+    /** The image goes straight into the field (commitContent) when the app says it takes PNG images. */
+    private fun commitSticker(info: EditorInfo, uri: Uri, label: String): Boolean {
+        val connection = currentInputConnection ?: return false
+        if (EditorInfoCompat.getContentMimeTypes(info).none { ClipDescription.compareMimeTypes(PNG, it) }) return false
+        // From Android 7.1 the flag below grants the read access; before, the keyboard grants it.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) grantUriPermission(info.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val content = InputContentInfoCompat(uri, ClipDescription(label, arrayOf(PNG)), null)
+        return InputConnectionCompat.commitContent(connection, info, content, InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION, null)
+    }
+
+    /** For apps that take no image from a keyboard: their own share screen, else the system's. */
+    private fun shareSticker(uri: Uri, target: String?) {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = PNG
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newRawUri(null, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        requestHideSelf(0)
+        try {
+            startActivity(Intent(send).setPackage(target))
+        } catch (_: ActivityNotFoundException) {
+            startActivity(Intent.createChooser(send, texts.getString(R.string.kz_sticker_share)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
     }
 
     private fun switchLanguage() {
@@ -580,7 +701,13 @@ class KeyzaviaInputMethodService : InputMethodService(), KeyboardView.Listener, 
         const val FAVORITES_TAB = 0
         const val RECENT_TAB = 1
         const val FIRST_GROUP_TAB = 2
+        const val FIRST_PACK_TAB = 2
         const val MAX_SEARCH_RESULTS = 24
+
+        /** Packs with a tab, the most recent ones: as many tabs as in the emoji panel. */
+        const val MAX_PACK_TABS = 9
+        const val TAB_PICTURE_DP = 24
+        const val PNG = "image/png"
 
         /** Emoji skin tone modifiers, light to dark (U+1F3FB to U+1F3FF). */
         val SKIN_TONES = 0x1F3FB..0x1F3FF

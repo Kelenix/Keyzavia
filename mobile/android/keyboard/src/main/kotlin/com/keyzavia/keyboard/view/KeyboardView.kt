@@ -61,6 +61,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     /** [richText]: only in plain text fields, never in passwords (INTAKE §19) or number fields. */
     enum class ToolbarItem(val icon: Icon?, val description: Int, val richText: Boolean = false) {
         EMOJI(Icon.EMOJI, R.string.kz_toolbar_emoji, richText = true),
+        STICKERS(Icon.STICKER, R.string.kz_toolbar_stickers, richText = true),
         STYLES(null, R.string.kz_toolbar_styles, richText = true),
         THEMES(Icon.THEMES, R.string.kz_toolbar_themes),
         LANGUAGE(null, R.string.kz_toolbar_language),
@@ -450,7 +451,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val query = searchQuery
         val currentSlots = slots
         strip = when {
-            currentTabs != null -> equalCells(currentTabs.size, w, h) { i, box ->
+            // A few sticker packs stay on the left, as wide as the emoji tabs.
+            currentTabs != null -> equalCells(currentTabs.size, w, h, slots = maxOf(currentTabs.size, MIN_TAB_SLOTS)) { i, box ->
                 val selected = i == selectedTab
                 Cell(box, currentTabs[i].description, selected, { painter.drawItem(it, currentTabs[i], box, selected, dim = !selected) }) {
                     listener.onTab(i)
@@ -468,8 +470,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         invalidate()
     }
 
-    private inline fun equalCells(count: Int, w: Float, h: Float, cell: (Int, Box) -> Cell): List<Cell> =
-        List(count) { i -> cell(i, Box(i * w / count, 0f, (i + 1) * w / count, h)) }
+    /** [count] cells side by side, each [slots]th of the width. */
+    private inline fun equalCells(count: Int, w: Float, h: Float, slots: Int = count, cell: (Int, Box) -> Cell): List<Cell> =
+        List(count) { i -> cell(i, Box(i * w / slots, 0f, (i + 1) * w / slots, h)) }
 
     /** Buttons spread from edge to edge, 16 dp in; each touch area reaches halfway to its neighbours. */
     private inline fun spreadCells(count: Int, w: Float, h: Float, cell: (Int, Box, Float) -> Cell): List<Cell> {
@@ -657,6 +660,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
         /** ✕, the styles, ⓘ. */
         val STYLE_CELLS = TextStyle.entries.size + 2
+        const val MIN_TAB_SLOTS = 8
         val STYLE_SAMPLES = TextStyle.entries.map { it.apply("Aa") }
         const val LONG_PRESS_MILLIS = 350L
         const val REPEAT_DELAY_MILLIS = 400L

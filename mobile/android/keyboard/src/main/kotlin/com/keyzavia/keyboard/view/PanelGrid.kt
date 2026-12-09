@@ -2,12 +2,16 @@ package com.keyzavia.keyboard.view
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.text.TextPaint
+import android.util.LruCache
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -18,14 +22,16 @@ import android.widget.FrameLayout
 import android.widget.GridView
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.io.File
+import java.util.concurrent.Executor
 
 /**
- * The emoji panel, over the rows of keys it replaces: a scrolling grid, the skin tones of a
- * long-pressed emoji above it, or a message when a tab is empty. Standard views, so scrolling
- * and TalkBack behave as everywhere else.
+ * The emoji or sticker panel, over the rows of keys it replaces: a scrolling grid, the skin tones
+ * of a long-pressed emoji above it, or a message when a tab is empty. Standard views, so scrolling
+ * and TalkBack behave as everywhere else. Stickers are decoded on [decoder], never while drawing.
  */
 @SuppressLint("ViewConstructor")
-class PanelGrid(context: Context, private val listener: Listener) : FrameLayout(context) {
+class PanelGrid(context: Context, private val listener: Listener, private val decoder: Executor) : FrameLayout(context) {
     interface Listener {
         fun onPick(value: String)
 
@@ -33,15 +39,28 @@ class PanelGrid(context: Context, private val listener: Listener) : FrameLayout(
         fun onEmptyAction()
     }
 
-    /** [variants]: skin tones offered on a long press. */
-    class Item(val value: String, val description: String, val variants: List<Item> = emptyList())
+    /** [variants]: skin tones offered on a long press; [picture]: a sticker, drawn in place of [value]. */
+    class Item(val value: String, val description: String, val variants: List<Item> = emptyList(), val picture: File? = null)
 
     private val dp = resources.displayMetrics.density
     private val glyph = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         textSize = 28 * dp
     }
+    private val picturePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val pictureBox = RectF()
+
+    /** Stickers at the size of a cell, the most recently drawn kept in memory. */
+    private val pictures = object : LruCache<String, Bitmap>((Runtime.getRuntime().maxMemory() / 8).toInt()) {
+        override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+    }
+
+    /** Being decoded, or unreadable: not asked for again. */
+    private val pending = HashSet<String>()
     private var items: List<Item> = emptyList()
+
+    /** Stickers get larger cells than emojis. */
+    private var stickers = false
     private val adapter = Adapter()
     private val grid = GridView(context).apply {
         stretchMode = GridView.STRETCH_COLUMN_WIDTH
@@ -94,6 +113,8 @@ class PanelGrid(context: Context, private val listener: Listener) : FrameLayout(
     fun show(items: List<Item>, emptyMessage: String?, emptyAction: String?) {
         hideVariants()
         this.items = items
+        stickers = items.any { it.picture != null }
+        grid.numColumns = columns(width)
         adapter.notifyDataSetChanged()
         grid.setSelection(0)
         empty.visibility = if (items.isEmpty() && emptyMessage != null) VISIBLE else GONE
@@ -103,8 +124,28 @@ class PanelGrid(context: Context, private val listener: Listener) : FrameLayout(
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        grid.numColumns = maxOf(MIN_COLUMNS, (w / (CELL_DP * dp)).toInt())
+        grid.numColumns = columns(w)
         hideVariants()
+    }
+
+    private fun columns(width: Int) =
+        if (stickers) maxOf(MIN_STICKER_COLUMNS, (width / (STICKER_DP * dp)).toInt()) else maxOf(MIN_COLUMNS, (width / (CELL_DP * dp)).toInt())
+
+    /** The sticker [file] at [side] px if already decoded; else it is decoded and the grid redrawn. */
+    private fun picture(file: File, side: Int): Bitmap? {
+        val key = "${file.path}@${file.lastModified()}@$side"
+        pictures.get(key)?.let { return it }
+        if (pending.add(key)) {
+            decoder.execute {
+                val bitmap = decode(file, side) ?: return@execute
+                post {
+                    pending.remove(key)
+                    pictures.put(key, bitmap)
+                    grid.invalidateViews()
+                }
+            }
+        }
+        return null
     }
 
     /** A touch outside the skin tones closes them. */
@@ -142,9 +183,14 @@ class PanelGrid(context: Context, private val listener: Listener) : FrameLayout(
         variants.visibility = GONE
     }
 
-    /** One emoji, drawn centred in a square cell. */
+    /** One emoji or sticker, drawn centred in its cell. */
     private inner class Cell : View(context) {
         var value = ""
+            set(v) {
+                field = v
+                invalidate()
+            }
+        var picture: File? = null
             set(v) {
                 field = v
                 invalidate()
@@ -152,12 +198,29 @@ class PanelGrid(context: Context, private val listener: Listener) : FrameLayout(
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val side = MeasureSpec.getSize(widthMeasureSpec)
-            setMeasuredDimension(side, if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) MeasureSpec.getSize(heightMeasureSpec) else (CELL_DP * dp).toInt())
+            val height = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
+                MeasureSpec.getSize(heightMeasureSpec)
+            } else {
+                ((if (stickers) STICKER_DP else CELL_DP) * dp).toInt()
+            }
+            setMeasuredDimension(side, height)
         }
 
         override fun onDraw(canvas: Canvas) {
-            val metrics = glyph.fontMetrics
-            canvas.drawText(value, width / 2f, height / 2f - (metrics.ascent + metrics.descent) / 2, glyph)
+            val file = picture
+            if (file == null) {
+                val metrics = glyph.fontMetrics
+                canvas.drawText(value, width / 2f, height / 2f - (metrics.ascent + metrics.descent) / 2, glyph)
+                return
+            }
+            val side = minOf(width, height) - (12 * dp).toInt()
+            val bitmap = if (side > 0) picture(file, side) else null
+            bitmap ?: return
+            val scale = side.toFloat() / maxOf(bitmap.width, bitmap.height)
+            val halfWidth = bitmap.width * scale / 2
+            val halfHeight = bitmap.height * scale / 2
+            pictureBox.set(width / 2f - halfWidth, height / 2f - halfHeight, width / 2f + halfWidth, height / 2f + halfHeight)
+            canvas.drawBitmap(bitmap, null, pictureBox, picturePaint)
         }
     }
 
@@ -169,13 +232,26 @@ class PanelGrid(context: Context, private val listener: Listener) : FrameLayout(
         override fun getView(position: Int, convertView: View?, parent: ViewGroup): View =
             ((convertView as? Cell) ?: Cell()).apply {
                 value = items[position].value
+                picture = items[position].picture
                 contentDescription = items[position].description
             }
     }
 
-    private companion object {
-        /** About 46 dp per emoji: 8 columns on most phones. */
-        const val CELL_DP = 46
-        const val MIN_COLUMNS = 6
+    companion object {
+        /** About 46 dp per emoji: 8 columns on most phones; about 80 dp per sticker: 5 columns. */
+        private const val CELL_DP = 46
+        private const val MIN_COLUMNS = 6
+        private const val STICKER_DP = 80
+        private const val MIN_STICKER_COLUMNS = 3
+
+        /** [file] at [side] px or a little more, sampled down by powers of two; null if unreadable. */
+        fun decode(file: File, side: Int): Bitmap? {
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeFile(file.path, bounds)
+            if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+            var sample = 1
+            while (minOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= side) sample *= 2
+            return BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
+        }
     }
 }

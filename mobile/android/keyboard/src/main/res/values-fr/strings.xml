@@ -30,6 +30,7 @@
     <string name="kz_styles_close">Fermer le texte stylisé</string>
     <string name="kz_styles_help">À propos du texte stylisé</string>
     <string name="kz_toolbar_emoji">Emojis</string>
+    <string name="kz_toolbar_stickers">Stickers</string>
     <string name="kz_emoji_favorites">Favoris</string>
     <string name="kz_emoji_recent">Récents</string>
     <string name="kz_emoji_group_smileys">Visages et émotions</string>
@@ -46,6 +47,10 @@
     <string name="kz_emoji_recent_empty">Les emojis que tu envoies apparaîtront ici.</string>
     <string name="kz_emoji_favorites_empty">Choisis tes emojis favoris dans l\'app Keyzavia.</string>
     <string name="kz_open_app">Ouvrir Keyzavia</string>
+    <string name="kz_stickers_empty">Télécharge des packs de stickers dans l\'app Keyzavia.</string>
+    <string name="kz_sticker_favorites_empty">Choisis tes stickers favoris dans l\'app Keyzavia.</string>
+    <string name="kz_sticker_recent_empty">Les stickers que tu envoies apparaîtront ici.</string>
+    <string name="kz_sticker_share">Envoyer le sticker</string>
     <string name="kz_emoji_tone_1">peau claire</string>
     <string name="kz_emoji_tone_2">peau moyennement claire</string>
     <string name="kz_emoji_tone_3">peau légèrement mate</string>

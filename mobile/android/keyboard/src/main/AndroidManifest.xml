@@ -18,5 +18,17 @@
                 android:name="android.view.im"
                 android:resource="@xml/kz_method" />
         </service>
+
+        <!-- Stickers sent to other apps (INTAKE §10): read access to one file at a time, granted per sticker. -->
+        <provider
+            android:name=".StickerProvider"
+            android:authorities="${applicationId}.stickers"
+            android:exported="false"
+            android:grantUriPermissions="true"
+            android:process=":keyboard">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/kz_stickers" />
+        </provider>
     </application>
 </manifest>

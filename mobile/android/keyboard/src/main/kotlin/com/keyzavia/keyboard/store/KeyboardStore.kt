@@ -37,6 +37,7 @@ class KeyboardStore(private val context: Context) {
 
     val learnedWordsFile = learnedWordsFileOf(context)
     val recentEmojisFile = File(context.noBackupFilesDir, RECENT_EMOJIS)
+    val recentStickersFile = File(context.noBackupFilesDir, RECENT_STICKERS)
 
     /** Favorites chosen in the app; read again only when the app has changed them. */
     fun favorites(): KeyboardFavorites {
@@ -99,6 +100,13 @@ class KeyboardStore(private val context: Context) {
 
     fun dictionary(language: Language): InputStream = asset("keyboard/dictionaries/${language.code}.txt")
 
+    /** Sticker packs the app has finished downloading, most recent first (as in the app). */
+    fun stickerPacks(): List<StickerPack> = File(root, "stickers").listFiles().orEmpty()
+        .map { File(it, "package.json") }
+        .filter { it.isFile }
+        .sortedByDescending { it.lastModified() }
+        .mapNotNull { manifest -> runCatching { manifest.readText() }.getOrNull()?.let { StickerPack.parse(it, manifest.parentFile!!) } }
+
     /** Emoji list and names, shared with the app (its Flutter assets, made by `npm run emoji`). */
     fun emojiText(name: String): String = asset("flutter_assets/assets/emoji/$name.txt").bufferedReader().use { it.readText() }
 
@@ -117,11 +125,13 @@ class KeyboardStore(private val context: Context) {
         fun directoryOf(context: Context) = File(context.filesDir, "keyboard")
 
         private const val RECENT_EMOJIS = "keyboard/recent-emojis.txt"
+        private const val RECENT_STICKERS = "keyboard/recent-stickers.txt"
 
         /** Learned words stay on the device and out of backups (noBackupFilesDir). */
         fun learnedWordsFileOf(context: Context) = File(context.noBackupFilesDir, "keyboard/learned-words.txt")
 
-        /** What the keyboard learns from use, erased together from the app: words, recent emojis. */
-        fun usageFilesOf(context: Context) = listOf(learnedWordsFileOf(context), File(context.noBackupFilesDir, RECENT_EMOJIS))
+        /** What the keyboard learns from use, erased together from the app: words, recent emojis and stickers. */
+        fun usageFilesOf(context: Context) =
+            listOf(learnedWordsFileOf(context), File(context.noBackupFilesDir, RECENT_EMOJIS), File(context.noBackupFilesDir, RECENT_STICKERS))
     }
 }
