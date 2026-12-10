@@ -1,7 +1,17 @@
 # Plan de migration vers le VPS (quitter Supabase Cloud)
 
-> Statut : **proposition, à valider** (2026-12-10). Une fois validé, la décision d'hébergement
-> de Keyzavia sera consignée dans un ADR qui remplacera l'ADR-045.
+> Statut : **en cours** (2026-12-10). Les quatre apps tournent sur le KVM 2 ; leurs projets Cloud
+> restent en place tant que les versions publiées sur Google Play les utilisent. La décision
+> d'hébergement de Keyzavia est l'ADR-057, qui remplace l'ADR-045.
+
+## Avancement (2026-12-10)
+
+| App | API sur le KVM 2 | Reste à faire |
+|---|---|---|
+| Journal de Langue | `journal-api.kelenix.com` | nouvel AAB signé avec la clé d'envoi pour le test fermé, puis suppression du projet Cloud |
+| Flirt Coach | `flirtcoach-api.kelenix.com` | idem |
+| Histoires du Soir | `histoires-api.kelenix.com` | idem |
+| Keyzavia | `keyzavia-api.kelenix.com` (pile : `infrastructure/vps/`) | SMTP, compte de service Google Play et notifications RTDN ; suppression du projet Cloud gratuit |
 
 ## Objectif
 

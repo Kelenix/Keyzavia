@@ -7,10 +7,48 @@
 
 ---
 
-## ADR-045 — Hébergement : projet Supabase Cloud « Keyzavia » (Paris)
+## ADR-057 — Hébergement : backend sur le VPS KVM 2 (remplace l'ADR-045)
 
 - **Date** : 2026-12-10
 - **Statut** : Accepté
+- **Décideur** : l'utilisateur (quitter Supabase Cloud pour son VPS, `docs/plan-migration-vps.md`) ;
+  Claude (mise en œuvre)
+- **Contexte** : l'utilisateur quitte Supabase Cloud pour son VPS Hostinger KVM 2, déjà payé. Le
+  projet Cloud gratuit (ADR-045) n'avait ni les étapes 9 et 10, ni les crochets de blocage
+  (ADR-040, plan Team), ni sauvegarde, et se mettait en pause après une semaine.
+- **Décision** : la pile Supabase du dépôt en version serveur (`infrastructure/vps/`), dans
+  `/opt/keyzavia` sur le KVM 2, derrière le nginx du serveur (HTTPS, certbot) à
+  `https://keyzavia-api.kelenix.com`. Mêmes images, migrations et fonctions que
+  `docker-compose.yml`, sans Kong (passerelle Caddy, qui n'expose jamais l'administration des
+  comptes), sans Mailpit, Studio ni back-office. `KEYZAVIA_ENV=production` : simulations
+  refusées. Déploiement depuis `main` uniquement (`git archive`), jamais depuis un dossier de
+  travail. Comme l'ancien projet Cloud, elle reçoit les réglages et le catalogue de démonstration
+  (thèmes, polices, stickers, sons et leurs fichiers) pour rester testable, mais ni faux
+  utilisateurs, ni fausse activité, ni comptes administrateurs de test. Secrets générés sur place
+  dans `/opt/keyzavia/.env` (droits 600) ; la moitié publique de la clé des droits va dans
+  `mobile/env/kvm2.json` (ignoré par Git). Sauvegarde chaque nuit : base 14 jours, fichiers 7 jours.
+- **Alternatives écartées** : rester sur le Cloud gratuit (limites ci-dessus, plan payant
+  obligatoire avant la publication) ; copier les données du Cloud (2 comptes anonymes de test
+  seulement, schéma en retard de deux étapes).
+- **Conséquences** :
+  - aucun coût en plus ; les crochets de blocage après 5 échecs (ADR-040) fonctionnent ;
+  - l'app se construit avec `--dart-define-from-file=env/kvm2.json` ; les comptes anonymes du
+    Cloud ne sont pas repris ;
+  - pas encore de SMTP : les codes e-mail ne partent pas (tâche 10) ;
+  - restent à brancher le compte de service Google Play (vérification des achats) et les
+    notifications RTDN, sur `https://keyzavia-api.kelenix.com/functions/v1/play-notifications`
+    (jeton `PLAY_NOTIFICATIONS_TOKEN` du `.env` du serveur) ;
+  - le catalogue de démonstration (`is_demo`) sera retiré avant la publication (Inc-13) ;
+  - le projet Cloud `tpgnbsganxpvgphnnzxz` n'est plus utilisé ; sa suppression attend l'accord de
+    l'utilisateur.
+- **Impact** : financier (nul), technique (moyen).
+
+---
+
+## ADR-045 — Hébergement : projet Supabase Cloud « Keyzavia » (Paris)
+
+- **Date** : 2026-12-10
+- **Statut** : Remplacé par l'ADR-057 (2026-12-10)
 - **Décideur** : l'utilisateur (création du projet, puis passage au plan gratuit) ; Claude
   (configuration)
 - **Contexte** : l'utilisateur veut essayer l'application sur son téléphone avec une vraie base,
