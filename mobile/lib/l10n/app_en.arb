@@ -514,5 +514,56 @@
       "event": {"type": "String"}
     }
   },
-  "simInvalid": "Not possible in the subscription's current state."
+  "simInvalid": "Not possible in the subscription's current state.",
+  "accountTitle": "Account",
+  "accountSubtitle": "Optional: keep your favorites and settings",
+  "accountIntro": "You do not need an account to use Keyzavia. With one, your favorite themes and keyboard settings are saved, and you find them again on a new phone.",
+  "accountEmail": "E-mail address",
+  "accountSendCode": "Get a code",
+  "accountCodeSent": "We sent a 6-digit code to {email}. It is valid for 10 minutes.",
+  "@accountCodeSent": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "accountExisting": "This address already has a Keyzavia account: the code signs you in to it, and your favorites are added to it.",
+  "accountCode": "Code",
+  "accountConfirm": "Confirm",
+  "accountResend": "Send a new code",
+  "accountOtherEmail": "Use another address",
+  "accountInvalidEmail": "This e-mail address is not valid.",
+  "accountTooSoon": "Wait a minute before asking for a new code.",
+  "accountWrongCode": "This code is wrong or has expired.",
+  "accountReady": "Done: your account is ready.",
+  "accountSignedIn": "Signed in as {email}",
+  "@accountSignedIn": {
+    "placeholders": {
+      "email": {"type": "String"}
+    }
+  },
+  "accountSignedInBody": "Your favorite themes and keyboard settings are saved with your account.",
+  "accountSignOut": "Sign out",
+  "accountSignOutBody": "Your favorite themes stay with your account and leave this phone. Your keyboard settings stay on this phone.",
+  "accountSignedOut": "You are signed out.",
+  "accountDelete": "Delete my account",
+  "accountDeleteData": "Delete my data",
+  "accountDeleteSubtitle": "Favorites, settings, consents and statistics kept by Keyzavia",
+  "accountDeleteTitle": "Delete everything?",
+  "accountDeleteBody": "Your favorites, settings, consents and statistics are erased from Keyzavia's server. This cannot be undone. Your purchases stay with your Google Play account. A Keyzavia Plus subscription is not cancelled: cancel it in Google Play.",
+  "accountDeleteAction": "Delete",
+  "accountDeleted": "Your data has been deleted.",
+  "privacyPolicy": "Privacy policy",
+  "privacyPolicySubtitle": "What Keyzavia collects, why, and your rights",
+  "privacyPolicyFailed": "No browser could open the page.",
+  "inboxTitle": "News",
+  "inboxEmpty": "Nothing new for now.",
+  "inboxAlerts": "Tell me about news",
+  "inboxAlertsBody": "A notification when Keyzavia publishes something new, checked about every {hours} hours.",
+  "@inboxAlertsBody": {
+    "placeholders": {
+      "hours": {"type": "int"}
+    }
+  },
+  "inboxAlertsDenied": "Notifications are turned off for Keyzavia in Android's settings.",
+  "inboxOpenSettings": "Settings"
 }

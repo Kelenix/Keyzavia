@@ -20,8 +20,8 @@ import io.flutter.plugin.common.MethodChannel
 /**
  * What the Flutter app needs from Android about its keyboard (lib/core/platform/keyboard_bridge.dart):
  * whether it is enabled and selected, the system screens to change that, the folders and free space,
- * a key sound played once in the Sounds screen, the pictures of the Studio, and Google Play's page
- * where a subscription is managed.
+ * a key sound played once in the Sounds screen, the pictures of the Studio, Google Play's page
+ * where a subscription is managed, and the pages of the Keyzavia website.
  */
 class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCallHandler {
     private val inputMethods = activity.getSystemService(InputMethodManager::class.java)
@@ -42,6 +42,14 @@ class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCall
                     activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page)))
                 }.isSuccess,
             )
+            // A page of the Keyzavia website (privacy policy), in the browser.
+            "openUrl" -> result.success(
+                runCatching {
+                    val page = Uri.parse(call.argument<String>("url")!!)
+                    require(page.scheme == "https" || page.scheme == "http")
+                    activity.startActivity(Intent(Intent.ACTION_VIEW, page))
+                }.isSuccess,
+            )
             "showPicker" -> {
                 inputMethods.showInputMethodPicker()
                 result.success(null)
@@ -52,6 +60,7 @@ class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCall
                     "files" to activity.filesDir.path,
                     "cache" to activity.cacheDir.path,
                     "version" to version(),
+                    "osVersion" to Build.VERSION.RELEASE,
                     "hasVibrator" to hasVibrator(),
                 ),
             )

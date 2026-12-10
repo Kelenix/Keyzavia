@@ -7,6 +7,190 @@
 
 ---
 
+## ADR-056 — Notifications : boîte de réception, vérification en arrière-plan, rédaction dans le back-office (§11, §15, §17)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté — précise ADR-007
+- **Décideur** : Claude (rôles : product-manager, mobile-architect)
+- **Contexte** : H10 et ADR-007 prévoient des notifications de nouveautés sans Firebase. La table
+  `notifications` existe (titre et texte traduits, lien interne, audience, période, statut) mais
+  aucun écran ne permet de les rédiger ni de les lire.
+- **Décision** :
+  - **Back-office** : page « Notifications » (créer, modifier, programmer, publier, retirer), textes
+    en français, anglais et italien, lien interne facultatif, audience (tous, gratuits, Plus), date
+    de fin. Réservée aux administrateurs en `aal2`, journalisée comme le reste.
+  - **App** : une cloche sur l'Accueil, avec un point tant qu'il y a du nouveau, ouvre la boîte de
+    réception. Elle liste les notifications en cours pour l'audience de l'utilisateur (abonné :
+    tous + Plus ; sinon tous + gratuits). Toucher une notification ouvre son lien.
+  - **Arrière-plan** : une tâche Android WorkManager vérifie toutes les `checkIntervalHours`
+    heures (`app_settings.notifications`, 12 par défaut), seulement avec du réseau. Elle lit les
+    notifications publiques avec la clé publique : ni session, ni identifiant. La plus récente
+    jamais vue devient une notification locale. Le réglage « Me prévenir des nouveautés » de la
+    boîte de réception est **désactivé par défaut**. Android 13+ ne demande la permission
+    `POST_NOTIFICATIONS` qu'au moment où l'utilisateur l'active. `newContent: false` arrête tout
+    à distance.
+  - La tâche vit dans le module de l'app, jamais dans celui du clavier (H15, `PrivacyTest`).
+- **Alternatives écartées** : FCM (ADR-007) ; demander la permission au premier lancement
+  (intrusif) ; plugin Flutter d'arrière-plan (moteur Dart à relancer en tâche de fond, plus
+  fragile qu'une tâche Kotlin de quelques lignes).
+- **Conséquences** : une nouveauté arrive au plus `checkIntervalHours` heures après sa
+  publication. Android peut retarder la tâche (économie de batterie).
+- **Impact** : fonctionnel (moyen).
+
+---
+
+## ADR-055 — Synchronisation des favoris, des réglages et des choix de confidentialité (§5, H11)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté — termine ADR-030
+- **Décideur** : Claude (rôles : mobile-architect, backend-engineer)
+- **Contexte** : le compte facultatif sert à « la synchronisation des préférences et la
+  restauration des données compatibles » (§5). ADR-030 gardait favoris et choix sur le téléphone
+  jusqu'à cette étape.
+- **Décision** :
+  - **Suivent la session, anonyme ou non** : thèmes favoris (`favorites`), réglages du clavier
+    (`user_preferences.settings`, le document que l'app écrit pour le clavier, contrôlé champ par
+    champ : aucun texte libre), tranche d'âge (`profiles.age_range`), accord aux statistiques
+    (`consents`, une ligne par changement, preuve du consentement).
+  - **Le téléphone fait foi** : chaque changement part tout de suite. Sans réseau, il est marqué
+    « à envoyer » et repart au démarrage suivant.
+  - **Connexion à un compte existant** : favoris réunis (ceux du téléphone + ceux du compte), et
+    réglages du compte appliqués s'il en a. Les achats suivent par la restauration Google Play,
+    qui les rattache à l'utilisateur connecté (Inc-9).
+  - **Déconnexion** : nouvelle session anonyme. Les favoris du compte quittent le téléphone, les
+    réglages du clavier restent, les droits sont relus par la restauration Google Play.
+  - **Restent sur le téléphone** : favoris d'emojis et de stickers (ADR-034), mots appris, thèmes
+    et photos du Studio.
+  - Pas de synchronisation continue entre deux téléphones connectés en même temps : chacun
+    envoie ses changements, et un téléphone reprend l'état du compte à sa connexion.
+- **Alternatives écartées** : synchronisation continue en temps réel (Realtime, conflits à
+  arbitrer, hors besoin) ; envoyer les mots appris (contraire à §19 : issus de la saisie).
+- **Conséquences** : un changement fait hors ligne sur deux téléphones garde le dernier envoyé.
+- **Impact** : fonctionnel (moyen).
+
+---
+
+## ADR-054 — Suppression du compte et des données (RGPD art. 17, Google Play)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôles : security-engineer, backend-engineer)
+- **Contexte** : §19 exige la suppression des comptes et données associées. Google Play exige,
+  pour une app qui permet de créer un compte, une suppression dans l'app **et** une page web.
+- **Décision** :
+  - **Dans l'app** : Profil › Compte › « Supprimer mon compte », ou « Supprimer mes données »
+    sans compte. Une confirmation dit ce qui part et prévient qu'un abonnement Keyzavia Plus se
+    résilie dans Google Play. L'app repart ensuite avec une session anonyme vide.
+  - **Page web** `delete-account.html` : e-mail, puis code reçu (une adresse inconnue reçoit la
+    même réponse, pour ne révéler aucun compte), puis confirmation.
+  - **Fonction `account-delete`** : vérifie la session, refuse un compte administrateur (géré
+    dans le back-office), efface les statistiques des installations de l'utilisateur, puis
+    l'utilisateur. En cascade partent profil, installations, réglages, favoris, consentements,
+    droits et téléchargements. Les achats et abonnements restent, **sans personne rattachée**
+    (obligations comptables, restauration Google Play possible plus tard).
+  - **Purge** : un utilisateur anonyme inutilisé depuis 13 mois (app désinstallée) est effacé
+    chaque nuit, comme les statistiques. Les comptes avec e-mail restent jusqu'à leur
+    suppression.
+- **Alternatives écartées** : suppression sur demande par e-mail (délai, traitement manuel) ;
+  effacer aussi les achats (perte du droit de restauration, obligations comptables).
+- **Conséquences** : une suppression interrompue se termine en la relançant.
+- **Impact** : légal (fort), irréversible pour l'utilisateur (voulu).
+
+---
+
+## ADR-053 — Statistiques : compteurs fonctionnels et événements consentis (§23, H9)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté — complète ADR-024 et ADR-042
+- **Décideur** : Claude (rôles : security-engineer, product-manager)
+- **Contexte** : §23 demande taux d'activation, rétention J1/J7/J30, thèmes consultés,
+  téléchargés et appliqués, conversion, abonnements actifs et désabonnement, en ne collectant
+  que les événements nécessaires et autorisés.
+- **Décision** :
+  - **Compteurs fonctionnels, sans consentement** (ADR-024) : `record_activity` tient une ligne
+    par installation (versions, langue, premier et dernier jour, date d'activation du clavier).
+    Ils donnent installations, actifs, activation et rétention.
+  - **Événements, seulement pour un adulte qui a dit oui** : `record_events` vérifie la session,
+    que l'installation est la sienne, l'accord en cours et l'âge ; 50 événements par envoi,
+    1000 par jour et par installation, datés de moins de 3 jours. Noms et propriétés sont ceux
+    de la liste blanche (aucun texte saisi). L'app n'envoie que `app_opened`, `theme_viewed`,
+    `theme_applied`, `paywall_viewed` et `purchase_started`, par paquets, sans réessayer un paquet
+    refusé.
+  - **L'app déclare son installation** au démarrage, quand le clavier est activé ou désactivé,
+    et à chaque changement d'utilisateur ou d'installation (connexion, déconnexion, suppression) :
+    `record_events` n'accepte que les installations déclarées par l'utilisateur.
+  - **Indicateurs** : taux d'activation = installations de la période au clavier activé ÷
+    installations ; rétention JN = part des installations de la période (décalée de N jours)
+    revues au moins N jours après leur premier jour ; thèmes consultés et appliqués comptés sur
+    les seuls événements consentis (le tableau de bord dit sur combien d'appareils) ;
+    désabonnement = abonnements terminés dans la période ÷ abonnements ayant donné accès pendant
+    la période. La popularité « appliqué » d'un thème vient des mêmes événements.
+- **Alternatives écartées** : outil d'analytics tiers (données envoyées ailleurs, H10) ; insertion
+  directe dans `analytics_events` par l'app (aucun contrôle de quota ni de consentement).
+- **Conséquences** : thèmes consultés et appliqués sous-estiment l'usage réel (seulement les
+  adultes consentants). Google Play Console et AdMob restent la référence financière (§23).
+- **Impact** : légal (moyen), fonctionnel (faible).
+
+---
+
+## ADR-052 — Compte facultatif par code e-mail ; connexion Google en attente (§5, ADR-006)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôles : mobile-architect, security-engineer)
+- **Contexte** : le plan prévoit « Google ou code e-mail ». La connexion Google demande un client
+  OAuth (tâche manuelle 7), absent pour l'instant ; le plan prévoit ce repli.
+- **Décision** :
+  - Profil › Compte : l'utilisateur saisit son e-mail et reçoit un **code à 6 chiffres** valable
+    10 minutes. Pas de mot de passe ni de lien à ouvrir dans un navigateur.
+  - **Ajouter un e-mail** à la session anonyme la convertit : même utilisateur, rien ne bouge
+    (achats, droits, favoris).
+  - **Adresse déjà utilisée** : l'app propose de se connecter à ce compte avec un code, puis
+    applique ADR-055.
+  - **E-mails** : modèle unique `web/public/email/code.html` (code dans l'objet et le texte),
+    dans la langue de l'app (`locale` des métadonnées de l'utilisateur), lu par le service
+    d'authentification. Un code ne sert qu'une fois ; envois et essais sont limités par le
+    service d'authentification.
+  - **Connexion Google** : ajoutée quand le client OAuth existera (tâche 7). La session anonyme se
+    lie de la même façon (`linkIdentity`).
+  - **Client d'authentification de l'app en flux « implicite »** : avec des codes, aucune page ne
+    revient vers l'app, donc aucun vérificateur PKCE à garder. Le flux PKCE, par défaut dans le
+    client Dart, exigeait un stockage dédié et bloquait la demande de code avant tout envoi
+    (constaté sur l'émulateur, couvert depuis par `account_api_test.dart`).
+- **Alternatives écartées** : lien magique (s'ouvre souvent dans un autre navigateur que l'app) ;
+  mot de passe (à retenir, à réinitialiser, plus de surface d'attaque).
+- **Conséquences** : en production, il faut un SMTP réel et le modèle d'e-mail recopié dans le
+  service d'authentification (tâche manuelle).
+- **Impact** : fonctionnel (moyen).
+
+---
+
+## ADR-051 — Responsable de traitement, contact et pages publiques (Q5)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté — réponse de l'utilisateur à Q5
+- **Décideur** : utilisateur (Q5), mise en œuvre Claude
+- **Contexte** : §19 demande une politique de confidentialité accessible depuis l'app et à une
+  adresse publique ; Google Play exige aussi une page de suppression de compte.
+- **Décision** :
+  - Responsable de traitement : **Kelenix**.
+  - E-mail de contact **provisoire** `privacy@kelenix.invalid` : le domaine `.invalid` ne peut
+    recevoir aucun e-mail. Il est à remplacer avant publication (tâche manuelle).
+  - Adresse publique : **sous-domaine de kelenix.com** (`https://keyzavia.kelenix.com`).
+  - Pages statiques dans `web/` : `privacy.html`, `delete-account.html`, en français, anglais et
+    italien, la langue suivant le navigateur ou `?lang=`. Servies localement par le service
+    Docker `web` (port 3002), qui fournit aussi le modèle d'e-mail.
+  - Profil › Confidentialité ouvre la politique ; l'adresse vient de la configuration de build
+    (`WEB_URL`).
+- **Alternatives écartées** : GitHub Pages (prévu au plan ; le sous-domaine Kelenix a été choisi) ;
+  politique intégrée dans l'app seulement (Google Play exige une URL).
+- **Conséquences** : mise en ligne du sous-domaine, adresse de contact réelle, et vérification
+  que l'hébergement est bien dans l'Union européenne (la politique l'affirme) : tâches manuelles
+  validées par l'utilisateur.
+- **Impact** : légal (fort).
+
+---
+
 ## ADR-050 — Écran Premium et avantages de Keyzavia Plus (INTAKE §11, §12.1, §14)
 
 - **Date** : 2026-12-10

@@ -2109,6 +2109,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not possible in the subscription\'s current state.'**
   String get simInvalid;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTitle;
+
+  /// No description provided for @accountSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: keep your favorites and settings'**
+  String get accountSubtitle;
+
+  /// No description provided for @accountIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'You do not need an account to use Keyzavia. With one, your favorite themes and keyboard settings are saved, and you find them again on a new phone.'**
+  String get accountIntro;
+
+  /// No description provided for @accountEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail address'**
+  String get accountEmail;
+
+  /// No description provided for @accountSendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Get a code'**
+  String get accountSendCode;
+
+  /// No description provided for @accountCodeSent.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {email}. It is valid for 10 minutes.'**
+  String accountCodeSent(String email);
+
+  /// No description provided for @accountExisting.
+  ///
+  /// In en, this message translates to:
+  /// **'This address already has a Keyzavia account: the code signs you in to it, and your favorites are added to it.'**
+  String get accountExisting;
+
+  /// No description provided for @accountCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get accountCode;
+
+  /// No description provided for @accountConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get accountConfirm;
+
+  /// No description provided for @accountResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get accountResend;
+
+  /// No description provided for @accountOtherEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Use another address'**
+  String get accountOtherEmail;
+
+  /// No description provided for @accountInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'This e-mail address is not valid.'**
+  String get accountInvalidEmail;
+
+  /// No description provided for @accountTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait a minute before asking for a new code.'**
+  String get accountTooSoon;
+
+  /// No description provided for @accountWrongCode.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is wrong or has expired.'**
+  String get accountWrongCode;
+
+  /// No description provided for @accountReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Done: your account is ready.'**
+  String get accountReady;
+
+  /// No description provided for @accountSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}'**
+  String accountSignedIn(String email);
+
+  /// No description provided for @accountSignedInBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorite themes and keyboard settings are saved with your account.'**
+  String get accountSignedInBody;
+
+  /// No description provided for @accountSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOut;
+
+  /// No description provided for @accountSignOutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorite themes stay with your account and leave this phone. Your keyboard settings stay on this phone.'**
+  String get accountSignOutBody;
+
+  /// No description provided for @accountSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed out.'**
+  String get accountSignedOut;
+
+  /// No description provided for @accountDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get accountDelete;
+
+  /// No description provided for @accountDeleteData.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my data'**
+  String get accountDeleteData;
+
+  /// No description provided for @accountDeleteSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites, settings, consents and statistics kept by Keyzavia'**
+  String get accountDeleteSubtitle;
+
+  /// No description provided for @accountDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete everything?'**
+  String get accountDeleteTitle;
+
+  /// No description provided for @accountDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your favorites, settings, consents and statistics are erased from Keyzavia\'s server. This cannot be undone. Your purchases stay with your Google Play account. A Keyzavia Plus subscription is not cancelled: cancel it in Google Play.'**
+  String get accountDeleteBody;
+
+  /// No description provided for @accountDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get accountDeleteAction;
+
+  /// No description provided for @accountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data has been deleted.'**
+  String get accountDeleted;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyPolicySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What Keyzavia collects, why, and your rights'**
+  String get privacyPolicySubtitle;
+
+  /// No description provided for @privacyPolicyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'No browser could open the page.'**
+  String get privacyPolicyFailed;
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'News'**
+  String get inboxTitle;
+
+  /// No description provided for @inboxEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new for now.'**
+  String get inboxEmpty;
+
+  /// No description provided for @inboxAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell me about news'**
+  String get inboxAlerts;
+
+  /// No description provided for @inboxAlertsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification when Keyzavia publishes something new, checked about every {hours} hours.'**
+  String inboxAlertsBody(int hours);
+
+  /// No description provided for @inboxAlertsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are turned off for Keyzavia in Android\'s settings.'**
+  String get inboxAlertsDenied;
+
+  /// No description provided for @inboxOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get inboxOpenSettings;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

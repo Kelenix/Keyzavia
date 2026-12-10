@@ -6,6 +6,9 @@ import '../../../core/storage/preferences.dart';
 /// statistics (ADR-024).
 enum AgeGroup { minor, adult }
 
+/// Date of the privacy policy the consents are given under (web/public/privacy.html).
+const privacyPolicyVersion = '2026-12-10';
+
 class PrivacyChoices {
   const PrivacyChoices({this.ageGroup, this.statistics = false});
 

@@ -105,6 +105,12 @@ class FavoritesNotifier extends Notifier<Set<String>> {
     state = state.contains(themeId) ? ({...state}..remove(themeId)) : {...state, themeId};
     return ref.read(preferencesProvider).setStringList(key, state.toList());
   }
+
+  /// The account's favorites at sign-in, none at sign-out (ADR-055).
+  Future<void> replaceAll(Set<String> themeIds) {
+    state = {...themeIds};
+    return ref.read(preferencesProvider).setStringList(key, state.toList());
+  }
 }
 
 final favoritesProvider = NotifierProvider<FavoritesNotifier, Set<String>>(

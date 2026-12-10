@@ -23,6 +23,7 @@ class PlatformInfo {
     required this.filesDirectory,
     required this.cacheDirectory,
     required this.version,
+    this.osVersion = '',
     required this.hasVibrator,
   });
 
@@ -33,6 +34,9 @@ class PlatformInfo {
   final String filesDirectory;
   final String cacheDirectory;
   final String version;
+
+  /// Android's version, e.g. « 15 », for the activity counters (ADR-053).
+  final String osVersion;
   final bool hasVibrator;
 }
 
@@ -94,6 +98,10 @@ class KeyboardBridge {
   Future<bool> openSubscription(String product) async =>
       await _channel.invokeMethod<bool>('openSubscription', {'product': product}) ?? false;
 
+  /// A page of the Keyzavia website (privacy policy) in the browser; false when none can open it.
+  Future<bool> openUrl(String url) async =>
+      await _channel.invokeMethod<bool>('openUrl', {'url': url}) ?? false;
+
   /// Android's keyboard picker, where the user selects Keyzavia.
   Future<void> showPicker() => _channel.invokeMethod<void>('showPicker');
 
@@ -104,6 +112,7 @@ class KeyboardBridge {
       filesDirectory: info['files']! as String,
       cacheDirectory: info['cache']! as String,
       version: info['version'] as String? ?? '',
+      osVersion: info['osVersion'] as String? ?? '',
       hasVibrator: info['hasVibrator'] as bool? ?? false,
     );
   }

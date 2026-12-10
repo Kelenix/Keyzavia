@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
 import '../../../app/theme/kz_colors.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../account/application/account_providers.dart';
 
-/// Profile (INTAKE §11). The optional account arrives with Inc-11.
-class ProfileScreen extends StatelessWidget {
+/// Profile (INTAKE §11), with the optional account (ADR-052).
+class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navProfile)),
@@ -24,6 +26,12 @@ class ProfileScreen extends StatelessWidget {
             onTap: () => context.push(Routes.premium),
           ),
           for (final (icon, title, subtitle, route) in [
+            (
+              Icons.account_circle_outlined,
+              l10n.accountTitle,
+              ref.watch(accountProvider) ?? l10n.accountSubtitle,
+              Routes.account,
+            ),
             (Icons.keyboard_rounded, l10n.keyboardTitle, l10n.keyboardSubtitle, Routes.keyboard),
             (
               Icons.shopping_bag_outlined,

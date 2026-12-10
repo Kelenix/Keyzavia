@@ -10,6 +10,8 @@ import 'package:keyzavia/core/backend/backend.dart';
 import 'package:keyzavia/core/config/app_config.dart';
 import 'package:keyzavia/core/platform/keyboard_bridge.dart';
 import 'package:keyzavia/core/storage/preferences.dart';
+import 'package:keyzavia/features/account/application/account_providers.dart';
+import 'package:keyzavia/features/account/data/account_api.dart';
 import 'package:keyzavia/features/billing/application/billing_providers.dart';
 import 'package:keyzavia/features/billing/data/billing_api.dart';
 import 'package:keyzavia/features/billing/data/billing_store.dart';
@@ -21,11 +23,15 @@ import 'package:keyzavia/features/content/data/content_downloader.dart';
 import 'package:keyzavia/features/content/domain/downloaded_content.dart';
 import 'package:keyzavia/features/emoji/application/emoji_providers.dart';
 import 'package:keyzavia/features/emoji/domain/emoji_catalog.dart';
+import 'package:keyzavia/features/inbox/application/inbox_providers.dart';
+import 'package:keyzavia/features/inbox/data/inbox_api.dart';
 import 'package:keyzavia/features/keyboard/application/keyboard_providers.dart';
 import 'package:keyzavia/features/keyboard/data/keyboard_files.dart';
 import 'package:keyzavia/features/keyboard/domain/keyboard_favorites.dart';
 import 'package:keyzavia/features/keyboard/domain/keyboard_settings.dart';
 import 'package:keyzavia/features/onboarding/application/onboarding_provider.dart';
+import 'package:keyzavia/features/statistics/application/statistics.dart';
+import 'package:keyzavia/features/statistics/data/statistics_api.dart';
 import 'package:keyzavia/features/studio/application/studio_providers.dart';
 import 'package:keyzavia/features/studio/data/studio_repository.dart';
 import 'package:keyzavia/features/studio/domain/studio_theme.dart';
@@ -53,6 +59,14 @@ class FakeKeyboardBridge implements KeyboardBridge {
 
   @override
   Future<void> showPicker() async => pickerShown++;
+
+  final opened = <String>[];
+
+  @override
+  Future<bool> openUrl(String url) async {
+    opened.add(url);
+    return true;
+  }
 
   final subscriptionsOpened = <String>[];
 
@@ -388,6 +402,187 @@ class FakeBillingApi extends BillingApi {
   ];
 }
 
+/// The account service, played by the test: the code is always 123456.
+class FakeAccountApi extends AccountApi {
+  FakeAccountApi() : super(null);
+
+  final _changes = StreamController<void>.broadcast();
+  String? _email;
+  int _user = 1;
+  bool offline = false;
+  int deletions = 0;
+
+  /// What the server keeps for the current user.
+  Set<String> favoritesSaved = {};
+  Map<String, Object?>? settingsSaved;
+  final privacySaved = <String>[];
+
+  /// Addresses that already have an account, with what it keeps.
+  final existing = <String, ({Set<String> favorites, Map<String, Object?>? settings})>{};
+
+  void _online() {
+    if (offline) throw const SocketException('offline');
+  }
+
+  @override
+  String? get email => _email;
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
+  @override
+  Future<String> userId() async => 'user-$_user';
+
+  @override
+  Future<CodePurpose> requestCode(String address, String language) async {
+    _online();
+    if (!address.contains('@')) throw const AccountException(AccountFailure.invalidEmail);
+    return existing.containsKey(address) ? CodePurpose.signIn : CodePurpose.link;
+  }
+
+  @override
+  Future<void> verify(String address, String code, CodePurpose purpose) async {
+    _online();
+    if (code != '123456') throw const AccountException(AccountFailure.wrongCode);
+    if (existing[address] case final account? when purpose == CodePurpose.signIn) {
+      _user = 100;
+      favoritesSaved = {...account.favorites};
+      settingsSaved = account.settings;
+    }
+    _email = address;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> signOut() async {
+    _email = null;
+    _user++;
+    favoritesSaved = {};
+    settingsSaved = null;
+    _changes.add(null);
+  }
+
+  @override
+  Future<void> delete() async {
+    _online();
+    deletions++;
+    await signOut();
+  }
+
+  @override
+  Future<Set<String>> favorites() async {
+    _online();
+    return {...favoritesSaved};
+  }
+
+  @override
+  Future<void> saveFavorites(Set<String> themeIds) async {
+    _online();
+    favoritesSaved = {...themeIds};
+  }
+
+  @override
+  Future<Map<String, Object?>?> settings() async {
+    _online();
+    return settingsSaved;
+  }
+
+  @override
+  Future<void> saveSettings(Map<String, Object?> settings) async {
+    _online();
+    settingsSaved = settings;
+  }
+
+  @override
+  Future<void> savePrivacy({
+    required bool adult,
+    required bool statistics,
+    required String policy,
+  }) async {
+    _online();
+    privacySaved.add('user-$_user ${adult ? 'adult' : 'minor'} $statistics');
+  }
+}
+
+/// The statistics functions, played by the test.
+class FakeStatisticsApi extends StatisticsApi {
+  FakeStatisticsApi() : super(null);
+
+  bool offline = false;
+
+  /// Whether the keyboard was on, at each activity report.
+  final activity = <bool>[];
+
+  /// The installation declared by each activity report.
+  final declared = <String>[];
+
+  /// Names of the events received, in order.
+  final events = <String>[];
+
+  @override
+  Future<void> recordActivity({
+    required String installation,
+    required String appVersion,
+    required String osVersion,
+    required String language,
+    required bool keyboardEnabled,
+  }) async {
+    activity.add(keyboardEnabled);
+    declared.add(installation);
+  }
+
+  @override
+  Future<void> recordEvents(
+    String installation,
+    String appVersion,
+    List<Map<String, Object?>> events,
+  ) async {
+    if (offline) throw const SocketException('offline');
+    this.events.addAll(events.map((event) => event['name']! as String));
+  }
+}
+
+/// The news on the server: rows as the table holds them, with their audience.
+class FakeInboxApi extends InboxApi {
+  FakeInboxApi() : super(null);
+
+  final rows = <Map<String, Object?>>[];
+
+  @override
+  Future<List<Notice>> notices({required bool plus}) async => [
+    for (final row in rows)
+      if (row['audience'] == 'all' || row['audience'] == (plus ? 'plus' : 'free'))
+        Notice.fromJson(row),
+  ]..sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
+}
+
+/// Android's side of the news, played by the test.
+class FakeNewsBridge implements NewsBridge {
+  bool allowed = true;
+  int settingsOpened = 0;
+
+  /// The background check as last scheduled; null when cancelled.
+  ({int hours, bool plus, DateTime since})? scheduled;
+
+  @override
+  Future<bool> allow() async => allowed;
+
+  @override
+  Future<void> schedule({
+    required String server,
+    required String key,
+    required int hours,
+    required bool plus,
+    required DateTime since,
+  }) async => scheduled = (hours: hours, plus: plus, since: since);
+
+  @override
+  Future<void> cancel() async => scheduled = null;
+
+  @override
+  Future<void> openSettings() async => settingsOpened++;
+}
+
 class AppHarness {
   final bridge = FakeKeyboardBridge();
   final files = FakeKeyboardFiles();
@@ -396,6 +591,13 @@ class AppHarness {
   final studio = FakeStudioRepository();
   final store = FakeBillingStore();
   final billing = FakeBillingApi();
+  final account = FakeAccountApi();
+  final statistics = FakeStatisticsApi();
+  final inbox = FakeInboxApi();
+  final news = FakeNewsBridge();
+
+  /// A server address makes the news check schedulable; the server itself is always faked.
+  AppConfig config = const AppConfig(environment: AppEnvironment.dev);
   late final SharedPreferencesWithCache preferences;
 
   Future<void> init({bool onboardingDone = false}) async {
@@ -408,7 +610,7 @@ class AppHarness {
 
   Widget app() => ProviderScope(
     overrides: [
-      appConfigProvider.overrideWithValue(const AppConfig(environment: AppEnvironment.dev)),
+      appConfigProvider.overrideWithValue(config),
       preferencesProvider.overrideWithValue(preferences),
       platformInfoProvider.overrideWithValue(
         const PlatformInfo(
@@ -427,6 +629,10 @@ class AppHarness {
       studioRepositoryProvider.overrideWithValue(studio),
       billingStoreProvider.overrideWithValue(store),
       billingApiProvider.overrideWithValue(billing),
+      accountApiProvider.overrideWithValue(account),
+      statisticsApiProvider.overrideWithValue(statistics),
+      inboxApiProvider.overrideWithValue(inbox),
+      newsBridgeProvider.overrideWithValue(news),
       emojiCatalogProvider.overrideWithValue(AsyncData(_emojis)),
       // The real list, read here: assets loaded inside a widget test may never arrive.
       starterThemesProvider.overrideWithValue(

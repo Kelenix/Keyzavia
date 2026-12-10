@@ -64,6 +64,7 @@ const app = {
   SUPABASE_URL: `http://10.0.2.2:${port}`,
   SUPABASE_ANON_KEY: values.ANON_KEY,
   RIGHTS_PUBLIC_KEY: values.RIGHTS_PUBLIC_KEY,
+  WEB_URL: `http://10.0.2.2:${values.WEB_PORT || '3002'}`,
 };
 writeFileSync(devJson, `${JSON.stringify(app, null, 2)}\n`);
 

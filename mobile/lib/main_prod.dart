@@ -8,6 +8,7 @@ void main() => bootstrap(
     environment: AppEnvironment.prod,
     serverUrl: const String.fromEnvironment('SUPABASE_URL'),
     serverKey: const String.fromEnvironment('SUPABASE_ANON_KEY'),
+    webUrl: const String.fromEnvironment('WEB_URL', defaultValue: 'https://keyzavia.kelenix.com'),
     adUnits: AdUnits.fromEnvironment(),
   ),
 );

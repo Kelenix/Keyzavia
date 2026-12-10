@@ -157,6 +157,12 @@ select pg_temp.demo_installation(d * 13), 'theme_applied',
   created_at + interval '20 seconds', true
 from (select theme_id, created_at, row_number() over (order by created_at) as d from public.downloads where is_demo and theme_id is not null) dl
 union all
+-- Each downloaded theme was looked at twice before.
+select pg_temp.demo_installation(d * 13), 'theme_viewed', jsonb_build_object('theme_id', theme_id), '1.0.0',
+  created_at - v * interval '3 minutes', true
+from (select theme_id, created_at, row_number() over (order by created_at) as d from public.downloads where is_demo and theme_id is not null) dl
+cross join generate_series(1, 2) as v
+union all
 select pg_temp.demo_installation(k * 7), 'paywall_viewed', jsonb_build_object('source', (array['theme', 'studio', 'settings'])[1 + k % 3]),
   '1.0.0', now() - k * interval '17 hours', true
 from generate_series(1, 85) as k

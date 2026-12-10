@@ -1,0 +1,47 @@
+:root {
+  --ink: #14243b;
+  --muted: #55627a;
+  --electric: #2563eb;
+  --mint: #00bfa6;
+  --line: #dde3ee;
+  --danger: #c62828;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  line-height: 1.55;
+}
+body { margin: 0; background: #f6f8fc; }
+header, main, footer { max-width: 46rem; margin: 0 auto; padding: 1rem 1.25rem; }
+header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+header img { height: 2.25rem; width: auto; }
+nav.langs a { margin-left: 0.75rem; color: var(--muted); text-decoration: none; }
+html[data-lang='fr'] nav.langs a[hreflang='fr'],
+html[data-lang='en'] nav.langs a[hreflang='en'],
+html[data-lang='it'] nav.langs a[hreflang='it'] { color: var(--ink); font-weight: 700; }
+/* One language at a time once site.js has picked it; without script, all three follow. */
+html[data-lang='fr'] main [lang]:not([lang='fr']),
+html[data-lang='en'] main [lang]:not([lang='en']),
+html[data-lang='it'] main [lang]:not([lang='it']) { display: none; }
+main { background: #fff; border: 1px solid var(--line); border-radius: 1rem; }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.15rem; margin-top: 1.75rem; }
+a { color: var(--electric); }
+.meta, footer { color: var(--muted); font-size: 0.9rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem; border-bottom: 1px solid var(--line); }
+@media (max-width: 40rem) {
+  table, tbody, tr, td { display: block; }
+  thead { display: none; }
+  td { border: 0; padding: 0.15rem 0; }
+  td:first-child { font-weight: 700; padding-top: 0.75rem; }
+  tr { border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; }
+}
+form { display: grid; gap: 0.75rem; margin: 1rem 0; }
+input { font: inherit; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 0.6rem; }
+input[name='token'] { letter-spacing: 0.4em; font-size: 1.3rem; max-width: 12rem; }
+button { font: inherit; font-weight: 700; padding: 0.7rem 1rem; border: 0; border-radius: 0.6rem; background: var(--electric); color: #fff; cursor: pointer; justify-self: start; }
+button.danger { background: var(--danger); }
+button:disabled { opacity: 0.6; cursor: wait; }
+[data-message] { padding: 0.6rem 0.8rem; border-radius: 0.6rem; background: #fdecea; color: var(--danger); }
+[data-step='done'] p:first-of-type { font-weight: 700; color: #00796b; }
+.home { display: grid; gap: 0.75rem; }
+.home a { display: block; padding: 1rem; border: 1px solid var(--line); border-radius: 0.8rem; text-decoration: none; font-weight: 700; }

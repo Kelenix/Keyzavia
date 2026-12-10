@@ -46,7 +46,13 @@ class Backend {
     required String key,
     SessionStore? store,
     http.Client? httpClient,
-  }) : client = SupabaseClient(url, key, httpClient: httpClient),
+  }) : client = SupabaseClient(
+         url,
+         key,
+         httpClient: httpClient,
+         // E-mail codes only (ADR-052): no link opens the app, so no PKCE verifier to keep.
+         authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit),
+       ),
        _store = store ?? SessionStore(url);
 
   final String url;

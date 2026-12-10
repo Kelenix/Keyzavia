@@ -53,7 +53,7 @@ export function PublicationActions({ table, id, status, label, blocked }: Props)
   const buttons: Record<Status, ReactNode> = {
     draft: (
       <>
-        {table === 'themes' && (
+        {(table === 'themes' || table === 'notifications') && (
           <Button variant="default" onClick={open} disabled={Boolean(blocked)}>
             Programmer
           </Button>
@@ -107,7 +107,7 @@ export function PublicationActions({ table, id, status, label, blocked }: Props)
             valueFormat="DD/MM/YYYY HH:mm"
           />
           <Text size="xs" c="dimmed">
-            Le thème est publié automatiquement à cette heure (vérification chaque minute).
+            Publication automatique à cette heure (vérification chaque minute).
           </Text>
           <Group justify="flex-end">
             <Button variant="default" onClick={close}>

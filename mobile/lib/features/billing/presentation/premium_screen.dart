@@ -8,6 +8,7 @@ import '../../../core/platform/keyboard_bridge.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/domain/catalog.dart';
+import '../../statistics/application/statistics.dart';
 import '../application/billing_providers.dart';
 import '../data/billing_api.dart';
 import 'unlock_options.dart';
@@ -47,11 +48,22 @@ String? plusStatus(AppLocalizations l10n, PlusSubscription subscription) {
 
 /// Keyzavia Plus (§11, §12.1, §14, ADR-050): its benefits, the monthly offer at Google Play's
 /// price, the terms of the subscription, and for a subscriber where it stands.
-class PremiumScreen extends ConsumerWidget {
+class PremiumScreen extends ConsumerStatefulWidget {
   const PremiumScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PremiumScreen> createState() => _PremiumScreenState();
+}
+
+class _PremiumScreenState extends ConsumerState<PremiumScreen> {
+  @override
+  void initState() {
+    super.initState();
+    ref.read(statisticsProvider).record('paywall_viewed');
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final product = ref.watch(catalogProvider).value?.catalog.plus;

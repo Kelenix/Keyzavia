@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/about/presentation/about_screen.dart';
+import '../features/account/presentation/account_screen.dart';
 import '../features/billing/presentation/premium_screen.dart';
 import '../features/billing/presentation/purchases_screen.dart';
 import '../features/catalog/presentation/collection_screen.dart';
@@ -11,6 +12,7 @@ import '../features/emoji/presentation/emoji_screen.dart';
 import '../features/explore/presentation/explore_screen.dart';
 import '../features/fonts/presentation/fonts_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/inbox/presentation/inbox_screen.dart';
 import '../features/keyboard/presentation/keyboard_settings_screen.dart';
 import '../features/my_themes/presentation/my_themes_screen.dart';
 import '../features/onboarding/application/onboarding_provider.dart';
@@ -38,6 +40,7 @@ abstract final class Routes {
   static const support = '/profile/support';
   static const about = '/profile/about';
   static const purchases = '/profile/purchases';
+  static const account = '/profile/account';
 
   /// Full-screen pages above the tabs; the keyboard's toolbar opens the last four.
   static String themeOf(String slug) => '/theme/$slug';
@@ -50,6 +53,9 @@ abstract final class Routes {
 
   /// Keyzavia Plus: its benefits, the offer, the state of the subscription.
   static const premium = '/premium';
+
+  /// The news written in the back-office, opened from Home's bell or a notification.
+  static const inbox = '/inbox';
 
   /// The Studio's editor, for a new theme or one made before.
   static const studioNew = '/studio/new';
@@ -84,6 +90,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             _child(Routes.support, const SupportScreen()),
             _child(Routes.about, const AboutScreen()),
             _child(Routes.purchases, const PurchasesScreen()),
+            _child(Routes.account, const AccountScreen()),
           ]),
         ],
       ),
@@ -116,6 +123,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.fonts, builder: (context, state) => const FontsScreen()),
       GoRoute(path: Routes.sounds, builder: (context, state) => const SoundsScreen()),
       GoRoute(path: Routes.premium, builder: (context, state) => const PremiumScreen()),
+      GoRoute(path: Routes.inbox, builder: (context, state) => const InboxScreen()),
     ],
   );
   ref.onDispose(router.dispose);

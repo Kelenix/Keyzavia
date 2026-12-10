@@ -1,6 +1,7 @@
 import { AppShell, Badge, Burger, Group, Image, Menu, NavLink, Text, UnstyledButton } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
+  IconBell,
   IconCategory,
   IconChevronDown,
   IconHistory,
@@ -24,6 +25,7 @@ const LINKS = [
   { to: '/categories', label: 'Catégories', icon: IconCategory },
   { to: '/fonts', label: 'Polices', icon: IconTypography },
   { to: '/stickers', label: 'Stickers', icon: IconSticker },
+  { to: '/notifications', label: 'Notifications', icon: IconBell },
   { to: '/purchases', label: 'Achats et abonnements', icon: IconReceipt },
   { to: '/settings', label: 'Configuration', icon: IconSettings },
   { to: '/audit', label: 'Journal d’audit', icon: IconHistory },

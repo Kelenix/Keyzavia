@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { must, supabase } from '../lib/supabase';
-import type { I18n } from '../lib/types';
+import type { AppNotification, I18n } from '../lib/types';
 
 // Dashboard (§15.2) ----------------------------------------------------------------------------
 
@@ -11,10 +11,18 @@ export interface Dashboard {
   activeMonth: number;
   activeInPeriod: number;
   keyboardsEnabled: number;
+  activationRate: number;
+  /** Installations first seen N days ago or more in the period, and the share seen again N days later. */
+  retention: Record<'d1' | 'd7' | 'd30', { cohort: number; rate: number }>;
   liveThemes: number;
   downloads: number;
+  /** From the statistics of adults who said yes only (ADR-053). */
+  themesViewed: number;
+  themesApplied: number;
+  statisticsInstallations: number;
   purchases: number;
   activeSubscriptions: number;
+  churnRate: number;
   buyers: number;
   conversionRate: number;
   daily: { day: string; installations: number; downloads: number; purchases: number }[];
@@ -152,4 +160,26 @@ export function changedFields(entry: Pick<AuditEntry, 'before' | 'after'>): { fi
     .filter((k) => JSON.stringify(entry.before?.[k]) !== JSON.stringify(entry.after?.[k]))
     .sort()
     .map((field) => ({ field, before: entry.before?.[field], after: entry.after?.[field] }));
+}
+
+// Notifications (§11, ADR-056) ----------------------------------------------------------------------
+
+export const useNotifications = () =>
+  useQuery({
+    queryKey: ['notifications'],
+    queryFn: async () =>
+      must(
+        await supabase
+          .from('notifications')
+          .select('id,slug,title,body,link,audience,status,published_at,ends_at')
+          .order('created_at', { ascending: false }),
+      ) as AppNotification[],
+  });
+
+export type NotificationInput = Pick<AppNotification, 'slug' | 'title' | 'body' | 'link' | 'audience' | 'ends_at'>;
+
+/** Saves the texts; publication goes through the status buttons. */
+export async function saveNotification(id: string | null, input: NotificationInput): Promise<void> {
+  const query = id ? supabase.from('notifications').update(input).eq('id', id) : supabase.from('notifications').insert(input);
+  must(await query.select('id').single());
 }

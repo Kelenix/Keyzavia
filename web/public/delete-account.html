@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-fr="Keyzavia — Supprimer mon compte" data-it="Keyzavia — Elimina il mio account">Keyzavia — Delete my account</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js"></script>
+  <script src="config.js" defer></script>
+  <script src="delete-account.js" defer></script>
+</head>
+<body>
+<header>
+  <a href="./"><img src="logo.svg" alt="Keyzavia"></a>
+  <nav class="langs" aria-label="Language">
+    <a href="?lang=fr" hreflang="fr">Français</a><a href="?lang=en" hreflang="en">English</a><a href="?lang=it" hreflang="it">Italiano</a>
+  </nav>
+</header>
+<main>
+  <h1><span lang="fr">Supprimer mon compte Keyzavia</span><span lang="en">Delete my Keyzavia account</span><span lang="it">Elimina il mio account Keyzavia</span></h1>
+
+  <section data-step="email">
+    <p lang="fr">Saisis l'adresse e-mail de ton compte : tu vas recevoir un code à 6 chiffres pour prouver qu'elle est à toi.</p>
+    <p lang="en">Enter your account's e-mail address: you will receive a 6-digit code to prove it is yours.</p>
+    <p lang="it">Inserisci l'indirizzo e-mail del tuo account: riceverai un codice di 6 cifre per dimostrare che è tuo.</p>
+    <form id="email-form">
+      <input name="email" type="email" required maxlength="254" autocomplete="email" aria-label="E-mail">
+      <button type="submit"><span lang="fr">Recevoir un code</span><span lang="en">Get a code</span><span lang="it">Ricevi un codice</span></button>
+    </form>
+    <p class="meta" lang="fr">Tu n'as pas créé de compte ? Tes données sont liées à ton téléphone : supprime-les dans l'application, Profil › Compte › Supprimer mes données. Si tu désinstalles l'application, elles sont effacées automatiquement après 13 mois.</p>
+    <p class="meta" lang="en">No account? Your data is tied to your phone: delete it in the app, Profile › Account › Delete my data. If you uninstall the app, it is erased automatically after 13 months.</p>
+    <p class="meta" lang="it">Non hai un account? I tuoi dati sono legati al telefono: cancellali nell'app, Profilo › Account › Elimina i miei dati. Se disinstalli l'app, vengono cancellati automaticamente dopo 13 mesi.</p>
+  </section>
+
+  <section data-step="code" hidden>
+    <p lang="fr">Si un compte Keyzavia utilise cette adresse, un code à 6 chiffres vient d'y être envoyé. Il est valable 10 minutes.</p>
+    <p lang="en">If a Keyzavia account uses this address, a 6-digit code has just been sent to it. It is valid for 10 minutes.</p>
+    <p lang="it">Se un account Keyzavia usa questo indirizzo, è appena stato inviato un codice di 6 cifre. È valido per 10 minuti.</p>
+    <form id="code-form">
+      <input name="token" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" aria-label="Code">
+      <button type="submit"><span lang="fr">Vérifier</span><span lang="en">Check</span><span lang="it">Verifica</span></button>
+    </form>
+  </section>
+
+  <section data-step="confirm" hidden>
+    <p lang="fr">Ton compte et ses données vont être supprimés définitivement : adresse e-mail, favoris, réglages du clavier, choix de confidentialité et statistiques. Tes achats restent enregistrés chez Google Play, sans lien avec toi.</p>
+    <p lang="en">Your account and its data will be deleted for good: e-mail address, favorites, keyboard settings, privacy choices and statistics. Your purchases stay recorded at Google Play, no longer linked to you.</p>
+    <p lang="it">Il tuo account e i suoi dati verranno cancellati definitivamente: indirizzo e-mail, preferiti, impostazioni della tastiera, scelte sulla privacy e statistiche. I tuoi acquisti restano registrati su Google Play, senza legame con te.</p>
+    <p lang="fr"><strong>Un abonnement Keyzavia Plus n'est pas résilié pour autant</strong> : résilie-le dans Google Play › Paiements et abonnements.</p>
+    <p lang="en"><strong>A Keyzavia Plus subscription is not cancelled by this</strong>: cancel it in Google Play › Payments &amp; subscriptions.</p>
+    <p lang="it"><strong>Un abbonamento Keyzavia Plus non viene annullato</strong>: annullalo in Google Play › Pagamenti e abbonamenti.</p>
+    <button id="delete" class="danger" type="button"><span lang="fr">Supprimer définitivement mon compte</span><span lang="en">Delete my account for good</span><span lang="it">Elimina definitivamente il mio account</span></button>
+  </section>
+
+  <section data-step="done" hidden>
+    <p lang="fr">Ton compte Keyzavia a été supprimé.</p>
+    <p lang="en">Your Keyzavia account has been deleted.</p>
+    <p lang="it">Il tuo account Keyzavia è stato eliminato.</p>
+    <p lang="fr">Sur un téléphone où tu étais connecté, l'application repart avec une session anonyme vide.</p>
+    <p lang="en">On a phone where you were signed in, the app starts again with an empty anonymous session.</p>
+    <p lang="it">Su un telefono dove avevi effettuato l'accesso, l'app riparte con una sessione anonima vuota.</p>
+  </section>
+
+  <p data-message="wrong-code" hidden><span lang="fr">Code incorrect ou expiré.</span><span lang="en">Wrong or expired code.</span><span lang="it">Codice errato o scaduto.</span></p>
+  <p data-message="wait" hidden><span lang="fr">Trop de tentatives : réessaie dans quelques minutes.</span><span lang="en">Too many attempts: try again in a few minutes.</span><span lang="it">Troppi tentativi: riprova tra qualche minuto.</span></p>
+  <p data-message="admin" hidden><span lang="fr">Ce compte administrateur se gère depuis le back-office.</span><span lang="en">This administrator account is managed from the back-office.</span><span lang="it">Questo account amministratore si gestisce dal back-office.</span></p>
+  <p data-message="error" hidden><span lang="fr">Le service ne répond pas : réessaie plus tard.</span><span lang="en">The service is not responding: try again later.</span><span lang="it">Il servizio non risponde: riprova più tardi.</span></p>
+
+  <p class="meta"><a href="privacy.html?lang=fr" lang="fr">Politique de confidentialité</a><a href="privacy.html?lang=en" lang="en">Privacy policy</a><a href="privacy.html?lang=it" lang="it">Informativa sulla privacy</a></p>
+</main>
+<footer>© Kelenix — Keyzavia</footer>
+</body>
+</html>

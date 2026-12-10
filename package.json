@@ -15,6 +15,7 @@
     "test:db": "node infrastructure/scripts/kz.mjs test",
     "test:functions": "node --test backend/supabase/functions/_shared/*.test.ts",
     "test:subscriptions": "node --test infrastructure/scripts/e2e/subscriptions.test.mjs",
+    "test:accounts": "node --test infrastructure/scripts/e2e/accounts.test.mjs",
     "reset": "node infrastructure/scripts/kz.mjs reset",
     "wipe": "node infrastructure/scripts/kz.mjs wipe",
     "backup": "node infrastructure/scripts/kz.mjs backup",

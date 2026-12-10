@@ -4,40 +4,11 @@
 // (`npm run up`); run with `npm run test:subscriptions`. Throwaway users, deleted at the end.
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 
-const env = Object.fromEntries(
-  readFileSync(new URL('../../../.env', import.meta.url), 'utf8').split(/\r?\n/)
-    .filter((line) => /^[A-Z0-9_]+=/.test(line))
-    .map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]),
-);
-const URL_BASE = env.PUBLIC_URL || 'http://localhost:8000';
-const SERVICE = { apikey: env.SERVICE_ROLE_KEY, Authorization: `Bearer ${env.SERVICE_ROLE_KEY}` };
+import { call, env, newUser, SERVICE, URL_BASE, users } from './stack.mjs';
+
 const PLUS = 'kz_plus';
-const users = [];
-
-async function call(path, { token, body, headers = {}, method = 'POST' } = {}) {
-  const res = await fetch(`${URL_BASE}${path}`, {
-    method,
-    headers: {
-      apikey: env.ANON_KEY,
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...headers,
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const text = await res.text();
-  return { status: res.status, json: text ? JSON.parse(text) : null };
-}
-
-/** A new anonymous user, as the app creates one on a new phone. */
-async function newUser() {
-  const { json } = await call('/auth/v1/signup', { body: {} });
-  users.push(json.user.id);
-  return { id: json.user.id, token: json.access_token };
-}
 
 const fn = (user, name, body) => call(`/functions/v1/${name}`, { token: user.token, body });
 

@@ -20,6 +20,7 @@ Base PostgreSQL (Supabase auto-hébergé, ADR-003). Source de vérité : les mig
 | `20261210…0100_back_office` | `private.sign_in_failures`, fonctions `admin_dashboard(days)`, `admin_theme_stats(theme)` | Blocage après 5 échecs de connexion (crochets GoTrue, ADR-040) ; un contenu publié ou programmé doit avoir ses images, son aperçu ou sa couverture ; identifiant figé après publication (ADR-041) ; chiffres du back-office, session `aal2` exigée (ADR-042). |
 | `20261210…0200_billing` | fonctions `billing_record_purchase(...)`, `billing_record_reward(...)` | Achat vérifié enregistré une fois par jeton avec ses droits, rattaché à l'utilisateur qui le présente (restauration) ; vidéo récompensée : thème premium éligible, 24 h, au plus 3 par 24 h glissantes, une fois par transaction AdMob (ADR-043, ADR-046). Appelables seulement par le rôle de service. |
 | `20261210…0300_subscriptions` | fonctions `billing_record_subscription(...)`, `billing_record_voided(...)` | État d'un abonnement Keyzavia Plus lu chez Google Play, enregistré une fois par jeton puis tenu à jour avec son droit `plus` et l'événement qui l'a changé ; réabonnement rattaché au même utilisateur ; achat remboursé ou révoqué : droits retirés (ADR-048, ADR-049). Appelables seulement par le rôle de service. |
+| `20261210…0400_accounts` | fonctions `record_activity(...)`, `record_events(...)`, `account_delete_data(user)`, tâche `purge-inactive-anonymous-users` | Réglages du clavier synchronisés contrôlés champ par champ (`private.is_keyboard_settings`, aucun texte libre) ; compteurs d'activité par installation, sans consentement ; événements seulement pour un adulte consentant, sur une installation qu'il a déclarée, en liste blanche, 50 par envoi et 1000 par jour (ADR-053) ; effacement des statistiques d'un utilisateur supprimé ; purge des anonymes inactifs depuis 13 mois (ADR-054) ; tableau de bord : activation, rétention J1/J7/J30, thèmes consultés et appliqués, désabonnement. |
 
 ## Règles transverses
 
@@ -67,6 +68,7 @@ une Edge Function.
 | Fonction | Appel | Rôle |
 |---|---|---|
 | `health` | `GET` | Vérifie que les fonctions répondent. |
+| `account-delete` | `POST` avec la session | Supprime l'utilisateur de la session et ses données (statistiques de ses installations, puis cascade : profil, installations, réglages, favoris, consentements, droits, téléchargements) ; les achats restent sans personne rattachée ; refuse un compte administrateur (ADR-054). Appelée par l'app et par la page web de suppression. |
 | `content-download` | `POST {kind, slug}` avec la session (anonyme ou non) ; `kind` = `theme`, `sticker_pack`, `font` ou `sound` | Vérifie le droit au contenu, renvoie la configuration d'un thème et, pour chaque fichier, une URL signée de 10 minutes, son SHA-256 et sa taille ; compte un téléchargement par utilisateur, contenu et version (ADR-027, ADR-032). Un thème vient avec son fond, son son et sa police ; un pack avec ses stickers ; une police ou un son seul. |
 
 Aucun fichier n'est jamais envoyé par les utilisateurs (photos du Studio conservées sur le

@@ -1,0 +1,21 @@
+<!-- Sign-in and account e-mails (magic link, e-mail change), read by the auth service: the 6-digit
+     code typed in the app or on the deletion page (ADR-052), in the language the app gave. -->
+<div style="font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #14243b; max-width: 32rem">
+  <p style="font-weight: 800; font-size: 20px; color: #2563eb">Keyzavia</p>
+{{ if eq .Data.locale "fr" }}
+  <p>Voici ton code Keyzavia :</p>
+  <p style="font-size: 32px; font-weight: 800; letter-spacing: 8px">{{ .Token }}</p>
+  <p>Il est valable 10 minutes. Ne le donne à personne : Keyzavia ne te le demandera jamais ailleurs que dans l'application ou sur sa page de suppression de compte.</p>
+  <p style="color: #55627a">Tu n'as rien demandé ? Ignore cet e-mail : rien ne change sans ce code.</p>
+{{ else if eq .Data.locale "it" }}
+  <p>Ecco il tuo codice Keyzavia:</p>
+  <p style="font-size: 32px; font-weight: 800; letter-spacing: 8px">{{ .Token }}</p>
+  <p>È valido per 10 minuti. Non darlo a nessuno: Keyzavia non te lo chiederà mai fuori dall'app o dalla sua pagina di eliminazione dell'account.</p>
+  <p style="color: #55627a">Non hai chiesto nulla? Ignora questa e-mail: senza questo codice non cambia niente.</p>
+{{ else }}
+  <p>Here is your Keyzavia code:</p>
+  <p style="font-size: 32px; font-weight: 800; letter-spacing: 8px">{{ .Token }}</p>
+  <p>It is valid for 10 minutes. Never share it: Keyzavia will only ask for it in the app or on its account deletion page.</p>
+  <p style="color: #55627a">Didn't ask for anything? Ignore this e-mail: nothing changes without this code.</p>
+{{ end }}
+</div>
