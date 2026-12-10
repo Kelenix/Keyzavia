@@ -39,8 +39,9 @@
     notifications RTDN, sur `https://keyzavia-api.kelenix.com/functions/v1/play-notifications`
     (jeton `PLAY_NOTIFICATIONS_TOKEN` du `.env` du serveur) ;
   - le catalogue de démonstration (`is_demo`) sera retiré avant la publication (Inc-13) ;
-  - le projet Cloud `tpgnbsganxpvgphnnzxz` n'est plus utilisé ; sa suppression attend l'accord de
-    l'utilisateur.
+  - le projet Cloud `tpgnbsganxpvgphnnzxz` a été supprimé le 2026-12-10, avec l'accord de
+    l'utilisateur, une fois l'app essayée sur son téléphone ; une dernière copie de sa base est
+    gardée sur le serveur (`/opt/backups/keyzavia/cloud-avant-suppression-2026-12-10`).
 - **Impact** : financier (nul), technique (moyen).
 
 ---

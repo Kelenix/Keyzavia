@@ -11,7 +11,7 @@
 | Journal de Langue | `journal-api.kelenix.com` | nouvel AAB signé avec la clé d'envoi pour le test fermé, puis suppression du projet Cloud |
 | Flirt Coach | `flirtcoach-api.kelenix.com` | idem |
 | Histoires du Soir | `histoires-api.kelenix.com` | idem |
-| Keyzavia | `keyzavia-api.kelenix.com` (pile : `infrastructure/vps/`) | SMTP, compte de service Google Play et notifications RTDN ; suppression du projet Cloud gratuit |
+| Keyzavia | `keyzavia-api.kelenix.com` (pile : `infrastructure/vps/`) | SMTP, compte de service Google Play et notifications RTDN (projet Cloud supprimé le 2026-12-10) |
 
 ## Objectif
 
