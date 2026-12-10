@@ -34,7 +34,7 @@ class PurchasesScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(purchasesProvider.future),
         child: ListView(
-          padding: const EdgeInsets.only(bottom: 32),
+          padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
           children: [
             if (catalog?.plus != null)
               ListTile(

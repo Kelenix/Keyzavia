@@ -141,16 +141,6 @@ abstract final class AppTheme {
         side: BorderSide(color: brand.cardBorder),
         labelStyle: text.labelLarge,
       ),
-      navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: scheme.surface,
-        indicatorColor: scheme.primaryContainer,
-        elevation: 0,
-        height: 68,
-        // Five tabs leave about 72 dp each on a 360 dp phone: "Mes thèmes" must fit on one line.
-        labelTextStyle: WidgetStatePropertyAll(
-          text.labelMedium?.copyWith(fontSize: 11, letterSpacing: 0),
-        ),
-      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         shape: rounded,

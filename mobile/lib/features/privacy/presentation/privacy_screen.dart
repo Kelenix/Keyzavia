@@ -30,7 +30,7 @@ class PrivacyScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.privacyScreenTitle)),
       body: ListView(
-        padding: const EdgeInsets.only(bottom: 32),
+        padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
         children: [
           const Padding(padding: EdgeInsets.symmetric(horizontal: 16), child: PrivacyPromises()),
           if (website.isNotEmpty)

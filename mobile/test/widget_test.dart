@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keyzavia/app/router.dart';
 import 'package:keyzavia/core/platform/keyboard_bridge.dart';
+import 'package:keyzavia/features/shell/presentation/floating_nav_bar.dart';
 
 import 'support/app_harness.dart';
 
@@ -19,14 +21,35 @@ void main() {
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(FloatingNavBar), findsOneWidget);
     expect(find.text('Search for a theme'), findsOneWidget);
 
     for (final label in ['Explore', 'Create', 'My themes', 'Profile']) {
-      await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+      await tester.tap(
+        find.descendant(of: find.byType(FloatingNavBar), matching: find.text(label)),
+      );
       await tester.pumpAndSettle();
       expect(find.widgetWithText(AppBar, label), findsOneWidget);
     }
+  });
+
+  testWidgets('draws edge to edge, with no veil behind the system bars', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+
+    await tester.pumpWidget(harness.app());
+    await tester.pumpAndSettle();
+
+    final style = SystemChrome.latestStyle!;
+    expect(style.systemNavigationBarColor, Colors.transparent);
+    expect(style.systemNavigationBarContrastEnforced, isFalse);
+    expect(style.systemNavigationBarIconBrightness, Brightness.light);
+    expect(style.statusBarColor, Colors.transparent);
+
+    // Home's list scrolls beneath the floating bar but ends above it.
+    final list = tester.widget<ListView>(find.byType(ListView).first);
+    final bar = tester.getSize(find.byType(FloatingNavBar)).height;
+    expect(list.padding!.vertical, greaterThan(bar));
   });
 
   testWidgets('uses the French copy when the device is in French', (tester) async {
@@ -101,6 +124,7 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
+    await reveal(tester, find.text('About'));
     await tester.tap(find.text('About'));
     await tester.pumpAndSettle();
     expect(find.text('Version 1.0.0-dev'), findsOneWidget);
@@ -114,7 +138,7 @@ void main() {
     await tester.pumpAndSettle();
 
     ProviderScope.containerOf(
-      tester.element(find.byType(NavigationBar)),
+      tester.element(find.byType(FloatingNavBar)),
     ).read(routerProvider).go('/themes/nowhere');
     await tester.pumpAndSettle();
     expect(find.text('Search for a theme'), findsOneWidget);

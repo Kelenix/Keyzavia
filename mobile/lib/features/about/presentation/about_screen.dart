@@ -18,7 +18,7 @@ class AboutScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.aboutTitle)),
       body: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.fromLTRB(24, 24, 24, 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           SvgPicture.asset('assets/branding/icon.svg', height: 72, excludeFromSemantics: true),
           const SizedBox(height: 16),

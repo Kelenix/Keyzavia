@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keyzavia/core/platform/keyboard_bridge.dart';
 import 'package:keyzavia/features/catalog/application/catalog_providers.dart';
 import 'package:keyzavia/features/content/domain/downloaded_content.dart';
+import 'package:keyzavia/features/shell/presentation/floating_nav_bar.dart';
 
 import 'support/app_harness.dart';
 import 'support/catalog_fixture.dart';
@@ -22,7 +23,7 @@ void main() {
   }
 
   Future<void> openTab(WidgetTester tester, String label) async {
-    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text(label)));
+    await tester.tap(find.descendant(of: find.byType(FloatingNavBar), matching: find.text(label)));
     await tester.pumpAndSettle();
   }
 

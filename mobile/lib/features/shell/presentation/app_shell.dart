@@ -7,11 +7,12 @@ import '../../ads/application/ads_providers.dart';
 import '../../billing/application/billing_providers.dart';
 import '../../content/application/keyboard_content.dart';
 import '../../themes/application/theme_providers.dart';
+import 'floating_nav_bar.dart';
 
-/// Bottom navigation with the five main sections (INTAKE §11 « Navigation principale »). Past the
-/// onboarding, it also completes interrupted purchases, keeps an interstitial ready, and tells
-/// the user when a theme, font or sound is no longer included: a video's day or Keyzavia Plus
-/// over (§12.3, §13, §14).
+/// Floating bottom navigation with the five main sections (INTAKE §11 « Navigation principale »).
+/// Past the onboarding, it also completes interrupted purchases, keeps an interstitial ready, and
+/// tells the user when a theme, font or sound is no longer included: a video's day or Keyzavia
+/// Plus over (§12.3, §13, §14).
 class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key, required this.shell});
 
@@ -57,35 +58,40 @@ class _AppShellState extends ConsumerState<AppShell> {
       ..listen(rightsProvider, (_, _) => _enforceRights())
       ..watch(interstitialProvider);
     return Scaffold(
-      body: shell,
-      bottomNavigationBar: NavigationBar(
+      // The sections scroll beneath the floating bar, to the edge of the screen; the bar's height
+      // reaches them as bottom padding (ADR-058), and as view padding so that their floating
+      // buttons rise above it too.
+      extendBody: true,
+      body: Builder(
+        builder: (context) {
+          final media = MediaQuery.of(context);
+          return MediaQuery(
+            data: media.copyWith(
+              viewPadding: media.viewPadding.copyWith(bottom: media.padding.bottom),
+            ),
+            child: shell,
+          );
+        },
+      ),
+      bottomNavigationBar: FloatingNavBar(
         selectedIndex: shell.currentIndex,
-        onDestinationSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+        onSelected: (index) => shell.goBranch(index, initialLocation: index == shell.currentIndex),
         destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home_rounded),
-            label: l10n.navHome,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.explore_outlined),
-            selectedIcon: const Icon(Icons.explore_rounded),
+          (icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: l10n.navHome),
+          (
+            icon: Icons.explore_outlined,
+            selectedIcon: Icons.explore_rounded,
             label: l10n.navExplore,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.add_circle_outline_rounded),
-            selectedIcon: const Icon(Icons.add_circle_rounded),
-            label: l10n.navCreate,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.keyboard_outlined),
-            selectedIcon: const Icon(Icons.keyboard_rounded),
+          (icon: Icons.add_rounded, selectedIcon: Icons.add_rounded, label: l10n.navCreate),
+          (
+            icon: Icons.keyboard_outlined,
+            selectedIcon: Icons.keyboard_rounded,
             label: l10n.navMyThemes,
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline_rounded),
-            selectedIcon: const Icon(Icons.person_rounded),
+          (
+            icon: Icons.person_outline_rounded,
+            selectedIcon: Icons.person_rounded,
             label: l10n.navProfile,
           ),
         ],

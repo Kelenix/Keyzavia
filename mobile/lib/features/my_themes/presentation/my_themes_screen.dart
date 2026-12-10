@@ -67,7 +67,7 @@ class _OnPhone extends ConsumerWidget {
     final notifier = ref.read(appliedThemeProvider.notifier);
     final created = ref.watch(studioThemesProvider).value ?? const [];
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
       children: [
         if (created.isNotEmpty) ...[
           SectionHeader(l10n.studioMyCreations),
@@ -181,7 +181,7 @@ class _Favorites extends ConsumerWidget {
       slivers: [
         const SliverPadding(padding: EdgeInsets.only(top: 16)),
         CatalogThemeGrid(themes),
-        const SliverPadding(padding: EdgeInsets.only(bottom: 24)),
+        SliverPadding(padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom)),
       ],
     );
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/account/application/account_providers.dart';
@@ -27,6 +28,26 @@ class KeyzaviaApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(routerProvider),
+      builder: (context, child) => AnnotatedRegion(
+        value: _systemBars(Theme.of(context).brightness),
+        child: child!,
+      ),
+    );
+  }
+
+  /// Edge to edge (ADR-058): the system bars are transparent, without the veil Android lays
+  /// behind them, and their icons follow the theme. An app bar still gives the status bar its own.
+  static SystemUiOverlayStyle _systemBars(Brightness theme) {
+    final icons = theme == Brightness.dark ? Brightness.light : Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: icons,
+      statusBarBrightness: theme,
+      systemStatusBarContrastEnforced: false,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarDividerColor: Colors.transparent,
+      systemNavigationBarIconBrightness: icons,
+      systemNavigationBarContrastEnforced: false,
     );
   }
 }

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -202,32 +201,25 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
     ];
 
-    final overlay = Theme.of(context).brightness == Brightness.dark
-        ? SystemUiOverlayStyle.light
-        : SystemUiOverlayStyle.dark;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      // No app bar here: the status bar takes the page's colors, as an app bar would give it.
-      value: overlay.copyWith(statusBarColor: Colors.transparent),
-      child: PopScope(
-        canPop: _step == _Step.welcome,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) _go(_Step.values[_step.index - 1]);
-        },
-        child: Scaffold(
-          body: SafeArea(
-            child: Column(
-              children: [
-                if (_step != _Step.welcome)
-                  _Progress(step: _step.index + 1, total: _Step.values.length),
-                Expanded(
-                  child: PageView(
-                    controller: _pages,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: pages,
-                  ),
+    return PopScope(
+      canPop: _step == _Step.welcome,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _go(_Step.values[_step.index - 1]);
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              if (_step != _Step.welcome)
+                _Progress(step: _step.index + 1, total: _Step.values.length),
+              Expanded(
+                child: PageView(
+                  controller: _pages,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: pages,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

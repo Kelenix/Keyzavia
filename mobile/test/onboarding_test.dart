@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:keyzavia/app/router.dart';
 import 'package:keyzavia/core/platform/keyboard_bridge.dart';
 import 'package:keyzavia/features/onboarding/application/onboarding_provider.dart';
+import 'package:keyzavia/features/shell/presentation/floating_nav_bar.dart';
 
 import 'support/app_harness.dart';
 
@@ -73,7 +74,7 @@ void main() {
     await tester.tap(find.text('Discover Keyzavia'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(FloatingNavBar), findsOneWidget);
     expect(harness.preferences.getBool(OnboardingDoneNotifier.key), isTrue);
     expect(harness.preferences.getBool('privacy.statistics'), isTrue);
     expect(find.text('Finish setting up Keyzavia to type with your themes.'), findsNothing);
@@ -127,6 +128,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome to Keyzavia'), findsOneWidget);
-    expect(find.byType(NavigationBar), findsNothing);
+    expect(find.byType(FloatingNavBar), findsNothing);
   });
 }

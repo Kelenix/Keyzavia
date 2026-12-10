@@ -31,7 +31,7 @@ class KeyboardSettingsScreen extends ConsumerWidget {
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (error, stack) => Center(child: Text(l10n.errorGeneric)),
             data: (settings) => ListView(
-              padding: const EdgeInsets.only(bottom: 32),
+              padding: EdgeInsets.only(bottom: 32 + MediaQuery.paddingOf(context).bottom),
               children: [
                 const Padding(padding: EdgeInsets.all(16), child: KeyboardStatusCard()),
                 Padding(

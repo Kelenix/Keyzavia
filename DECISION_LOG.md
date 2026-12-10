@@ -7,6 +7,50 @@
 
 ---
 
+## ADR-058 — Barre de navigation flottante, « Créer » au centre, application bord à bord
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté — choix visuel validé par l'utilisateur (variante B sur deux captures)
+- **Décideur** : Claude (rôles : ui-designer, flutter-developer), variante choisie par l'utilisateur
+- **Contexte** : à l'essai sur son téléphone (navigation par gestes), l'utilisateur trouve la barre
+  du bas (`NavigationBar` Material) peu moderne. Il demande aussi d'enlever la « barre
+  transparente » du bas de l'écran : le fond de la `NavigationBar` qui se prolongeait sous la
+  poignée des gestes. Le système y ajoute en plus un voile sur Android 15+ en navigation à
+  3 boutons. Avant Android 15, l'app ne passait pas sous les barres système.
+- **Décision** :
+  - **Barre flottante** (`FloatingNavBar`) : une pilule détachée des bords (marges de 12 dp,
+    ombre, liseré), posée au-dessus de l'encart système du bas. L'onglet actif a une icône pleine
+    et colorée, un libellé en gras et un petit trait animé. « Créer » est un bouton rond en dégradé
+    bleu-menthe qui dépasse de la pilule, cerclé de la couleur de la page, et brille davantage quand
+    son onglet est ouvert. Libellés existants (fr, en, it), réduits s'ils manquent de place,
+    taille de texte plafonnée à 120 % dans la barre.
+  - **Contenu sous la barre** : `Scaffold(extendBody: true)` dans la coquille. Les pages défilent
+    jusqu'au bord de l'écran, sous la pilule. La hauteur de la barre arrive aux onglets comme marge
+    du bas : les listes l'ajoutent à leur propre marge (`MediaQuery.paddingOf(context).bottom`).
+    Elle arrive aussi comme encart (`viewPadding`), si bien que les boutons flottants et les
+    messages des écrans restent au-dessus. La bannière publicitaire d'Explorer garde cette place
+    même sans publicité.
+  - **Bord à bord** : `SystemUiMode.edgeToEdge` au démarrage (Android 10–14 ; Android 15+ l'impose
+    déjà) et un style système unique à la racine de l'app : barres d'état et de navigation
+    transparentes, **sans voile** (`systemNavigationBarContrastEnforced: false`), icônes claires ou
+    sombres selon le thème. L'onboarding perd son propre style, qui peignait la barre de navigation
+    en noir.
+- **Alternatives écartées** : variante A « pastille glissante » (capsule bleue qui glisse vers
+  l'onglet ouvert), montrée à l'utilisateur, qui a préféré mettre la création en avant. Barre
+  flottante sans contenu dessous (`extendBody: false`) : plus simple, mais le contenu se coupait net
+  au-dessus de la barre et l'app n'était pas vraiment bord à bord. Flou d'arrière-plan
+  (`BackdropFilter`) : coûteux sur les petits téléphones et sans effet sur les publicités natives
+  (vues Android).
+- **Conséquences** : tout nouvel écran affiché dans la coquille doit ajouter
+  `MediaQuery.paddingOf(context).bottom` à la marge basse de sa liste (ou laisser `padding` à
+  `null`), sinon sa fin reste sous la barre. En navigation à 3 boutons, ceux-ci flottent sur le
+  contenu sans voile : leurs icônes suivent le thème, pas l'image qui passe dessous. Flutter
+  n'offre le bord à bord qu'à partir d'Android 10. Sur Android 8 et 9, l'app s'arrête au-dessus
+  de la barre de navigation, qui laisse voir le fond de la fenêtre (couleur du thème). Sur
+  Android 7, cette barre reste noire.
+
+---
+
 ## ADR-056 — Notifications : boîte de réception, vérification en arrière-plan, rédaction dans le back-office (§11, §15, §17)
 
 - **Date** : 2026-12-10

@@ -48,7 +48,7 @@ class StudioScreen extends ConsumerWidget {
           ),
         ),
         _ => ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 96 + MediaQuery.paddingOf(context).bottom),
           children: [
             // Keyzavia Plus has no limit to count against.
             if (limit < StudioLimits.plus.themes)

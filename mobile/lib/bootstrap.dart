@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -14,9 +15,12 @@ import 'features/about/licenses.dart';
 Future<void> bootstrap(AppConfig config, {List<Override> overrides = const []}) async {
   WidgetsFlutterBinding.ensureInitialized();
   const bridge = KeyboardBridge();
-  final (preferences, platform) = await (
+  final (preferences, platform, _) = await (
     SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions()),
     bridge.info(),
+    // Android 15 and later draw every app edge to edge; Android 10 to 14 do it on request
+    // (ADR-058).
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge),
   ).wait;
   registerLicenses(bridge);
   runApp(

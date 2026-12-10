@@ -89,16 +89,18 @@ class _AdBannerState extends _AdState<AdBanner, BannerAd> {
     return ad;
   }
 
+  /// With or without an ad, it keeps clear the bottom of the screen: the system bar and, in the
+  /// shell, the floating navigation bar (ADR-058).
   @override
-  Widget show(BannerAd ad) => SafeArea(
-    top: false,
-    child: SizedBox(
-      height: ad.size.height.toDouble(),
-      child: Center(
-        child: SizedBox(
-          width: ad.size.width.toDouble(),
-          child: AdWidget(ad: ad),
-        ),
+  Widget build(BuildContext context) => SafeArea(top: false, child: super.build(context));
+
+  @override
+  Widget show(BannerAd ad) => SizedBox(
+    height: ad.size.height.toDouble(),
+    child: Center(
+      child: SizedBox(
+        width: ad.size.width.toDouble(),
+        child: AdWidget(ad: ad),
       ),
     ),
   );

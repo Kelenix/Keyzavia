@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keyzavia/core/platform/keyboard_bridge.dart';
 import 'package:keyzavia/features/keyboard/domain/keyboard_settings.dart';
+import 'package:keyzavia/features/shell/presentation/floating_nav_bar.dart';
 import 'package:keyzavia/features/studio/domain/studio_theme.dart';
 
 import 'support/app_harness.dart';
@@ -19,7 +20,7 @@ void main() {
     await tester.pumpWidget(harness.app());
     await tester.pumpAndSettle();
     await tester.tap(
-      find.descendant(of: find.byType(NavigationBar), matching: find.text('Create')),
+      find.descendant(of: find.byType(FloatingNavBar), matching: find.text('Create')),
     );
     await tester.pumpAndSettle();
   }
