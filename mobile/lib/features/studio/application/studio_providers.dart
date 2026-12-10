@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/keyboard_bridge.dart';
+import '../../billing/application/billing_providers.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/domain/catalog.dart';
 import '../../content/application/keyboard_content.dart';
@@ -19,7 +20,9 @@ final studioRepositoryProvider = Provider<StudioRepository>(
 
 /// From the saved catalog; the defaults of H6 when it was never downloaded.
 final studioLimitsProvider = Provider<StudioLimits>(
-  (ref) => StudioLimits.fromJson(ref.watch(catalogProvider).value?.catalog.settings['free_limits']),
+  (ref) => ref.watch(rightsProvider.select((rights) => rights.hasPlus(DateTime.now())))
+      ? StudioLimits.plus
+      : StudioLimits.fromJson(ref.watch(catalogProvider).value?.catalog.settings['free_limits']),
 );
 
 /// The user's limit of themes is reached: one must be deleted before another is created.

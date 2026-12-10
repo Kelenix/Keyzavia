@@ -7,6 +7,145 @@
 
 ---
 
+## ADR-050 — Écran Premium et avantages de Keyzavia Plus (INTAKE §11, §12.1, §14)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôles : product-manager, ui-ux-designer)
+- **Contexte** : le parcours d'abonnement de §14 (avantages → offre → paiement Google Play →
+  validation → activation) doit rester non intrusif. Google Play exige d'annoncer clairement le
+  renouvellement automatique et la façon de résilier.
+- **Décision** :
+  - L'écran Premium (`/premium`) présente les avantages de §12.1 : thèmes premium, polices et
+    sons, packs de stickers, aucune publicité, Studio sans limite, nouveautés premium. Il affiche
+    le prix lu chez Google Play, « par mois », et le bouton S'abonner.
+  - Il donne aussi les mentions : renouvellement automatique chaque mois, résiliation à tout
+    moment dans Google Play, accès gardé jusqu'à la fin du mois payé, achats définitifs conservés
+    sans abonnement (§12.3). Il propose « Gérer mon abonnement » (la page des abonnements de
+    Google Play) et « Restaurer mes achats ».
+  - Pour un abonné, il montre l'état : date de renouvellement, date de fin après résiliation,
+    problème de paiement (grâce, suspension) ou paiement en attente.
+  - On y accède par le bouton Keyzavia Plus de l'accueil, le Profil, « Découvrir Keyzavia Plus »
+    sur un contenu premium verrouillé et l'avertissement « Inclus avec Keyzavia Plus » du Studio.
+    Aucune fenêtre surgissante.
+  - Un abonné n'a plus les limites gratuites du Studio (ADR-039). « Mes achats » montre
+    l'abonnement en tête de liste.
+  - En développement seulement, l'écran porte le panneau de simulation de l'abonnement (ADR-049).
+- **Alternatives écartées** : un tableau comparatif Free / Plus (illisible sur un téléphone) ;
+  proposer Plus en plein écran au lancement (intrusif, §14).
+- **Conséquences** : les textes de l'écran sont traduits (fr, en, it). L'offre n'apparaît que si
+  Google Play vend le produit (`kz_plus`, tâche 14).
+- **Impact** : fonctionnel, financier, légal (mentions d'abonnement).
+
+---
+
+## ADR-049 — Notifications Google Play (RTDN) et simulation de l'abonnement
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôles : backend-engineer, security-engineer)
+- **Contexte** : un renouvellement, une résiliation ou un remboursement se produisent chez Google
+  Play, sans que l'application soit ouverte. Google les signale par des notifications en temps
+  réel (RTDN) via Pub/Sub. En développement, il faut pouvoir rejouer chaque cas sans compte
+  Google.
+- **Décision** :
+  - La fonction `play-notifications` reçoit les notifications de Pub/Sub (mode « push »). Son URL
+    porte un jeton secret (`PLAY_NOTIFICATIONS_TOKEN`, généré dans `.env`), comparé en temps
+    constant. Le nom du package est vérifié.
+  - Une notification n'est qu'un signal : le serveur relit l'état chez Google Play avant
+    d'écrire, si bien qu'une fausse notification ne peut rien accorder.
+  - Pour un abonnement, chaque type de notification devient un événement (ADR-048). Un jeton
+    encore inconnu est ignoré : l'application le fera vérifier.
+  - Un achat annulé ou remboursé (`voidedPurchaseNotification`) est marqué remboursé et ses
+    droits révoqués ; cela vaut pour les achats définitifs comme pour l'abonnement.
+  - La notification de test de la Play Console est seulement journalisée.
+  - La fonction répond 200 quand le message est traité ou sans objet, et 500 sur une erreur
+    passagère, pour que Pub/Sub réessaie. L'identifiant du message rend chaque événement unique.
+  - Simulation (développement seulement, ADR-008) :
+    - `mock-play` vend aussi l'abonnement, avec un paiement normal, en attente ou refusé.
+    - L'état « côté Google » est gardé dans un dossier privé du stockage (`mock-play`), créé par
+      la simulation elle-même.
+    - `mock-play/event` fait vivre l'abonnement, puis envoie la notification comme Google : renouveler, paiement
+      refusé (grâce), suspendre, rétablir, résilier, réactiver, expirer, payer ou abandonner un
+      paiement en attente, rembourser, révoquer.
+    - Le panneau de simulation de l'application n'existe que dans la variante `dev` (`lib/dev/`).
+    - `npm run test:subscriptions` rejoue chaque scénario de bout en bout.
+- **Alternatives écartées** :
+  - Vérifier le jeton OIDC de Pub/Sub : plus de code pour le même résultat, puisque le serveur
+    relit l'état chez Google.
+  - Interroger Google Play pour chaque abonnement à intervalle fixe : quota de l'API, retard.
+  - Une table de simulation dans la base : elle existerait aussi en production.
+  - L'horloge accélérée des testeurs Google : scénarios lents et non reproductibles.
+- **Conséquences** : en production, il faut créer le sujet Pub/Sub et son abonnement « push »
+  vers `…/functions/v1/play-notifications?token=…` (tâche 5).
+- **Impact** : financier (remboursements), sécurité.
+
+---
+
+## ADR-048 — Keyzavia Plus : cycle de vie de l'abonnement et droits (INTAKE §12.3)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôles : backend-engineer, mobile-architect)
+- **Contexte** : le MVP vend Keyzavia Plus au mois. §12.3 liste dix situations à gérer :
+  souscription, renouvellement, annulation, expiration, paiement en attente, paiement refusé,
+  remboursement, restauration, période de grâce et révocation. Le clavier fonctionne sans réseau
+  (ADR-044) et sert tous les jours sans que l'application soit ouverte.
+- **Décision** :
+  - **Offre** : une seule, `kz_plus`, mensuelle à renouvellement automatique. L'hebdomadaire et
+    l'annuelle sont des évolutions.
+  - **Source de vérité** : Google Play. Le serveur lit l'état de l'abonnement (API
+    `subscriptionsv2`) quand l'application le fait vérifier et à chaque notification (ADR-049).
+    Il ne croit jamais l'application. Il acquitte l'abonnement : sans cela, Google le rembourse
+    au bout de 3 jours.
+  - **États de Google Play** :
+
+    | État chez Google Play | État enregistré | Accès à Plus |
+    |---|---|---|
+    | actif | `active` | oui |
+    | période de grâce | `grace_period` | oui, jusqu'à la fin de la grâce |
+    | résilié | `canceled` | jusqu'à la fin du mois payé |
+    | suspendu | `on_hold` | non |
+    | en pause | `paused` | non |
+    | expiré, ou paiement en attente abandonné | `expired` | non |
+    | paiement en attente | `pending` | non |
+    | révoqué ou remboursé | `revoked` | non, droit révoqué |
+  - **Droit `plus`** : un seul par abonnement. Sa fin est l'échéance donnée par Google tant que
+    l'accès dure, et le moment présent sinon. Les achats définitifs et la suppression des
+    publicités ne dépendent jamais de l'abonnement (§12.3).
+  - **Événements** : chacun est noté une fois dans `subscription_events`. Le numéro de commande
+    identifie un paiement, l'identifiant de notification identifie les autres événements. Le prix
+    de référence est gardé quand l'API ne donne pas le prix payé.
+  - **Paiement en attente** : il est enregistré, sans droit, pour qu'une notification puisse le
+    terminer sans l'application.
+  - **Réabonnement** : un jeton qui en remplace un autre (`linkedPurchaseToken`) reste au même
+    utilisateur.
+  - **Hors ligne** : tant que l'abonnement est actif avec renouvellement automatique, la copie
+    signée garde Plus jusqu'à sa propre échéance (30 jours), au lieu de s'arrêter à la date de
+    renouvellement. Dès qu'il est résilié, en grâce ou suspendu, elle s'arrête à la date de
+    Google.
+  - **Fin de Plus** :
+    - Le clavier repasse seul au dernier thème gratuit (ADR-044). L'application suit et prévient
+      l'utilisateur.
+    - Elle remet aussi la police et le son du thème quand ceux choisis étaient réservés.
+    - Le clavier n'affiche plus un pack de stickers premium sans droit.
+    - Les thèmes déjà créés dans le Studio restent à l'utilisateur ; seules la création d'un
+      nouveau thème et les options Plus retrouvent les limites gratuites.
+- **Alternatives écartées** :
+  - Croire le résultat d'achat transmis par l'application : falsifiable.
+  - Arrêter Plus à la date de renouvellement dans la copie hors ligne : un abonné qui n'ouvre pas
+    l'application perdrait ses thèmes chaque mois.
+  - Une actualisation des droits en arrière-plan (WorkManager) : plus lourde, gardée pour plus
+    tard.
+- **Conséquences** :
+  - Un abonné qui résilie puis n'ouvre plus l'application peut garder Plus dans le clavier
+    jusqu'à 30 jours. Ce sont des contenus cosmétiques.
+  - En production, il faut les notifications Google Play (tâche 5) et le produit `kz_plus` dans
+    la Play Console (tâche 14).
+- **Impact** : financier, fonctionnel, légal (droits des abonnés).
+
+---
+
 ## ADR-047 — Publicités : emplacements, consentement et règles (INTAKE §13)
 
 - **Date** : 2026-12-10

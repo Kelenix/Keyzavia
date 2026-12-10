@@ -104,4 +104,18 @@ void main() {
     expect(find.text('Limit reached'), findsOneWidget);
     expect(find.text('New theme'), findsNothing);
   });
+
+  testWidgets('Keyzavia Plus lifts the limit', (tester) async {
+    harness.billing.extra.add({'scope': 'plus', 'source': 'subscription', 'until': null});
+    harness.studio.themes.addAll([
+      for (final i in [1, 2, 3])
+        StudioTheme(id: 't$i', name: 'Theme $i', updatedAt: DateTime.utc(2026, 12, i)),
+    ]);
+    await openCreate(tester);
+    expect(find.textContaining('themes created with the free version'), findsNothing);
+
+    await tester.tap(find.text('Create a theme'));
+    await tester.pumpAndSettle();
+    expect(find.text('Limit reached'), findsNothing);
+  });
 }

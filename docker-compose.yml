@@ -172,6 +172,7 @@ services:
       MOCK_SIGNING_KEY: ${MOCK_SIGNING_KEY:-}
       GOOGLE_PLAY_PACKAGE: ${GOOGLE_PLAY_PACKAGE:-com.keyzavia.app}
       GOOGLE_PLAY_SERVICE_ACCOUNT: ${GOOGLE_PLAY_SERVICE_ACCOUNT:-}
+      PLAY_NOTIFICATIONS_TOKEN: ${PLAY_NOTIFICATIONS_TOKEN:-}
       ADMOB_SSV_KEYS_URL: ${ADMOB_SSV_KEYS_URL:-https://www.gstatic.com/admob/reward/verifier-keys.json}
     volumes:
       - ./backend/supabase/functions:/home/deno/functions:ro

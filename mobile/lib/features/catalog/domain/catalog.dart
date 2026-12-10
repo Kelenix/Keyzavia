@@ -451,6 +451,11 @@ class Catalog {
   CatalogProduct? get removeAds =>
       products.where((product) => product.kind == ProductKind.removeAds).firstOrNull;
 
+  /// The monthly Keyzavia Plus subscription (ADR-048).
+  CatalogProduct? get plus => products
+      .where((product) => product.kind == ProductKind.plus && product.isSubscription)
+      .firstOrNull;
+
   CatalogCategory? category(String slug) => categories.where((c) => c.slug == slug).firstOrNull;
 
   List<CatalogTheme> themesOf(Iterable<String> ids) => [...ids.map(themeById).nonNulls];

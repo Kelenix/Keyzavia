@@ -1,4 +1,5 @@
-// Tests of the billing building blocks (ADR-043, ADR-044, ADR-046), run by Node: `npm run test:functions`.
+// Tests of the billing building blocks (ADR-043, ADR-044, ADR-046, ADR-048, ADR-049), run by Node:
+// `npm run test:functions`.
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign as nodeSign } from 'node:crypto';
 import { test } from 'node:test';
@@ -14,7 +15,8 @@ import {
   verify,
   verifyJws,
 } from './crypto.ts';
-import { googlePlay, mockPlay, mockToken } from './play.ts';
+import { type MockMemory, mockPlay, mockSubscription, mockToken, mockTransition, nextOrderId } from './mock-play.ts';
+import { googlePlay, type PlaySubscription, readSubscription } from './play.ts';
 import { activeRights, type RightRow, rightsToken, TOKEN_LIFETIME_SECONDS } from './rights.ts';
 import { signSsv, splitSsv, verifySsv } from './ssv.ts';
 
@@ -108,10 +110,84 @@ test('the rights token carries the rights and expires after 30 days', async () =
   assert.deepEqual(payload, { v: 1, iat: 1000, exp: 1000 + TOKEN_LIFETIME_SECONDS, rights });
 });
 
+/** The simulation's memory, in a map. */
+function memory(): MockMemory & { kept: Map<string, PlaySubscription> } {
+  const kept = new Map<string, PlaySubscription>();
+  return { kept, read: (key) => Promise.resolve(kept.get(key) ?? null), write: (key, sub) => Promise.resolve(void kept.set(key, sub)) };
+}
+
+test('an active subscription that renews itself lasts offline as long as the signed copy', () => {
+  const now = Date.parse('2026-12-10T12:00:00Z') / 1000;
+  const plus = (state: string, auto_renewing: boolean) =>
+    row({ scope: 'plus', source: 'subscription', ends_at: '2026-12-20T12:00:00Z', subscription: { state, auto_renewing } });
+  const until = (r: RightRow) => activeRights([r], now)[0]?.until;
+  assert.equal(until(plus('active', true)), now + TOKEN_LIFETIME_SECONDS);
+  assert.equal(until(plus('canceled', false)), Date.parse('2026-12-20T12:00:00Z') / 1000);
+  assert.equal(until(plus('grace_period', true)), Date.parse('2026-12-20T12:00:00Z') / 1000);
+  assert.equal(activeRights([{ ...plus('on_hold', true), ends_at: '2026-12-10T11:00:00Z' }], now).length, 0);
+});
+
+test('a Google Play subscription is read in the terms of the database', () => {
+  const now = Date.parse('2026-12-10T12:00:00Z');
+  const active = mockSubscription('kz_plus', 'GPA.1', false, now);
+  assert.deepEqual(readSubscription(active, now), {
+    productId: 'kz_plus',
+    state: 'active',
+    autoRenewing: true,
+    startedAt: '2026-12-10T12:00:00.000Z',
+    expiresAt: '2027-01-09T12:00:00.000Z',
+    orderId: 'GPA.1',
+    linkedToken: null,
+    acknowledged: false,
+  });
+  const pending = readSubscription(mockSubscription('kz_plus', 'GPA.2', true, now), now)!;
+  assert.equal(pending.state, 'pending');
+  assert.equal(pending.expiresAt, pending.startedAt, 'no dates while the payment is pending');
+  assert.equal(readSubscription({ ...active, subscriptionState: 'SUBSCRIPTION_STATE_PENDING_PURCHASE_CANCELED' }, now)?.state, 'expired');
+  assert.equal(readSubscription({ ...active, subscriptionState: 'SUBSCRIPTION_STATE_UNSPECIFIED' }, now), null);
+});
+
+test('the simulated subscription lives the way Google Play makes it live', () => {
+  let now = Date.parse('2026-12-10T12:00:00Z');
+  const day = 24 * 3600 * 1000;
+  let sub = mockSubscription('kz_plus', 'GPA.7', false, now);
+  const step = (event: Parameters<typeof mockTransition>[1], notification: number | 'voided', state: string) => {
+    const next = mockTransition(sub, event, now);
+    assert.ok(next, event);
+    assert.equal(next.notification, notification, event);
+    assert.equal(next.subscription.subscriptionState, `SUBSCRIPTION_STATE_${state}`, event);
+    sub = next.subscription;
+  };
+  const expiry = () => Date.parse(sub.lineItems[0].expiryTime!);
+  step('renew', 2, 'ACTIVE');
+  assert.equal(sub.latestOrderId, 'GPA.7..0');
+  assert.equal(expiry(), now + 60 * day);
+  now += 60 * day;
+  step('payment_declined', 6, 'IN_GRACE_PERIOD');
+  assert.equal(expiry(), now + 3 * day, 'access kept during the grace period');
+  step('hold', 5, 'ON_HOLD');
+  assert.equal(mockTransition(sub, 'cancel', now), null, 'nothing to cancel while on hold');
+  step('recover', 1, 'ACTIVE');
+  assert.equal(sub.latestOrderId, 'GPA.7..1');
+  step('cancel', 3, 'CANCELED');
+  assert.equal(sub.lineItems[0].autoRenewingPlan?.autoRenewEnabled, false);
+  step('restart', 7, 'ACTIVE');
+  step('refund', 'voided', 'EXPIRED');
+  assert.equal(mockTransition(sub, 'expire', now), null);
+
+  let pending = mockSubscription('kz_plus', 'GPA.8', true, now);
+  assert.equal(mockTransition(pending, 'renew', now), null);
+  pending = mockTransition(pending, 'pay', now)!.subscription;
+  assert.equal(pending.subscriptionState, 'SUBSCRIPTION_STATE_ACTIVE');
+  assert.equal(pending.startTime, new Date(now).toISOString());
+  assert.equal(mockTransition(mockSubscription('kz_plus', 'GPA.9', true, now), 'abandon', now)?.notification, 20);
+  assert.equal(nextOrderId('GPA.1..9'), 'GPA.1..10');
+});
+
 test('the simulated store accepts its own tokens for the right product only', async () => {
   const keys = ecKeys();
   const privateKey = await importPrivateKey(keys.pkcs8);
-  const store = mockPlay(await publicKeyOf(privateKey));
+  const store = mockPlay(await publicKeyOf(privateKey), memory());
   const token = await mockToken(
     { productId: 'kz_remove_ads', orderId: 'GPA.MOCK-1', purchaseTime: 5, account: await sha256Hex('u') },
     privateKey,
@@ -123,9 +199,22 @@ test('the simulated store accepts its own tokens for the right product only', as
     purchaseTimeMillis: '5',
   });
   assert.equal(await store.purchase('kz_theme_kente_royal', token), null);
-  const other = mockPlay(await importPublicKey(ecKeys().spki));
+  const other = mockPlay(await importPublicKey(ecKeys().spki), memory());
   assert.equal(await other.purchase('kz_remove_ads', token), null);
   assert.equal(await store.purchase('kz_remove_ads', 'real-play-token'), null);
+});
+
+test('the simulated store reads its subscriptions from its memory and acknowledges them', async () => {
+  const privateKey = await importPrivateKey(ecKeys().pkcs8);
+  const kept = memory();
+  const store = mockPlay(await publicKeyOf(privateKey), kept);
+  const token = await mockToken({ productId: 'kz_plus', orderId: 'GPA.1', purchaseTime: 5, account: 'a' }, privateKey);
+  assert.equal(await store.subscription(token), null, 'unknown until the simulation keeps it');
+  await kept.write(await sha256Hex(token), mockSubscription('kz_plus', 'GPA.1', false, 5));
+  assert.equal((await store.subscription(token))?.subscriptionState, 'SUBSCRIPTION_STATE_ACTIVE');
+  await store.acknowledgeSubscription('kz_plus', token);
+  assert.equal((await store.subscription(token))?.acknowledgementState, 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED');
+  assert.equal(store.environment((await store.subscription(token))!), 'mock');
 });
 
 test('Google Play: signed OAuth grant, purchase read and acknowledged', async () => {
@@ -166,4 +255,13 @@ test('Google Play: signed OAuth grant, purchase read and acknowledged', async ()
   assert.equal((calls[1].init?.headers as Record<string, string>).Authorization, 'Bearer at-1');
   assert.equal(calls.filter((c) => c.url === account.token_uri).length, 1, 'the access token is reused');
   assert.equal(calls.at(-1)?.init?.method, 'POST');
+
+  await store.subscription('sub/1');
+  await store.acknowledgeSubscription('kz_plus', 'sub/1');
+  assert.deepEqual(calls.slice(-2).map((c) => c.url.split('/applications/com.keyzavia.app/')[1]), [
+    'purchases/subscriptionsv2/tokens/sub%2F1',
+    'purchases/subscriptions/kz_plus/tokens/sub%2F1:acknowledge',
+  ]);
+  assert.equal(store.environment({ subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE', acknowledgementState: '', lineItems: [], testPurchase: {} }), 'test');
+  assert.equal(store.environment({ subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE', acknowledgementState: '', lineItems: [] }), 'production');
 });

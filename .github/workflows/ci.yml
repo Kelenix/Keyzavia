@@ -50,6 +50,8 @@ jobs:
       - run: npm run test:db
       - name: Edge Functions répondent via la passerelle
         run: curl --fail --silent http://localhost:8000/functions/v1/health
+      # Each case of a Keyzavia Plus subscription's life, with the Google Play simulation (ADR-049).
+      - run: npm run test:subscriptions
       - if: failure()
         run: docker compose logs --tail 200
 

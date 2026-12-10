@@ -1,4 +1,4 @@
--- Purchases and ad rewards (Inc-9, ADR-043, ADR-044, ADR-046, ADR-047). The Edge Functions check the store or
+-- Purchases and ad rewards (Inc-9, ADR-043, ADR-044, ADR-046). The Edge Functions check the store or
 -- AdMob first, then record the result here in one transaction. Only the service role may call
 -- these functions: nobody can grant themselves a right through the API.
 

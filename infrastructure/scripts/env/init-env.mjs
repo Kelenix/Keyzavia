@@ -48,6 +48,7 @@ if (!values.RIGHTS_SIGNING_KEY || !values.RIGHTS_PUBLIC_KEY) {
   values.RIGHTS_PUBLIC_KEY = pair.publicKey;
 }
 values.MOCK_SIGNING_KEY ||= ecKeyPair().privateKey;
+values.PLAY_NOTIFICATIONS_TOKEN ||= randomBytes(32).toString('hex');
 
 // Same layout and comments as .env.example, with the values filled in.
 const output = template.replace(/^([A-Z0-9_]+)=.*$/gm, (_, key) => `${key}=${values[key] ?? ''}`);

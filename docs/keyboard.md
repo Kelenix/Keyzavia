@@ -70,7 +70,9 @@ ceux du thème (ADR-036).
 `favorites.json` : le plus récent en premier ; un sticker est nommé `<pack>/<sticker>` et n'est
 montré que si son pack est encore sur le téléphone. Un pack de stickers est lu seulement si son
 `package.json` existe, porte `"kind": "sticker_pack"` et le même `slug` que son dossier ; seuls
-les fichiers `.png` aux noms simples (`a-z`, `0-9`, tirets) sont montrés.
+les fichiers `.png` aux noms simples (`a-z`, `0-9`, tirets) sont montrés. Un pack marqué
+`"access": "premium"` (ou `"purchase"`) n'est proposé que si `rights.jwt` en donne le droit
+(Keyzavia Plus ou achat du pack), comme pour un thème (ADR-044, ADR-048).
 Sans thème, le clavier suit le mode clair ou sombre du système
 (`assets/keyboard/default-light|dark.json`). Le clavier relit un fichier seulement si sa date de
 modification a changé.
@@ -150,7 +152,7 @@ d'Android ».
 
 | Commande (dans `mobile/android`) | Ce qui est vérifié |
 |---|---|
-| `gradlew :keyboard:testDebugUnitTest` | 86 tests JVM : dispositions, profils de champ, majuscules, moteur de frappe (correction, annulation, double espace), suggestions sur les vrais dictionnaires, mots appris et récents (dont leur effacement par l'app), emojis (catégories, tons, recherche), texte stylisé, favoris, packs de stickers, les 44 thèmes du catalogue, réglages, géométrie, droits signés (signature, falsification, échéance), confidentialité |
+| `gradlew :keyboard:testDebugUnitTest` | 87 tests JVM : dispositions, profils de champ, majuscules, moteur de frappe (correction, annulation, double espace), suggestions sur les vrais dictionnaires, mots appris et récents (dont leur effacement par l'app), emojis (catégories, tons, recherche), texte stylisé, favoris, packs de stickers (dont leur accès premium), les 44 thèmes du catalogue, réglages, géométrie, droits signés (signature, falsification, échéance), confidentialité |
 | `gradlew :keyboard:connectedDebugAndroidTest` | 3 tests sur émulateur ou téléphone, avec de vrais appuis sur les touches : correction dans un champ texte ; ni suggestion ni correction dans un champ mot de passe ; ouverture du clavier aussi rapide que le clavier du système |
 
 ## Performances mesurées (H17)

@@ -1000,8 +1000,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rewardUnavailable => 'Nessun video disponibile al momento. Riprova più tardi.';
 
   @override
-  String rewardEnded(String theme) {
-    return 'Le tue 24 ore con «$theme» sono finite: la tastiera torna al tuo ultimo tema gratuito.';
+  String themeEnded(String theme) {
+    return '«$theme» non è più incluso: la tastiera torna al tuo ultimo tema gratuito.';
   }
 
   @override
@@ -1062,4 +1062,132 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get adChoicesSubtitle => 'Modifica il tuo consenso alla pubblicità';
+
+  @override
+  String get plusTitle => 'Keyzavia Plus';
+
+  @override
+  String get plusTagline => 'Tutto Keyzavia, senza pubblicità.';
+
+  @override
+  String get plusSubtitle => 'I tuoi vantaggi e il tuo abbonamento';
+
+  @override
+  String get plusActive => 'Keyzavia Plus è attivo';
+
+  @override
+  String get plusDiscover => 'Scopri Keyzavia Plus';
+
+  @override
+  String get plusBenefitThemes => 'Tutti i temi premium inclusi';
+
+  @override
+  String get plusBenefitFonts => 'Tutti i font inclusi';
+
+  @override
+  String get plusBenefitStickers => 'I pacchetti di sticker premium';
+
+  @override
+  String get plusBenefitSounds => 'I suoni dei tasti avanzati';
+
+  @override
+  String get plusBenefitNoAds => 'Nessuna pubblicità';
+
+  @override
+  String get plusBenefitStudio => 'Lo Studio senza limiti: temi, sfumature, forme ed effetti';
+
+  @override
+  String get plusBenefitNew => 'Le novità incluse appena escono';
+
+  @override
+  String plusPerMonth(String price) {
+    return '$price / mese';
+  }
+
+  @override
+  String get plusSubscribe => 'Abbonati';
+
+  @override
+  String get plusTerms =>
+      'Abbonamento mensile rinnovato automaticamente al prezzo indicato, pagato con il tuo account Google Play. Puoi annullarlo in qualsiasi momento in Google Play: Keyzavia Plus resta attivo fino alla fine del mese pagato. I tuoi acquisti definitivi restano tuoi, con o senza abbonamento.';
+
+  @override
+  String plusRenews(String date) {
+    return 'Si rinnova il $date.';
+  }
+
+  @override
+  String plusEnds(String date) {
+    return 'Annullato: attivo fino al $date.';
+  }
+
+  @override
+  String plusGrace(String date) {
+    return 'L\'ultimo pagamento non è riuscito. Aggiorna il metodo di pagamento in Google Play entro il $date per mantenere Keyzavia Plus.';
+  }
+
+  @override
+  String get plusOnHold =>
+      'Sospeso: il pagamento non è andato a buon fine. Aggiorna il metodo di pagamento in Google Play per riattivarlo.';
+
+  @override
+  String get plusPending =>
+      'Pagamento in sospeso: Keyzavia Plus si attiverà appena sarà confermato.';
+
+  @override
+  String get plusUnavailable => 'L\'abbonamento non è disponibile al momento.';
+
+  @override
+  String get plusManage => 'Gestisci il mio abbonamento';
+
+  @override
+  String get plusManageFailed => 'Impossibile aprire Google Play.';
+
+  @override
+  String get premiumContentEnded =>
+      'Il tuo font o suono premium non è più incluso: la tastiera torna a quello predefinito.';
+
+  @override
+  String get simTitle => 'Simulazione Google Play (sviluppo)';
+
+  @override
+  String get simNextPayment => 'Prossimo pagamento';
+
+  @override
+  String simPayment(String payment) {
+    String _temp0 = intl.Intl.selectLogic(
+      payment,
+      {
+        'pending': 'In sospeso',
+        'declined': 'Rifiutato',
+        'other': 'Accettato',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String simEvent(String event) {
+    String _temp0 = intl.Intl.selectLogic(
+      event,
+      {
+        'renew': 'Rinnova',
+        'payment_declined': 'Pagamento rifiutato',
+        'hold': 'Sospendi',
+        'recover': 'Ripristina',
+        'cancel': 'Annulla',
+        'restart': 'Riattiva',
+        'expire': 'Fai scadere',
+        'pay': 'Paga',
+        'abandon': 'Abbandona',
+        'refund': 'Rimborsa',
+        'revoke': 'Revoca',
+        'other': '$event',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get simInvalid => 'Impossibile nello stato attuale dell\'abbonamento.';
 }

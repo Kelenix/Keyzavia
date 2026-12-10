@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:go_router/go_router.dart';
+
+import '../../../app/router.dart';
 import '../../../app/theme/kz_colors.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -32,10 +35,22 @@ const studioPalette = <Color>[
   Color(0xFF831843),
 ];
 
-/// Tells that an option comes with Keyzavia Plus (Inc-10), without a button until then.
-void showPlusOnly(BuildContext context) => ScaffoldMessenger.of(context)
-  ..hideCurrentSnackBar()
-  ..showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).premiumIncluded)));
+/// Tells that an option comes with Keyzavia Plus, with the way to it.
+void showPlusOnly(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  final router = GoRouter.of(context);
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Text(l10n.premiumIncluded),
+        action: SnackBarAction(
+          label: l10n.plusDiscover,
+          onPressed: () => router.push(Routes.premium),
+        ),
+      ),
+    );
+}
 
 /// Marks an option of Keyzavia Plus.
 class PlusIcon extends StatelessWidget {

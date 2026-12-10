@@ -50,10 +50,12 @@ class StudioScreen extends ConsumerWidget {
         _ => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
           children: [
-            Text(
-              l10n.studioCount(themes.length, limit),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
+            // Keyzavia Plus has no limit to count against.
+            if (limit < StudioLimits.plus.themes)
+              Text(
+                l10n.studioCount(themes.length, limit),
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             const SizedBox(height: 12),
             StudioThemeGrid(themes, onTap: (theme) => context.push(Routes.studioOf(theme.id))),
           ],

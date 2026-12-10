@@ -139,12 +139,20 @@ class KeyboardStore(private val context: Context) {
 
     fun dictionary(language: Language): InputStream = asset("keyboard/dictionaries/${language.code}.txt")
 
-    /** Sticker packs the app has finished downloading, most recent first (as in the app). */
-    fun stickerPacks(): List<StickerPack> = File(root, "stickers").listFiles().orEmpty()
-        .map { File(it, "package.json") }
-        .filter { it.isFile }
-        .sortedByDescending { it.lastModified() }
-        .mapNotNull { manifest -> runCatching { manifest.readText() }.getOrNull()?.let { StickerPack.parse(it, manifest.parentFile!!) } }
+    /**
+     * Sticker packs the app has finished downloading, most recent first (as in the app), without
+     * those the signed rights no longer allow.
+     */
+    fun stickerPacks(): List<StickerPack> {
+        val rights = rights()
+        val now = rights?.let(::now) ?: 0L
+        return File(root, "stickers").listFiles().orEmpty()
+            .map { File(it, "package.json") }
+            .filter { it.isFile }
+            .sortedByDescending { it.lastModified() }
+            .mapNotNull { manifest -> runCatching { manifest.readText() }.getOrNull()?.let { StickerPack.parse(it, manifest.parentFile!!) } }
+            .filter { it.allowedBy(rights, now) }
+    }
 
     /** Emoji list and names, shared with the app (its Flutter assets, made by `npm run emoji`). */
     fun emojiText(name: String): String = asset("flutter_assets/assets/emoji/$name.txt").bufferedReader().use { it.readText() }

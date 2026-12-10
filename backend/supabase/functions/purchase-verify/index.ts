@@ -1,25 +1,16 @@
-// Checks a Google Play one-time purchase with the store, records it once, grants its rights and
-// acknowledges it (ADR-043). Restoring purchases sends the same request again: it is idempotent.
+// Checks a Google Play purchase with the store, records it once, grants its rights and
+// acknowledges it: a one-time purchase (ADR-043) or a Keyzavia Plus subscription (ADR-048).
+// Restoring purchases sends the same request again: it is idempotent.
 //
 // POST /functions/v1/purchase-verify  {"productId": "kz_theme_...", "purchaseToken": "..."}
 // with the user's access token.
-// 200 {status: "purchased", rights, token} · 202 {status: "pending"} · 409 cancelled or revoked.
-import { importPrivateKey, publicKeyOf, sha256Hex } from '../_shared/crypto.ts';
-import { googlePlay, MOCK_TOKEN_PREFIX, mockPlay, type PlayStore } from '../_shared/play.ts';
-import { callerId, DatabaseError, fail, MOCKS_ALLOWED, rest, rpc, userRights } from '../_shared/server.ts';
+// 200 {status: "purchased", rights, token} · 202 {status: "pending"} · 409 cancelled, revoked or
+// a subscription that no longer gives access.
+import { ACCESS_STATES, storeFor, syncSubscription } from '../_shared/billing.ts';
+import { sha256Hex } from '../_shared/crypto.ts';
+import { callerId, DatabaseError, fail, rest, rpc, userRights } from '../_shared/server.ts';
 
 const PRODUCT_ID = /^[a-z][a-z0-9_.]{2,99}$/;
-const SERVICE_ACCOUNT = Deno.env.get('GOOGLE_PLAY_SERVICE_ACCOUNT') ?? '';
-const real = SERVICE_ACCOUNT ? googlePlay(Deno.env.get('GOOGLE_PLAY_PACKAGE')!, SERVICE_ACCOUNT) : null;
-const simulated = MOCKS_ALLOWED
-  ? importPrivateKey(Deno.env.get('MOCK_SIGNING_KEY')!).then(publicKeyOf).then(mockPlay)
-  : null;
-
-/** The store that issued [token]: simulated tokens are only read where simulations are allowed. */
-async function storeFor(token: string): Promise<PlayStore | null> {
-  if (token.startsWith(MOCK_TOKEN_PREFIX) && simulated) return await simulated;
-  return real;
-}
 
 const STATUS: Record<string, number> = { unknown_product: 404, product_mismatch: 409, purchase_revoked: 409 };
 
@@ -35,6 +26,15 @@ Deno.serve(async (req) => {
   try {
     const store = await storeFor(token);
     if (!store) return fail(503, 'store_unavailable');
+    const [product] = await rest<{ type: string }[]>(`products?store_product_id=eq.${productId}&select=type`);
+    if (!product) return fail(404, 'unknown_product');
+    if (product.type === 'subscription') {
+      const subscription = await syncSubscription(store, productId, token, { userId });
+      if (!subscription) return fail(400, 'invalid_purchase');
+      if (subscription.state === 'pending') return Response.json({ status: 'pending' }, { status: 202 });
+      if (!ACCESS_STATES.includes(subscription.state)) return fail(409, 'subscription_ended');
+      return Response.json({ status: 'purchased', ...(await userRights(userId)) });
+    }
     const purchase = await store.purchase(productId, token);
     if (!purchase) return fail(400, 'invalid_purchase');
     if (purchase.purchaseState === 2) return Response.json({ status: 'pending' }, { status: 202 });

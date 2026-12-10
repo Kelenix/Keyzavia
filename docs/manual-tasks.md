@@ -59,7 +59,7 @@
 ## Tâche 5 : Configurer Google Cloud pour la vérification des achats
 - **Pourquoi** : le backend vérifie chaque achat et reçoit les événements d'abonnement (RTDN).
 - **Quand** : Inc-10 pour les tests réels, au plus tard Inc-13.
-- **Étapes** (le détail des notifications sera fourni à l'Inc-10) :
+- **Étapes** :
   1. Créer un projet Google Cloud et y activer « Google Play Android Developer API ».
   2. Créer un compte de service et sa clé JSON ; ne jamais la mettre dans le dépôt.
   3. Dans Play Console → Utilisateurs et autorisations, inviter ce compte de service avec les
@@ -67,11 +67,22 @@
   4. Sur le serveur, encoder la clé en base64 et la mettre dans `GOOGLE_PLAY_SERVICE_ACCOUNT`
      (fichier `.env` du serveur, jamais dans l'application) ; vérifier
      `GOOGLE_PLAY_PACKAGE=com.keyzavia.app` (ADR-043).
-  5. Créer un sujet Pub/Sub, autoriser Google Play à y publier, le renseigner dans Play Console
-     (notifications en temps réel pour les développeurs).
+  5. Google Cloud → Pub/Sub : créer un sujet, par exemple `play-notifications`.
+  6. Dans les autorisations de ce sujet, ajouter
+     `google-play-developer-notifications@system.gserviceaccount.com` avec le rôle « Diffuseur
+     Pub/Sub » : c'est le compte avec lequel Google Play publie ses notifications.
+  7. Créer pour ce sujet un abonnement de type « Push » vers
+     `https://<serveur>/functions/v1/play-notifications?token=<PLAY_NOTIFICATIONS_TOKEN>`.
+     La valeur est dans le `.env` du serveur (créée par `npm run env`) et ne doit apparaître
+     nulle part ailleurs ; sans elle, le serveur refuse la notification (ADR-049).
+  8. Play Console → Monétiser → Configuration de la monétisation → Notifications en temps réel
+     pour les développeurs : saisir le nom complet du sujet
+     (`projects/<projet>/topics/play-notifications`), puis enregistrer.
 - **Coût** : gratuit à ce volume.
 - **Vérification** : le bouton « Envoyer une notification de test » de Play Console fait
-  apparaître l'événement dans les journaux du backend.
+  apparaître `play-notifications: test notification received` dans les journaux du backend.
+  Une notification ne fait que signaler un changement : le serveur relit toujours l'état de
+  l'abonnement auprès de Google Play avant d'écrire.
 
 ## Tâche 6 : Créer le compte AdMob
 - **Pourquoi** : publicités réelles (en développement, on utilise les identifiants de test de Google).
@@ -195,9 +206,15 @@
   2. Reprendre exactement l'identifiant affiché dans l'onglet Vente du thème, puis un nom et un
      prix.
   3. Activer le produit.
+  4. Pour Keyzavia Plus (Inc-10) : Monétiser → Abonnements → créer l'abonnement `kz_plus` avec
+     une offre de base mensuelle à renouvellement automatique (2,99 USD ; Google propose les prix
+     locaux). Garder la période de grâce et la suspension de compte activées : l'application les
+     gère et invite l'utilisateur à corriger son moyen de paiement (ADR-048). Activer l'offre.
 - **Coût** : aucun (Google prélève sa commission sur chaque vente).
-- **Produits déjà définis dans la démo** : `kz_remove_ads` (suppression des publicités), un
-  produit `kz_theme_…` par thème premium, les packs `kz_pack_…` et `kz_stickers_…`.
+- **Produits déjà définis dans la démo** : l'abonnement `kz_plus`, `kz_remove_ads` (suppression
+  des publicités), un produit `kz_theme_…` par thème premium, les packs `kz_pack_…` et
+  `kz_stickers_…`.
 - **Vérification** : le produit apparaît « Actif » dans la Play Console ; un achat réel de test
   (compte testeur de licence) passe par `purchase-verify` et apparaît dans « Mes achats ».
-  En développement, les achats sont simulés sans Play Console (ADR-043).
+  En développement, les achats sont simulés sans Play Console (ADR-043) ; l'écran Keyzavia Plus
+  y ajoute un panneau qui rejoue chaque événement de l'abonnement (ADR-049).

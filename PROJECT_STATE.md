@@ -5,13 +5,15 @@
 
 ## Snapshot
 
-- **Où on en est** : **étape 9 sur 13 terminée** (Publicités et achats), fusionnée dans `main`.
-  Prochaine : **étape 10 sur 13** (Abonnement Keyzavia Plus), à lancer avec « Oui, étape 10 ».
-- **Avancement global** : 9 étapes livrées sur 13 (environ 70 %).
+- **Où on en est** : **étape 10 sur 13 terminée** (Abonnement Keyzavia Plus), fusionnée dans
+  `main`. Prochaine : **étape 11 sur 13** (Sécurité, statistiques, compte, notifications), à
+  lancer avec « Oui, étape 11 ».
+- **Avancement global** : 10 étapes livrées sur 13 (environ 77 %).
 - **Phase courante** : 4 — Implémentation (mode AUTONOME)
 - **Dernière mise à jour** : 2026-12-10
-- **Santé** : 🟢 tous les tests verts à la fin de l'étape 9
-- **Prochaine action** : construire l'étape 10. Démarrer le serveur local avec `npm run up` ;
+- **Santé** : 🟢 tous les tests verts à la fin de l'étape 10
+- **Prochaine action** : construire l'étape 11 ; la question Q5 (responsable de traitement,
+  e-mail de contact, domaine) y sera nécessaire pour les textes légaux. Démarrer le serveur local avec `npm run up` ;
   l'émulateur avec `-gpu swiftshader_indirect` (le mode `auto` donne des écrans blancs).
 
 ## Avancement par phase
@@ -23,13 +25,13 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 | Phase | État | Où on en est |
 |-------|------|--------------|
 | 0 — Cadrage & intake        | ✅ fait | Plan validé le 2026-12-09 (AUTONOME) |
-| 1 — Définition produit      | 🔄 9/13 | Besoins reformulés au début de chaque étape ; étapes 1 à 9 faites |
+| 1 — Définition produit      | 🔄 10/13 | Besoins reformulés au début de chaque étape ; étapes 1 à 10 faites |
 | 2 — Planification           | ✅ fait | 13 étapes planifiées (`docs/plan-de-realisation.md`), ordre tenu |
-| 3 — Architecture & design   | 🔄 9/13 | Architecture d'ensemble faite ; 46 décisions (ADR) prises au fil des étapes |
-| 4 — Implémentation          | 🔄 9/13 | Étapes 1 à 9 livrées ; étape 10 à lancer |
-| 5 — Qualité & performance   | 🔄 9/13 | Tests à chaque étape (Flutter, clavier, base, back-office) ; campagne complète à l'étape 12 |
+| 3 — Architecture & design   | 🔄 10/13 | Architecture d'ensemble faite ; 50 décisions (ADR) prises au fil des étapes |
+| 4 — Implémentation          | 🔄 10/13 | Étapes 1 à 10 livrées ; étape 11 à lancer |
+| 5 — Qualité & performance   | 🔄 10/13 | Tests à chaque étape (Flutter, clavier, base, back-office) ; campagne complète à l'étape 12 |
 | 6 — Publication (stores)    | ⬜ à faire | Étape 13 (préparation Google Play) |
-| 7 — Documentation           | 🔄 9/13 | Tenue à jour à chaque étape ; finalisée à l'étape 13 |
+| 7 — Documentation           | 🔄 10/13 | Tenue à jour à chaque étape ; finalisée à l'étape 13 |
 | 8 — Maintenance             | ⬜ à faire | Après la publication |
 
 > États : ⬜ à faire · 🔄 en cours · ✅ fait · ⏸️ en attente (raison)
@@ -48,7 +50,7 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 | Inc-7 | Keyzavia Studio | §9 | L | ✅ |
 | Inc-8 | Back-office | §15 | L | ✅ |
 | Inc-9 | Publicités et achats | §12.2, §13, §14 | XL | ✅ |
-| Inc-10 | Abonnement Keyzavia Plus | §12.3 | L | ⬜ |
+| Inc-10 | Abonnement Keyzavia Plus | §12.3 | L | ✅ |
 | Inc-11 | Sécurité, statistiques, compte, notifications | §5, §19, §23 | L | ⬜ |
 | Inc-12 | Tests et optimisation | §24, §25 | L | ⬜ |
 | Inc-13 | Préparation Google Play | §19, §29 | M | ⬜ |
@@ -74,6 +76,8 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 - voir `docs/manual-tasks.md`
 
 ## Journal de session (résumé court, le plus récent en haut)
+
+- 2026-12-10 — Inc-10 livré sur `feat/inc-10-plus` puis fusionné dans `main` : abonnement mensuel Keyzavia Plus (`kz_plus`, 2,99 USD). Serveur : `purchase-verify` vérifie et acquitte l'abonnement auprès de Google Play (API subscriptionsv2 ; paiement en attente gardé sans droit, abonnement terminé refusé) ; nouvelle fonction `play-notifications` pour les notifications en temps réel (RTDN via Pub/Sub, protégées par un secret), qui relit toujours l'état chez Google Play et traite aussi remboursements et révocations ; droit `plus` tenu à jour à chaque événement, jeton de droits valable hors ligne jusqu'au prochain renouvellement d'un abonnement actif ; migration `subscriptions`. Application : écran Keyzavia Plus (avantages, prix, souscription, état, « Gérer mon abonnement » dans Google Play, restauration), atteint depuis l'Accueil, le Profil, Mes achats, les contenus premium verrouillés et les limites du Studio ; Plus lève les limites du Studio ; à la fin de Plus, retour au dernier thème gratuit et retrait de la police ou du son premium, avec un message. Clavier : pack de stickers premium proposé seulement avec le droit. Développement : `mock-play` simule tout le cycle de vie, panneau de simulation sur l'écran Plus. Décisions ADR-048 à ADR-050. Vérifié : `flutter analyze` sans remarque, 93 tests Flutter (5 nouveaux), 87 tests du clavier (1 nouveau), 117 tests pgTAP (20 nouveaux), 12 tests des fonctions (4 nouveaux), 10 scénarios de bout en bout contre la pile locale (`npm run test:subscriptions`, ajouté à la CI : achat, renouvellement, résiliation puis réactivation, expiration, paiement en attente payé ou abandonné, paiement refusé puis grâce, suspension et rétablissement, remboursement, révocation, achat à l'unité remboursé, restauration sur un autre téléphone, notifications fausses ou répétées ignorées). Sur l'émulateur : souscription simulée → Plus actif, renouvelé le 9 janvier 2027 → thème premium Halloween Party téléchargé sans achat et affiché par le vrai clavier → paiement refusé (grâce jusqu'au 13 décembre) → rétabli → résilié (actif jusqu'au 9 janvier) → expiré : message « Halloween Party n'est plus inclus », clavier revenu à Fluid Waves, offre de nouveau proposée. Défauts trouvés et corrigés : deux vérifications de fin de droit concurrentes (le message de la police remplaçait celui du thème), « Gérer mon abonnement » proposé après la fin de l'abonnement, libellé « Accepted » coupé en deux dans le panneau de simulation. Reste : abonnement réel et vraies notifications avec la Play Console (tâches manuelles 5 et 14) ; sur l'émulateur, paiement en attente, suspension, remboursement et révocation n'ont été rejoués que par les tests de bout en bout.
 
 - 2026-12-10 — Inc-9 livré sur `feat/inc-9-billing` puis fusionné dans `main` : achats Google Play (thèmes, packs, polices, suppression des publicités) vérifiés et acquittés par le serveur (`purchase-verify`), restauration, écran Profil › Mes achats ; droits signés ES256 (`entitlements`) remis au clavier, qui vérifie lui-même signature et échéances hors ligne et revient au dernier thème gratuit (`license.json`, `fallback/`) ; vidéo récompensée vérifiée par SSV (`ad-reward`, 24 h, 3 par 24 h glissantes) avec retour au thème gratuit et message à l'échéance ; publicités Google (consentement UMP, bannière Explorer, native dans les stickers, interstitiel espacé de 4 min, publicités non personnalisées pour les mineurs, aucune après suppression ni pour Plus, jamais dans le clavier) ; simulations `mock-play` et `mock-admob` limitées au développement. Migration `billing`. Décisions ADR-043, ADR-044, ADR-046 et ADR-047. Vérifié : `flutter analyze` sans remarque, 88 tests Flutter (11 nouveaux), 86 tests du clavier (6 nouveaux, `PrivacyTest` compris), 97 tests pgTAP (17 nouveaux), 8 tests des fonctions (nouveaux, ajoutés à la CI) ; sur l'émulateur : critère d'acceptation atteint (Imperial Gold acheté en simulation → droit attribué → téléchargé, appliqué et affiché par le clavier en mode avion ; sans le jeton, le clavier reprend le thème gratuit ; après « Supprimer les publicités », plus de bannière et le SDK publicitaire n'est plus appelé) ; vidéo de test regardée → Black Marble débloqué jusqu'au lendemain via la vraie vérification SSV ; formulaire de consentement affiché et refus respecté. Défauts trouvés et corrigés : achat vérifié deux fois au démarrage, Mes achats pas rafraîchi après un achat, deux retours au thème gratuit simultanés, session d'un autre serveur réutilisée (l'app était refusée partout après être passée de la version hébergée à la version locale : une session par serveur désormais, l'ancienne session hébergée de l'émulateur n'est pas reprise). Reste : interstitiel non observé sur l'émulateur (règle d'intervalle couverte par les tests) ; achats et publicités réels avec les comptes Play et AdMob (tâches manuelles 5, 6 et 14) ; abonnement Plus et remboursements (RTDN) en Inc-10.
 

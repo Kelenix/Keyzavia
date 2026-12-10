@@ -53,6 +53,7 @@ simulés (`is_demo`, `environment = mock`) : aucun paiement réel n'est possible
 | `npm run logs [service]` | Suivre les journaux |
 | `npm run test:db` | Tests de la base (pgTAP : RLS, contraintes, démo, achats) |
 | `npm run test:functions` | Tests des briques des fonctions serveur (signatures, droits, Google Play, AdMob) |
+| `npm run test:subscriptions` | Cycle de vie de Keyzavia Plus de bout en bout, pile démarrée : achat, renouvellement, résiliation, expiration, paiement en attente ou refusé, grâce, suspension, remboursement, révocation, restauration, notifications |
 | `npm run reset` | Remettre les données de démonstration à leur état initial |
 | `npm run backup` | Sauvegarder base et fichiers dans `infrastructure/backups/<date>/` |
 | `npm run restore -- <dossier> --yes` | Restaurer une sauvegarde (remplace les données locales) |
@@ -125,7 +126,7 @@ cd android
 ```
 
 Côté serveur (à la racine) : `npm run test:functions` puis, la pile Docker démarrée,
-`npm run test:db`.
+`npm run test:db` et `npm run test:subscriptions`.
 
 ## Régénérer le brand kit et les contenus de démo
 

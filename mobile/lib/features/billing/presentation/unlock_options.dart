@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/router.dart';
 import '../../../app/theme/kz_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../ads/application/ads_providers.dart';
@@ -55,7 +57,8 @@ Future<void> buyProduct(BuildContext context, WidgetRef ref, CatalogProduct prod
 }
 
 /// The ways to unlock a locked [item] (§12.2, §13): buying it alone or in a pack at the store's
-/// price and, for a theme open to it, a free day after a rewarded video.
+/// price, for a theme open to it a free day after a rewarded video, and for premium content
+/// Keyzavia Plus, which includes it.
 class UnlockOptions extends ConsumerWidget {
   const UnlockOptions(this.item, {super.key});
 
@@ -96,6 +99,12 @@ class UnlockOptions extends ConsumerWidget {
               BuyButton(product, primary: index == 0, busy: buying.contains(product.storeId)),
             if (products.isEmpty) Text(l10n.notForSale, style: text.bodySmall),
             if (rewarded) _RewardButton(item),
+            if (item.access == ContentAccess.premium)
+              TextButton.icon(
+                onPressed: () => context.push(Routes.premium),
+                icon: const Icon(Icons.workspace_premium_rounded),
+                label: Text(l10n.plusDiscover),
+              ),
             if (products.isNotEmpty && ref.watch(billingStoreProvider).simulated)
               Text(l10n.simulatedPurchase, style: text.bodySmall, textAlign: TextAlign.center),
           ],

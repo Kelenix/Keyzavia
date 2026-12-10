@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/about/presentation/about_screen.dart';
+import '../features/billing/presentation/premium_screen.dart';
 import '../features/billing/presentation/purchases_screen.dart';
 import '../features/catalog/presentation/collection_screen.dart';
 import '../features/catalog/presentation/theme_details_screen.dart';
@@ -46,6 +47,9 @@ abstract final class Routes {
   static const fonts = '/fonts';
   static const sounds = '/sounds';
   static String stickerPackOf(String slug) => '$stickers/$slug';
+
+  /// Keyzavia Plus: its benefits, the offer, the state of the subscription.
+  static const premium = '/premium';
 
   /// The Studio's editor, for a new theme or one made before.
   static const studioNew = '/studio/new';
@@ -111,6 +115,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: Routes.fonts, builder: (context, state) => const FontsScreen()),
       GoRoute(path: Routes.sounds, builder: (context, state) => const SoundsScreen()),
+      GoRoute(path: Routes.premium, builder: (context, state) => const PremiumScreen()),
     ],
   );
   ref.onDispose(router.dispose);

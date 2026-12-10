@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../content/presentation/content_widgets.dart';
@@ -176,12 +177,20 @@ class _Editor extends ConsumerWidget {
 /// Tells that the limit of free themes is reached (H6), and what to do.
 Future<void> showStudioLimit(BuildContext context, int limit) {
   final l10n = AppLocalizations.of(context);
+  final router = GoRouter.of(context);
   return showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
       title: Text(l10n.studioLimitTitle),
       content: Text(l10n.studioLimitMessage(limit)),
       actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.pop(context);
+            router.push(Routes.premium);
+          },
+          child: Text(l10n.plusDiscover),
+        ),
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(MaterialLocalizations.of(context).okButtonLabel),

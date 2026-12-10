@@ -14,7 +14,7 @@ import '../../content/presentation/content_links.dart';
 import '../../keyboard/application/keyboard_providers.dart';
 
 /// Home (INTAKE §11): search, emojis, stickers, fonts and sounds, collections, popular
-/// categories, trending, new, free and premium themes, and a shortcut to the Studio. Keyzavia Plus gets its button with the offer (Inc-10).
+/// categories, trending, new, free and premium themes, a shortcut to the Studio, and Keyzavia Plus.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -32,7 +32,16 @@ class HomeScreen extends ConsumerWidget {
     final ready = ref.watch(keyboardStatusProvider).value?.ready ?? true;
     final catalog = ref.watch(catalogProvider);
     return Scaffold(
-      appBar: AppBar(title: const KzWordmark()),
+      appBar: AppBar(
+        title: const KzWordmark(),
+        actions: [
+          IconButton(
+            tooltip: l10n.plusTitle,
+            onPressed: () => context.push(Routes.premium),
+            icon: Icon(Icons.workspace_premium_rounded, color: context.brand.premium),
+          ),
+        ],
+      ),
       body: RefreshIndicator(
         onRefresh: ref.read(catalogProvider.notifier).refresh,
         child: ListView(

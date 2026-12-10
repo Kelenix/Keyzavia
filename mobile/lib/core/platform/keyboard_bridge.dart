@@ -89,6 +89,11 @@ class KeyboardBridge {
   /// Android's list of keyboards, where only the user can turn Keyzavia on.
   Future<void> openSettings() => _channel.invokeMethod<void>('openSettings');
 
+  /// Google Play's page where the user manages the subscription to [product]; false when nothing
+  /// can open it.
+  Future<bool> openSubscription(String product) async =>
+      await _channel.invokeMethod<bool>('openSubscription', {'product': product}) ?? false;
+
   /// Android's keyboard picker, where the user selects Keyzavia.
   Future<void> showPicker() => _channel.invokeMethod<void>('showPicker');
 

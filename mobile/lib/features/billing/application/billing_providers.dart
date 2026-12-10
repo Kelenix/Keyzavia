@@ -98,7 +98,9 @@ class PurchaseController extends Notifier<Set<String>> {
 
   Future<PurchaseOutcome> _handle(StorePurchase purchase) async {
     final outcome = switch (purchase.status) {
-      StorePurchaseStatus.pending => PurchaseOutcome.pending,
+      // Checked all the same: the server keeps a pending subscription, which Google's
+      // notification then completes without the app (ADR-048).
+      StorePurchaseStatus.pending => await _verify(purchase),
       StorePurchaseStatus.failed => PurchaseOutcome.failed,
       StorePurchaseStatus.cancelled => PurchaseOutcome.cancelled,
       StorePurchaseStatus.purchased => await _verify(purchase),
@@ -142,6 +144,18 @@ final purchasesProvider = FutureProvider.autoDispose<List<PurchaseRecord>?>((ref
   ref.watch(rightsProvider);
   try {
     return await ref.watch(billingApiProvider).purchases();
+  } on Object catch (error) {
+    if (isOffline(error)) return null;
+    rethrow;
+  }
+});
+
+/// The user's Keyzavia Plus subscription for the Premium screen; null offline or if they never
+/// subscribed. Read again whenever the rights change.
+final plusSubscriptionProvider = FutureProvider.autoDispose<PlusSubscription?>((ref) async {
+  ref.watch(rightsProvider);
+  try {
+    return await ref.watch(billingApiProvider).subscription();
   } on Object catch (error) {
     if (isOffline(error)) return null;
     rethrow;

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Paint
 import android.media.MediaPlayer
+import android.net.Uri
 import android.os.Build
 import android.os.StatFs
 import android.os.Vibrator
@@ -19,7 +20,8 @@ import io.flutter.plugin.common.MethodChannel
 /**
  * What the Flutter app needs from Android about its keyboard (lib/core/platform/keyboard_bridge.dart):
  * whether it is enabled and selected, the system screens to change that, the folders and free space,
- * a key sound played once in the Sounds screen, and the pictures of the Studio.
+ * a key sound played once in the Sounds screen, the pictures of the Studio, and Google Play's page
+ * where a subscription is managed.
  */
 class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCallHandler {
     private val inputMethods = activity.getSystemService(InputMethodManager::class.java)
@@ -32,6 +34,14 @@ class KeyboardChannel(private val activity: Activity) : MethodChannel.MethodCall
                 activity.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
                 result.success(null)
             }
+            // Where Google Play lets the user cancel or fix the payment of a subscription (ADR-050).
+            "openSubscription" -> result.success(
+                runCatching {
+                    val product = Uri.encode(call.argument<String>("product")!!)
+                    val page = "https://play.google.com/store/account/subscriptions?sku=$product&package=${activity.packageName}"
+                    activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page)))
+                }.isSuccess,
+            )
             "showPicker" -> {
                 inputMethods.showInputMethodPicker()
                 result.success(null)

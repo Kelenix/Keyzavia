@@ -1,6 +1,6 @@
-// Google Play purchase checks (ADR-043): the Google Play Developer API in production, the local
-// simulation in development. No Deno API here: tested with `npm run test:functions`.
-import { base64url, signJws, verifyJws } from './crypto.ts';
+// Google Play purchase and subscription checks (ADR-043, ADR-048): the Google Play Developer API.
+// The local simulation is in mock-play.ts. No Deno API here: tested with `npm run test:functions`.
+import { base64url } from './crypto.ts';
 
 /** What the store says about a one-time purchase (fields of the API's ProductPurchase). */
 export type PlayPurchase = {
@@ -14,14 +14,102 @@ export type PlayPurchase = {
   purchaseType?: number;
 };
 
+/** What the store says about a subscription (fields of the API's SubscriptionPurchaseV2). */
+export type PlaySubscription = {
+  /** `SUBSCRIPTION_STATE_ACTIVE`, `..._IN_GRACE_PERIOD`, `..._CANCELED`... */
+  subscriptionState: string;
+  /** Absent while the first payment is pending. */
+  startTime?: string;
+  latestOrderId?: string;
+  /** The token this one replaces (resubscription). */
+  linkedPurchaseToken?: string;
+  /** `ACKNOWLEDGEMENT_STATE_PENDING` or `ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED`. */
+  acknowledgementState: string;
+  /** Present for a licence tester's test purchase. */
+  testPurchase?: Record<string, never>;
+  lineItems: { productId: string; expiryTime?: string; autoRenewingPlan?: { autoRenewEnabled?: boolean } }[];
+};
+
 export type Environment = 'production' | 'test' | 'mock';
 
 export interface PlayStore {
   /** Null when the store does not know this token for this product. */
   purchase(productId: string, token: string): Promise<PlayPurchase | null>;
   acknowledge(productId: string, token: string): Promise<void>;
-  environment(purchase: PlayPurchase): Environment;
+  /** Null when the store does not know this subscription token. */
+  subscription(token: string): Promise<PlaySubscription | null>;
+  acknowledgeSubscription(productId: string, token: string): Promise<void>;
+  environment(purchase: PlayPurchase | PlaySubscription): Environment;
 }
+
+/** States of `subscriptions` (ADR-048). */
+export type SubscriptionState =
+  | 'pending'
+  | 'active'
+  | 'grace_period'
+  | 'on_hold'
+  | 'paused'
+  | 'canceled'
+  | 'expired'
+  | 'revoked';
+
+const STATES: Record<string, SubscriptionState> = {
+  SUBSCRIPTION_STATE_PENDING: 'pending',
+  SUBSCRIPTION_STATE_ACTIVE: 'active',
+  SUBSCRIPTION_STATE_IN_GRACE_PERIOD: 'grace_period',
+  SUBSCRIPTION_STATE_ON_HOLD: 'on_hold',
+  SUBSCRIPTION_STATE_PAUSED: 'paused',
+  SUBSCRIPTION_STATE_CANCELED: 'canceled',
+  SUBSCRIPTION_STATE_EXPIRED: 'expired',
+  SUBSCRIPTION_STATE_PENDING_PURCHASE_CANCELED: 'expired',
+};
+
+/** A subscription as the database records it. */
+export type SubscriptionRecord = {
+  productId: string;
+  state: SubscriptionState;
+  autoRenewing: boolean;
+  startedAt: string;
+  expiresAt: string;
+  orderId: string | null;
+  linkedToken: string | null;
+  acknowledged: boolean;
+};
+
+/** [sub] in the database's terms; null for a state the API does not define. While a payment is
+ * pending, Google gives no dates: [now] stands in for them. */
+export function readSubscription(sub: PlaySubscription, now: number): SubscriptionRecord | null {
+  const state = STATES[sub.subscriptionState];
+  const item = sub.lineItems[0];
+  if (!state || !item) return null;
+  const startedAt = sub.startTime ?? new Date(now).toISOString();
+  return {
+    productId: item.productId,
+    state,
+    autoRenewing: item.autoRenewingPlan?.autoRenewEnabled ?? false,
+    startedAt,
+    expiresAt: item.expiryTime ?? startedAt,
+    orderId: sub.latestOrderId ?? null,
+    linkedToken: sub.linkedPurchaseToken ?? null,
+    acknowledged: sub.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED',
+  };
+}
+
+/** Event of `subscription_events` for each type of subscription notification (RTDN); the other
+ * types (price change, deferral) only bring the state up to date. */
+export const SUBSCRIPTION_EVENTS: Record<number, string> = {
+  1: 'recovered',
+  2: 'renewed',
+  3: 'canceled',
+  4: 'purchased',
+  5: 'on_hold',
+  6: 'grace_period',
+  7: 'restarted',
+  10: 'paused',
+  12: 'revoked',
+  13: 'expired',
+  20: 'pending_purchase_canceled',
+};
 
 type ServiceAccount = { client_email: string; private_key: string; token_uri?: string };
 
@@ -69,49 +157,31 @@ export function googlePlay(packageName: string, serviceAccount: string, fetcher:
       headers: { Authorization: `Bearer ${cached.token}`, 'Content-Type': 'application/json' },
     });
   }
-  const tokenPath = (productId: string, token: string) =>
-    `purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(token)}`;
+  const tokenPath = (kind: 'products' | 'subscriptions', productId: string, token: string) =>
+    `purchases/${kind}/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(token)}`;
+  async function acknowledge(path: string): Promise<void> {
+    const res = await call(`${path}:acknowledge`, { method: 'POST', body: '{}' });
+    if (!res.ok) throw new Error(`play acknowledge ${res.status}`);
+  }
   return {
     async purchase(productId, token) {
-      const res = await call(tokenPath(productId, token));
+      const res = await call(tokenPath('products', productId, token));
       // Unknown or malformed token, or a token of another product.
       if (res.status === 400 || res.status === 404 || res.status === 410) return null;
       if (!res.ok) throw new Error(`play purchase ${res.status}`);
       return await res.json();
     },
-    async acknowledge(productId, token) {
-      const res = await call(`${tokenPath(productId, token)}:acknowledge`, { method: 'POST', body: '{}' });
-      if (!res.ok) throw new Error(`play acknowledge ${res.status}`);
+    acknowledge: (productId, token) => acknowledge(tokenPath('products', productId, token)),
+    async subscription(token) {
+      const res = await call(`purchases/subscriptionsv2/tokens/${encodeURIComponent(token)}`);
+      if (res.status === 400 || res.status === 404 || res.status === 410) return null;
+      if (!res.ok) throw new Error(`play subscription ${res.status}`);
+      return await res.json();
     },
-    environment: (purchase) => (purchase.purchaseType === 0 ? 'test' : 'production'),
-  };
-}
-
-/** Claims of a simulated purchase token. */
-export type MockClaims = { productId: string; orderId: string; purchaseTime: number; account: string };
-
-export const MOCK_TOKEN_PREFIX = 'mock.';
-
-/** A purchase token of the local simulation: `mock.` and a JWS signed with the simulation key. */
-export async function mockToken(claims: MockClaims, privateKey: CryptoKey): Promise<string> {
-  return MOCK_TOKEN_PREFIX + await signJws(claims, privateKey, 'mock-play');
-}
-
-/** The local Google Play simulation: accepts the tokens made by [mockToken], already acknowledged by nobody. */
-export function mockPlay(publicKey: CryptoKey): PlayStore {
-  return {
-    async purchase(productId, token) {
-      if (!token.startsWith(MOCK_TOKEN_PREFIX)) return null;
-      const claims = await verifyJws(token.slice(MOCK_TOKEN_PREFIX.length), publicKey) as MockClaims | null;
-      if (!claims || claims.productId !== productId) return null;
-      return {
-        purchaseState: 0,
-        acknowledgementState: 0,
-        orderId: claims.orderId,
-        purchaseTimeMillis: String(claims.purchaseTime),
-      };
-    },
-    acknowledge: () => Promise.resolve(),
-    environment: () => 'mock',
+    acknowledgeSubscription: (productId, token) => acknowledge(tokenPath('subscriptions', productId, token)),
+    environment: (purchase) =>
+      ('purchaseType' in purchase && purchase.purchaseType === 0) || 'testPurchase' in purchase
+        ? 'test'
+        : 'production',
   };
 }

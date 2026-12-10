@@ -19,6 +19,8 @@ class StickerPackTest {
         assertEquals("Keyzavia Moods", pack.name("it"))
         assertEquals("keyzavia-moods/happy", pack.idOf("happy"))
         assertEquals(File(folder, "happy.png"), pack.file("happy"))
+        assertEquals("free", pack.access)
+        assertEquals("premium", StickerPack.parse(manifest().dropLast(1) + ""","access":"premium"}""", folder)!!.access)
     }
 
     @Test

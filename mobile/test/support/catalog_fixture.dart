@@ -188,6 +188,7 @@ Map<String, Object?> catalogRows({DateTime? fetchedAt}) {
     ],
     'products': [
       product('kz_remove_ads', 'remove_ads', 'No ads', 2990000),
+      {...product('kz_plus', 'plus', 'Keyzavia Plus', 2990000), 'type': 'subscription'},
       product('kz_theme_neon_night', 'content', 'Neon Night', 990000, themes: ['t3']),
       product(
         'kz_pack_glow',

@@ -429,8 +429,8 @@
   "rewardWaiting": "Video watched. The theme unlocks in a moment.",
   "rewardNotWatched": "Watch the video to the end to unlock the theme.",
   "rewardUnavailable": "No video available right now. Try again later.",
-  "rewardEnded": "Your 24 h with “{theme}” are over: the keyboard is back to your last free theme.",
-  "@rewardEnded": {
+  "themeEnded": "“{theme}” is no longer included: the keyboard is back to your last free theme.",
+  "@themeEnded": {
     "placeholders": {
       "theme": {"type": "String"}
     }
@@ -455,5 +455,64 @@
   "simulated": "Simulated",
   "adLabel": "Ad",
   "adChoices": "Advertising choices",
-  "adChoicesSubtitle": "Change your consent to ads"
+  "adChoicesSubtitle": "Change your consent to ads",
+  "plusTitle": "Keyzavia Plus",
+  "plusTagline": "All of Keyzavia, no ads.",
+  "plusSubtitle": "Your benefits and subscription",
+  "plusActive": "Keyzavia Plus is active",
+  "plusDiscover": "Discover Keyzavia Plus",
+  "plusBenefitThemes": "Every premium theme included",
+  "plusBenefitFonts": "Every font included",
+  "plusBenefitStickers": "Premium sticker packs",
+  "plusBenefitSounds": "Advanced key sounds",
+  "plusBenefitNoAds": "No ads",
+  "plusBenefitStudio": "The Studio without limits: themes, gradients, shapes and effects",
+  "plusBenefitNew": "New content included as soon as it is out",
+  "plusPerMonth": "{price} / month",
+  "@plusPerMonth": {
+    "placeholders": {
+      "price": {"type": "String"}
+    }
+  },
+  "plusSubscribe": "Subscribe",
+  "plusTerms": "Monthly subscription, renewed automatically at the price shown and paid with your Google Play account. Cancel it anytime in Google Play: Keyzavia Plus stays active until the end of the paid month. Your one-time purchases stay yours, with or without a subscription.",
+  "plusRenews": "Renews on {date}.",
+  "@plusRenews": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "plusEnds": "Cancelled: active until {date}.",
+  "@plusEnds": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "plusGrace": "The last payment failed. Update your payment method in Google Play before {date} to keep Keyzavia Plus.",
+  "@plusGrace": {
+    "placeholders": {
+      "date": {"type": "String"}
+    }
+  },
+  "plusOnHold": "On hold: the payment did not go through. Update your payment method in Google Play to restore it.",
+  "plusPending": "Payment pending: Keyzavia Plus will start as soon as it is confirmed.",
+  "plusUnavailable": "The subscription is not available right now.",
+  "plusManage": "Manage my subscription",
+  "plusManageFailed": "Google Play could not be opened.",
+  "premiumContentEnded": "Your premium font or sound is no longer included: the keyboard is back to the default one.",
+  "simTitle": "Google Play simulation (development)",
+  "simNextPayment": "Next payment",
+  "simPayment": "{payment, select, pending{Pending} declined{Declined} other{Accepted}}",
+  "@simPayment": {
+    "placeholders": {
+      "payment": {"type": "String"}
+    }
+  },
+  "simEvent": "{event, select, renew{Renew} payment_declined{Payment declined} hold{Put on hold} recover{Recover} cancel{Cancel} restart{Restart} expire{Expire} pay{Pay} abandon{Abandon} refund{Refund} revoke{Revoke} other{{event}}}",
+  "@simEvent": {
+    "placeholders": {
+      "event": {"type": "String"}
+    }
+  },
+  "simInvalid": "Not possible in the subscription's current state."
 }

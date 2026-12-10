@@ -34,6 +34,44 @@ class PurchaseRecord {
   final bool simulated;
 }
 
+/// States of a Keyzavia Plus subscription, as the server records them from Google Play (ADR-048).
+enum PlusState {
+  pending,
+  active,
+  gracePeriod,
+  onHold,
+  paused,
+  canceled,
+  expired,
+  revoked
+  ;
+
+  static PlusState parse(Object? value) => switch (value) {
+    'pending' => pending,
+    'active' => active,
+    'grace_period' => gracePeriod,
+    'on_hold' => onHold,
+    'paused' => paused,
+    'canceled' => canceled,
+    'revoked' => revoked,
+    _ => expired,
+  };
+}
+
+/// The user's Keyzavia Plus subscription, as the Premium screen shows it.
+class PlusSubscription {
+  PlusSubscription.fromJson(Map<String, Object?> json)
+    : state = PlusState.parse(json['state']),
+      expiresAt = DateTime.parse(json['expires_at']! as String),
+      simulated = json['environment'] == 'mock';
+
+  final PlusState state;
+
+  /// Renewal date, end of the paid month or of the grace period.
+  final DateTime expiresAt;
+  final bool simulated;
+}
+
 /// The server's billing functions (ADR-043, ADR-044). Every right comes from them.
 class BillingApi {
   const BillingApi(this.backend);
@@ -86,6 +124,17 @@ class BillingApi {
         .select('id')
         .gt('verified_at', since.toIso8601String());
     return rows.length;
+  }
+
+  /// The user's latest Keyzavia Plus subscription; null if they never subscribed.
+  Future<PlusSubscription?> subscription() async {
+    final server = await _server();
+    final rows = await server.client
+        .from('subscriptions')
+        .select('state,expires_at,environment')
+        .order('started_at', ascending: false)
+        .limit(1);
+    return rows.isEmpty ? null : PlusSubscription.fromJson(rows.single);
   }
 
   /// The user's purchases, newest first, for « Mes achats ».

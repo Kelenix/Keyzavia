@@ -7,6 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.Signature
@@ -85,6 +86,18 @@ class RightsTest {
         val rights = Rights.verify(token(JSONArray().put(right("plus"))), publicKey)!!
         assertTrue(rights.allows("theme", "any", "premium", now))
         assertFalse(rights.allows("theme", "any", "purchase", now))
+    }
+
+    @Test
+    fun `a premium sticker pack shows with Keyzavia Plus only`() {
+        val premium = StickerPack("glow", emptyMap(), emptyList(), File("glow"), "premium")
+        val free = StickerPack("moods", emptyMap(), emptyList(), File("moods"))
+        val plus = Rights.verify(token(JSONArray().put(right("plus"))), publicKey)!!
+        val none = Rights.verify(token(JSONArray()), publicKey)!!
+        assertTrue(premium.allowedBy(plus, now))
+        assertFalse(premium.allowedBy(none, now))
+        assertFalse(premium.allowedBy(null, now))
+        assertTrue(free.allowedBy(null, now))
     }
 
     @Test

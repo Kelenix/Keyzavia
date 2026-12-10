@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keyzavia/core/platform/keyboard_bridge.dart';
 import 'package:keyzavia/features/ads/domain/ads.dart';
+import 'package:keyzavia/features/billing/data/billing_api.dart';
 import 'package:keyzavia/features/billing/data/billing_store.dart';
 import 'package:keyzavia/features/billing/domain/rights.dart';
 import 'package:keyzavia/features/catalog/domain/catalog.dart';
 import 'package:keyzavia/features/content/domain/downloaded_content.dart';
+import 'package:keyzavia/features/keyboard/domain/keyboard_settings.dart';
 
 import 'support/app_harness.dart';
 import 'support/catalog_fixture.dart';
@@ -152,6 +154,7 @@ void main() {
 
     testWidgets('a pending payment unlocks nothing yet', (tester) async {
       harness.store.outcome = StorePurchaseStatus.pending;
+      harness.billing.pending = true; // The server reads the same state from Google Play.
       await start(tester);
       await openNeonNight(tester);
       await buy(tester, 'Buy · €0.99');
@@ -201,9 +204,85 @@ void main() {
       harness.files.fallback = 'sakura-breeze';
 
       await start(tester); // The video's right ended while the app was closed.
-      expect(find.textContaining('Your 24 h with “Neon Night” are over'), findsOneWidget);
+      expect(find.textContaining('“Neon Night” is no longer included'), findsOneWidget);
       expect(harness.files.applied, 'sakura-breeze');
       expect(harness.preferences.getString('theme.applied'), 'sakura-breeze');
+    });
+
+    testWidgets('Keyzavia Plus: its benefits and monthly price, then the subscription', (
+      tester,
+    ) async {
+      await start(tester);
+      await tester.tap(find.byTooltip('Keyzavia Plus')); // Home's button.
+      await tester.pumpAndSettle();
+      expect(find.text('Every premium theme included'), findsOneWidget);
+      await reveal(tester, find.text('€2.99 / month'));
+      await reveal(tester, find.textContaining('Cancel it anytime in Google Play'));
+
+      await buy(tester, 'Subscribe');
+      expect(find.text('Purchase confirmed. Enjoy!'), findsOneWidget);
+      expect(harness.store.completed, ['kz_plus']);
+      expect(Rights.fromToken(harness.files.rights!).hasPlus(DateTime.now()), isTrue);
+      expect(find.text('Keyzavia Plus is active'), findsWidgets);
+      await reveal(tester, find.text('Renews on January 10, 2027.'));
+      expect(find.text('Subscribe'), findsNothing);
+
+      await reveal(tester, find.text('Manage my subscription'));
+      await tester.tap(find.text('Manage my subscription'));
+      await tester.pumpAndSettle();
+      expect(harness.bridge.subscriptionsOpened, ['kz_plus']);
+    });
+
+    testWidgets('locked premium content leads to Keyzavia Plus', (tester) async {
+      await start(tester);
+      await openNeonNight(tester);
+      await reveal(tester, find.text('Discover Keyzavia Plus'));
+      await tester.tap(find.text('Discover Keyzavia Plus'));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.text('€2.99 / month'));
+    });
+
+    testWidgets('a payment put on hold keeps the offer away and says what to do', (tester) async {
+      harness.billing.plus = PlusSubscription.fromJson({
+        'state': 'on_hold',
+        'expires_at': '2026-12-01T12:00:00Z',
+        'environment': 'mock',
+      });
+      await start(tester);
+      await tester.tap(find.byTooltip('Keyzavia Plus'));
+      await tester.pumpAndSettle();
+      await reveal(tester, find.textContaining('On hold: the payment did not go through'));
+      await reveal(tester, find.text('Manage my subscription'));
+      expect(find.text('Subscribe'), findsNothing);
+    });
+
+    testWidgets('when Keyzavia Plus is over, the free theme and the default font come back', (
+      tester,
+    ) async {
+      DownloadedContent premium(ContentKind kind, String slug) => DownloadedContent(
+        kind: kind,
+        id: slug,
+        slug: slug,
+        name: LocalizedText({'en': slug}),
+        version: 1,
+        files: const ['file'],
+        sizeBytes: 1,
+        directory: Directory('unused/$slug'),
+        access: ContentAccess.premium,
+      );
+      harness.downloader.items.addAll([
+        premium(ContentKind.theme, 'neon-night'),
+        premium(ContentKind.font, 'pacifico'),
+      ]);
+      harness.files.saved = KeyboardSettings.defaults('en').copyWith(keyFont: () => 'pacifico');
+      await harness.preferences.setString('theme.applied', 'neon-night');
+      await harness.preferences.setString('theme.fallback', 'sakura-breeze');
+      harness.files.fallback = 'sakura-breeze';
+
+      await start(tester); // The subscription ended while the app was closed: no right left.
+      expect(find.textContaining('“neon-night” is no longer included'), findsOneWidget);
+      expect(harness.files.applied, 'sakura-breeze');
+      expect(harness.files.saved!.keyFont, isNull);
     });
   });
 }

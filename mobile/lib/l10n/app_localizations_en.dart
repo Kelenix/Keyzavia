@@ -984,8 +984,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rewardUnavailable => 'No video available right now. Try again later.';
 
   @override
-  String rewardEnded(String theme) {
-    return 'Your 24 h with “$theme” are over: the keyboard is back to your last free theme.';
+  String themeEnded(String theme) {
+    return '“$theme” is no longer included: the keyboard is back to your last free theme.';
   }
 
   @override
@@ -1044,4 +1044,132 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adChoicesSubtitle => 'Change your consent to ads';
+
+  @override
+  String get plusTitle => 'Keyzavia Plus';
+
+  @override
+  String get plusTagline => 'All of Keyzavia, no ads.';
+
+  @override
+  String get plusSubtitle => 'Your benefits and subscription';
+
+  @override
+  String get plusActive => 'Keyzavia Plus is active';
+
+  @override
+  String get plusDiscover => 'Discover Keyzavia Plus';
+
+  @override
+  String get plusBenefitThemes => 'Every premium theme included';
+
+  @override
+  String get plusBenefitFonts => 'Every font included';
+
+  @override
+  String get plusBenefitStickers => 'Premium sticker packs';
+
+  @override
+  String get plusBenefitSounds => 'Advanced key sounds';
+
+  @override
+  String get plusBenefitNoAds => 'No ads';
+
+  @override
+  String get plusBenefitStudio =>
+      'The Studio without limits: themes, gradients, shapes and effects';
+
+  @override
+  String get plusBenefitNew => 'New content included as soon as it is out';
+
+  @override
+  String plusPerMonth(String price) {
+    return '$price / month';
+  }
+
+  @override
+  String get plusSubscribe => 'Subscribe';
+
+  @override
+  String get plusTerms =>
+      'Monthly subscription, renewed automatically at the price shown and paid with your Google Play account. Cancel it anytime in Google Play: Keyzavia Plus stays active until the end of the paid month. Your one-time purchases stay yours, with or without a subscription.';
+
+  @override
+  String plusRenews(String date) {
+    return 'Renews on $date.';
+  }
+
+  @override
+  String plusEnds(String date) {
+    return 'Cancelled: active until $date.';
+  }
+
+  @override
+  String plusGrace(String date) {
+    return 'The last payment failed. Update your payment method in Google Play before $date to keep Keyzavia Plus.';
+  }
+
+  @override
+  String get plusOnHold =>
+      'On hold: the payment did not go through. Update your payment method in Google Play to restore it.';
+
+  @override
+  String get plusPending => 'Payment pending: Keyzavia Plus will start as soon as it is confirmed.';
+
+  @override
+  String get plusUnavailable => 'The subscription is not available right now.';
+
+  @override
+  String get plusManage => 'Manage my subscription';
+
+  @override
+  String get plusManageFailed => 'Google Play could not be opened.';
+
+  @override
+  String get premiumContentEnded =>
+      'Your premium font or sound is no longer included: the keyboard is back to the default one.';
+
+  @override
+  String get simTitle => 'Google Play simulation (development)';
+
+  @override
+  String get simNextPayment => 'Next payment';
+
+  @override
+  String simPayment(String payment) {
+    String _temp0 = intl.Intl.selectLogic(
+      payment,
+      {
+        'pending': 'Pending',
+        'declined': 'Declined',
+        'other': 'Accepted',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String simEvent(String event) {
+    String _temp0 = intl.Intl.selectLogic(
+      event,
+      {
+        'renew': 'Renew',
+        'payment_declined': 'Payment declined',
+        'hold': 'Put on hold',
+        'recover': 'Recover',
+        'cancel': 'Cancel',
+        'restart': 'Restart',
+        'expire': 'Expire',
+        'pay': 'Pay',
+        'abandon': 'Abandon',
+        'refund': 'Refund',
+        'revoke': 'Revoke',
+        'other': '$event',
+      },
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get simInvalid => 'Not possible in the subscription\'s current state.';
 }

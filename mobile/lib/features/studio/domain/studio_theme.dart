@@ -125,8 +125,8 @@ class PhotoCrop {
   Map<String, Object?> toJson() => {'zoom': zoom, 'centerX': center.dx, 'centerY': center.dy};
 }
 
-/// Free limits of the Studio (H6), set in the back-office (`free_limits`). Keyzavia Plus, which
-/// lifts them, comes with Inc-10: until then they apply to everyone.
+/// Free limits of the Studio (H6), set in the back-office (`free_limits`); Keyzavia Plus lifts
+/// them ([plus]).
 class StudioLimits {
   const StudioLimits({
     this.themes = 3,
@@ -151,6 +151,15 @@ class StudioLimits {
       advancedEffects: json['advancedEffects'] as bool? ?? defaults.advancedEffects,
     );
   }
+
+  /// No limit: Keyzavia Plus (ADR-050).
+  static const plus = StudioLimits(
+    themes: 1 << 30,
+    gradientColors: StudioStyle.maxGradientColors,
+    shapes: {...KeyShape.values},
+    radialGradients: true,
+    advancedEffects: true,
+  );
 
   /// Themes the user can create.
   final int themes;

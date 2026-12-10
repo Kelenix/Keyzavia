@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
+import '../../../app/theme/kz_colors.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Profile (INTAKE §11). The optional account arrives with Inc-11.
@@ -15,6 +16,13 @@ class ProfileScreen extends StatelessWidget {
       appBar: AppBar(title: Text(l10n.navProfile)),
       body: ListView(
         children: [
+          ListTile(
+            leading: Icon(Icons.workspace_premium_rounded, color: context.brand.premium),
+            title: Text(l10n.plusTitle),
+            subtitle: Text(l10n.plusSubtitle),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push(Routes.premium),
+          ),
           for (final (icon, title, subtitle, route) in [
             (Icons.keyboard_rounded, l10n.keyboardTitle, l10n.keyboardSubtitle, Routes.keyboard),
             (

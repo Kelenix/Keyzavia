@@ -54,6 +54,14 @@ class FakeKeyboardBridge implements KeyboardBridge {
   @override
   Future<void> showPicker() async => pickerShown++;
 
+  final subscriptionsOpened = <String>[];
+
+  @override
+  Future<bool> openSubscription(String product) async {
+    subscriptionsOpened.add(product);
+    return true;
+  }
+
   @override
   Future<int> freeSpace() async => 1 << 30;
 
@@ -317,6 +325,9 @@ class FakeBillingApi extends BillingApi {
     'kz_remove_ads': [
       {'scope': 'remove_ads', 'source': 'purchase', 'until': null},
     ],
+    'kz_plus': [
+      {'scope': 'plus', 'source': 'subscription', 'until': null},
+    ],
     'kz_theme_neon_night': [
       {
         'scope': 'content',
@@ -331,6 +342,9 @@ class FakeBillingApi extends BillingApi {
   final extra = <Map<String, Object?>>[];
   bool pending = false;
 
+  /// The subscription the server holds: active once Keyzavia Plus is verified.
+  PlusSubscription? plus;
+
   String get token => rightsToken([for (final id in verified) ...?grants[id], ...extra]);
 
   @override
@@ -344,8 +358,18 @@ class FakeBillingApi extends BillingApi {
     if (pending) throw const PurchasePending();
     if (!grants.containsKey(productId)) throw const PurchaseRejected();
     verified.add(productId);
+    if (productId == 'kz_plus') {
+      plus = PlusSubscription.fromJson({
+        'state': 'active',
+        'expires_at': '2027-01-10T12:00:00Z',
+        'environment': 'mock',
+      });
+    }
     return token;
   }
+
+  @override
+  Future<PlusSubscription?> subscription() async => plus;
 
   @override
   Future<int> rewardsToday() async => 0;

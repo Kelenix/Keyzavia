@@ -35,8 +35,8 @@ abstract interface class BillingStore {
   /// Every purchase the store reports: bought now, restored, pending or failed.
   Stream<List<StorePurchase>> get purchases;
 
-  /// Prices in the user's currency, as the store formats them, by product id. Products the
-  /// store does not know are left out (and then not offered).
+  /// Prices in the user's currency, as the store formats them, by product id: for Keyzavia Plus,
+  /// the price of a month. Products the store does not know are left out (and then not offered).
   Future<Map<String, String>> prices(Iterable<CatalogProduct> products);
 
   /// Opens the store's purchase dialog; the outcome arrives through [purchases]. [accountId]
@@ -82,8 +82,14 @@ class PlayBillingStore implements BillingStore {
     final wanted = {for (final product in products) product.storeId}..removeAll(_details.keys);
     if (wanted.isNotEmpty && await _plugin.isAvailable()) {
       final response = await _plugin.queryProductDetails(wanted);
+      // A subscription comes once per offer: its base plan (no offer id) is the one sold.
       for (final details in response.productDetails) {
-        _details[details.id] = details;
+        if (details is! GooglePlayProductDetails ||
+            details.subscriptionIndex == null ||
+            details.productDetails.subscriptionOfferDetails![details.subscriptionIndex!].offerId ==
+                null) {
+          _details[details.id] = details;
+        }
       }
     }
     return {

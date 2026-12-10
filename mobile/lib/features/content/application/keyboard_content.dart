@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/platform/keyboard_bridge.dart';
+import '../../billing/application/billing_providers.dart';
 import '../../catalog/domain/catalog.dart';
 import '../../keyboard/application/keyboard_providers.dart';
 import 'content_providers.dart';
@@ -32,6 +33,26 @@ class KeyboardContent {
             soundEnabled: sound == null ? null : true,
           ),
         );
+  }
+
+  /// When the right to the font or the sound chosen for the keys has ended (Keyzavia Plus over),
+  /// they go back to the theme's own: the keyboard does not check them itself (ADR-048). Returns
+  /// whether one of them was reset.
+  Future<bool> enforceRights() async {
+    final settings = await ref.read(keyboardSettingsProvider.future);
+    final rights = ref.read(rightsProvider);
+    final now = DateTime.now();
+    Future<bool> ended(ContentKind kind, String? slug) async {
+      if (slug == null) return false;
+      final copy = await ref.read(downloadsProvider(kind).notifier).find(slug);
+      return copy != null && !rights.allows(kind, slug, copy.access, now);
+    }
+
+    final font = await ended(ContentKind.font, settings.keyFont);
+    final sound = await ended(ContentKind.sound, settings.soundId);
+    if (font) await useFont(null);
+    if (sound) await useSound(null);
+    return font || sound;
   }
 
   /// Plays [sound] once, downloading it first if needed.

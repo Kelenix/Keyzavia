@@ -1834,11 +1834,11 @@ abstract class AppLocalizations {
   /// **'No video available right now. Try again later.'**
   String get rewardUnavailable;
 
-  /// No description provided for @rewardEnded.
+  /// No description provided for @themeEnded.
   ///
   /// In en, this message translates to:
-  /// **'Your 24 h with “{theme}” are over: the keyboard is back to your last free theme.'**
-  String rewardEnded(String theme);
+  /// **'“{theme}” is no longer included: the keyboard is back to your last free theme.'**
+  String themeEnded(String theme);
 
   /// No description provided for @purchasesTitle.
   ///
@@ -1935,6 +1935,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change your consent to ads'**
   String get adChoicesSubtitle;
+
+  /// No description provided for @plusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyzavia Plus'**
+  String get plusTitle;
+
+  /// No description provided for @plusTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'All of Keyzavia, no ads.'**
+  String get plusTagline;
+
+  /// No description provided for @plusSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your benefits and subscription'**
+  String get plusSubtitle;
+
+  /// No description provided for @plusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyzavia Plus is active'**
+  String get plusActive;
+
+  /// No description provided for @plusDiscover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover Keyzavia Plus'**
+  String get plusDiscover;
+
+  /// No description provided for @plusBenefitThemes.
+  ///
+  /// In en, this message translates to:
+  /// **'Every premium theme included'**
+  String get plusBenefitThemes;
+
+  /// No description provided for @plusBenefitFonts.
+  ///
+  /// In en, this message translates to:
+  /// **'Every font included'**
+  String get plusBenefitFonts;
+
+  /// No description provided for @plusBenefitStickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Premium sticker packs'**
+  String get plusBenefitStickers;
+
+  /// No description provided for @plusBenefitSounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced key sounds'**
+  String get plusBenefitSounds;
+
+  /// No description provided for @plusBenefitNoAds.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads'**
+  String get plusBenefitNoAds;
+
+  /// No description provided for @plusBenefitStudio.
+  ///
+  /// In en, this message translates to:
+  /// **'The Studio without limits: themes, gradients, shapes and effects'**
+  String get plusBenefitStudio;
+
+  /// No description provided for @plusBenefitNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New content included as soon as it is out'**
+  String get plusBenefitNew;
+
+  /// No description provided for @plusPerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} / month'**
+  String plusPerMonth(String price);
+
+  /// No description provided for @plusSubscribe.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get plusSubscribe;
+
+  /// No description provided for @plusTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly subscription, renewed automatically at the price shown and paid with your Google Play account. Cancel it anytime in Google Play: Keyzavia Plus stays active until the end of the paid month. Your one-time purchases stay yours, with or without a subscription.'**
+  String get plusTerms;
+
+  /// No description provided for @plusRenews.
+  ///
+  /// In en, this message translates to:
+  /// **'Renews on {date}.'**
+  String plusRenews(String date);
+
+  /// No description provided for @plusEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled: active until {date}.'**
+  String plusEnds(String date);
+
+  /// No description provided for @plusGrace.
+  ///
+  /// In en, this message translates to:
+  /// **'The last payment failed. Update your payment method in Google Play before {date} to keep Keyzavia Plus.'**
+  String plusGrace(String date);
+
+  /// No description provided for @plusOnHold.
+  ///
+  /// In en, this message translates to:
+  /// **'On hold: the payment did not go through. Update your payment method in Google Play to restore it.'**
+  String get plusOnHold;
+
+  /// No description provided for @plusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment pending: Keyzavia Plus will start as soon as it is confirmed.'**
+  String get plusPending;
+
+  /// No description provided for @plusUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription is not available right now.'**
+  String get plusUnavailable;
+
+  /// No description provided for @plusManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage my subscription'**
+  String get plusManage;
+
+  /// No description provided for @plusManageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play could not be opened.'**
+  String get plusManageFailed;
+
+  /// No description provided for @premiumContentEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your premium font or sound is no longer included: the keyboard is back to the default one.'**
+  String get premiumContentEnded;
+
+  /// No description provided for @simTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Play simulation (development)'**
+  String get simTitle;
+
+  /// No description provided for @simNextPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payment'**
+  String get simNextPayment;
+
+  /// No description provided for @simPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'{payment, select, pending{Pending} declined{Declined} other{Accepted}}'**
+  String simPayment(String payment);
+
+  /// No description provided for @simEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'{event, select, renew{Renew} payment_declined{Payment declined} hold{Put on hold} recover{Recover} cancel{Cancel} restart{Restart} expire{Expire} pay{Pay} abandon{Abandon} refund{Refund} revoke{Revoke} other{{event}}}'**
+  String simEvent(String event);
+
+  /// No description provided for @simInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Not possible in the subscription\'s current state.'**
+  String get simInvalid;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

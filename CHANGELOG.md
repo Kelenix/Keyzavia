@@ -5,6 +5,21 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 ## [Non publié]
 
 ### Ajouté
+- Keyzavia Plus, abonnement mensuel à 2,99 USD : écran dédié (avantages, prix, souscription, état
+  de l'abonnement, « Gérer mon abonnement » dans Google Play, restauration), accessible depuis
+  l'Accueil, le Profil, Mes achats, chaque contenu premium verrouillé et les limites du Studio.
+  Plus inclut les thèmes premium, toutes les polices, les packs de stickers premium, les sons
+  avancés, le Studio sans limite et supprime les publicités.
+- Cycle de vie complet de l'abonnement, toujours vérifié auprès de Google Play : renouvellement,
+  résiliation (actif jusqu'à la fin du mois payé), réactivation, paiement en attente ou refusé,
+  période de grâce, suspension, rétablissement, expiration, remboursement et révocation ; le
+  serveur reçoit les notifications en temps réel de Google Play. Les achats à l'unité restent
+  indépendants de l'abonnement, sauf s'ils sont remboursés ou révoqués.
+- À la fin de Plus, le clavier reprend le dernier thème gratuit et la police ou le son premium
+  choisi est retiré, avec un message ; les thèmes déjà créés dans le Studio sont gardés. Le
+  clavier ne propose un pack de stickers premium qu'avec le droit correspondant.
+- En développement, un panneau de l'écran Plus simule chaque événement de Google Play (aucun
+  paiement réel).
 - Achats : thèmes premium, packs de thèmes ou de stickers et suppression des publicités, achetés
   avec Google Play et vérifiés par le serveur avant d'accorder le droit. En développement, les
   achats sont simulés (« Achat simulé : aucun paiement réel »). Écran Profil › Mes achats :

@@ -59,28 +59,20 @@ class AppliedThemeNotifier extends Notifier<String?> {
     return restored ? fallback : null;
   }
 
-  /// When the right to the theme in use has ended (a rewarded video's day), the keyboard has
-  /// already gone back to the free theme by itself (ADR-044): the app follows, and returns the
-  /// theme that ended so that the user is told (§13).
-  /// Runs once at a time: start-up and new rights can ask together.
+  /// When the right to the theme in use has ended (a rewarded video's day, Keyzavia Plus), the
+  /// keyboard has already gone back to the free theme by itself (ADR-044, ADR-048): the app
+  /// follows, and returns the theme that ended so that the user is told (§12.3, §13).
   Future<DownloadedContent?> enforceRights() async {
     final slug = state;
-    if (slug == null || _enforcing) return null;
-    _enforcing = true;
-    try {
-      final copy = await ref.read(downloadedThemesProvider.notifier).find(slug);
-      final rights = ref.read(rightsProvider);
-      if (copy == null || rights.allows(copy.kind, copy.slug, copy.access, DateTime.now())) {
-        return null;
-      }
-      await restoreFree();
-      return copy;
-    } finally {
-      _enforcing = false;
+    if (slug == null) return null;
+    final copy = await ref.read(downloadedThemesProvider.notifier).find(slug);
+    final rights = ref.read(rightsProvider);
+    if (copy == null || rights.allows(copy.kind, copy.slug, copy.access, DateTime.now())) {
+      return null;
     }
+    await restoreFree();
+    return copy;
   }
-
-  bool _enforcing = false;
 
   /// Saves the theme in use; a theme needing a right keeps the free one it replaces.
   Future<void> _remember(String? slug, {required bool free}) async {

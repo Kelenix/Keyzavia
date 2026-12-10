@@ -1,33 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/router.dart';
 import '../../../app/theme/kz_colors.dart';
-import '../../../core/backend/backend.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/section_header.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../application/billing_providers.dart';
+import 'premium_screen.dart';
 import 'unlock_options.dart';
 
-/// « Mes achats » (§14): the removal of ads, what rewarded videos unlocked, the purchases made,
-/// and restoring them on a new phone.
+/// « Mes achats » (§14): Keyzavia Plus, the removal of ads, what rewarded videos unlocked, the
+/// purchases made, and restoring them on a new phone.
 class PurchasesScreen extends ConsumerWidget {
   const PurchasesScreen({super.key});
-
-  Future<void> _restore(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    String message;
-    try {
-      message = l10n.restoredCount(await ref.read(purchaseControllerProvider.notifier).restore());
-    } on Object catch (error) {
-      message = isOffline(error) ? l10n.offlineDownload : l10n.errorGeneric;
-    }
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -39,6 +27,7 @@ class PurchasesScreen extends ConsumerWidget {
     final catalog = ref.watch(catalogProvider).value?.catalog;
     final removeAds = catalog?.removeAds;
     final purchases = ref.watch(purchasesProvider);
+    final subscription = ref.watch(plusSubscriptionProvider).value;
     String time(DateTime date) => DateFormat.E(l10n.localeName).add_Hm().format(date.toLocal());
     return Scaffold(
       appBar: AppBar(title: Text(l10n.purchasesTitle)),
@@ -47,6 +36,17 @@ class PurchasesScreen extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.only(bottom: 32),
           children: [
+            if (catalog?.plus != null)
+              ListTile(
+                leading: Icon(Icons.workspace_premium_rounded, color: context.brand.premium),
+                title: Text(rights.hasPlus(now) ? l10n.plusActive : l10n.plusTitle),
+                subtitle: Text(
+                  (subscription == null ? null : plusStatus(l10n, subscription)) ??
+                      l10n.plusDiscover,
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push(Routes.premium),
+              ),
             if (rights.adFree(now))
               ListTile(
                 leading: Icon(Icons.verified_rounded, color: context.brand.accent),
@@ -116,7 +116,7 @@ class PurchasesScreen extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: OutlinedButton.icon(
-                onPressed: () => _restore(context, ref),
+                onPressed: () => restorePurchases(context, ref),
                 icon: const Icon(Icons.restore_rounded),
                 label: Text(l10n.restorePurchases),
               ),
