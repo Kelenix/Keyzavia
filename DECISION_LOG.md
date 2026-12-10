@@ -7,6 +7,110 @@
 
 ---
 
+## ADR-042 — Tableau de bord du back-office : définitions des indicateurs
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : product-manager)
+- **Contexte** : INTAKE §15.2 demande installations, utilisateurs actifs, claviers activés,
+  téléchargements, achats, abonnements, conversion et thèmes populaires, avec des filtres de
+  période. Ces mots doivent avoir un sens unique pour être comparés d'un mois à l'autre.
+- **Décision** : une seule fonction `admin_dashboard(days)` (session `aal2` obligatoire), périodes
+  7, 30, 90 et 365 jours comptées en jours entiers jusqu'à aujourd'hui :
+  - **installations** : appareils vus pour la première fois dans la période ;
+  - **actifs** aujourd'hui / sur 30 jours / sur la période : utilisateurs anonymes distincts vus ;
+  - **claviers activés** : appareils dont le clavier a été activé dans la période ;
+  - **téléchargements** : thèmes téléchargés (une ligne par téléchargement) ;
+  - **achats** : achats à l'état « acheté » ; **abonnements actifs** : actifs, en délai de grâce
+    ou résiliés mais pas encore expirés, à l'instant présent ;
+  - **conversion** : acheteurs (achat ou abonnement commencé dans la période) ÷ actifs de la
+    période ; **thèmes en ligne** : publiés ou programmés dont la date est passée.
+  Chaque carte explique sa définition au survol. Les comptes sont anonymes : aucune donnée
+  personnelle n'est affichée.
+- **Alternatives écartées** : outil d'analytics externe (données envoyées à un tiers, H10) ;
+  calcul dans le navigateur (il faudrait lire toutes les lignes brutes).
+- **Conséquences** : les chiffres de l'Inc-9 (achats réels) et de l'Inc-11 (statistiques
+  consenties) s'ajouteront à ces mêmes définitions.
+- **Impact** : fonctionnel (faible).
+
+---
+
+## ADR-041 — Back-office : préparation et publication des contenus
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôles : backend-architect, security-engineer)
+- **Contexte** : INTAKE §15.3-15.4 et §15.7 : créer, prévisualiser, publier tout de suite ou à
+  une date, archiver ; fichiers validés ; « thème publié depuis l'admin et visible dans l'app sans
+  nouvelle version ». Exigence : « Ne pas permettre à un administrateur de modifier
+  arbitrairement le statut d'un paiement réel ».
+- **Décision** :
+  - **Images faites dans le navigateur** avec le moteur partagé `shared/theme-schema` (celui des
+    thèmes de démonstration) : aperçu 1080 px et miniature 540 px en PNG, avec la vraie police du
+    thème intégrée à l'image. Le fond choisi est réduit à 1 440 px et ré-encodé en JPEG (aucune
+    donnée cachée conservée). Les aperçus sont publics (`catalog`), le fond reste un contenu
+    payant (`content`, servi par `content-download`, ADR-032).
+  - **Fichiers vérifiés par leur contenu**, jamais par leur nom : PNG, JPEG, WebP, TTF ou OTF
+    seulement. Une police dont la licence interdit l'intégration (fsType « restricted ») est
+    refusée ; sa famille et sa licence sont lues dans le fichier.
+  - **Versions** : un brouillon ou un thème programmé réécrit ses images ; un thème publié ou
+    archivé dont l'apparence change passe à la version n + 1 (les téléphones voient la mise à
+    jour, les fichiers de la version précédente restent pour ceux qui l'ont installée). La ligne
+    du thème est mise à jour en dernier : elle ne désigne jamais des fichiers absents.
+  - **Règles dans la base** (pas seulement dans l'écran) : un thème publié ou programmé doit avoir
+    ses images ; une police en ligne, son aperçu ; un pack de stickers en ligne, sa couverture ;
+    l'identifiant est figé après la première publication.
+  - **Statuts** : Programmer (date ; la tâche planifiée de la base publie à l'heure dite), Publier,
+    Archiver, Remettre en ligne, chacun confirmé. Rien n'est supprimé depuis le back-office :
+    archiver retire du catalogue sans rien retirer à ceux qui l'ont déjà.
+  - **Produits** : l'éditeur crée ou relie le produit Google Play d'un thème vendu seul ; il ne
+    touche jamais aux packs qui contiennent plusieurs contenus. Les achats et abonnements sont en
+    lecture seule : ni écran ni règle d'accès ne permet de les modifier.
+  - **Stickers** : PNG de 512 px au plus ; la couverture du pack est nommée d'après son contenu
+    (empreinte), pour que les téléphones la rechargent quand elle change.
+- **Alternatives écartées** : images faites par une Edge Function (moteur de rendu et polices à
+  installer côté serveur, pour le même résultat) ; suppression définitive des contenus (casserait
+  les thèmes déjà installés et l'historique des achats).
+- **Conséquences** : publier ne demande aucune nouvelle version de l'application (vérifié sur
+  l'émulateur). Les produits doivent aussi exister dans la Play Console
+  (`docs/manual-tasks.md`).
+- **Impact** : fonctionnel, sécurité, financier (moyen).
+
+---
+
+## ADR-040 — Back-office : connexion à deux facteurs, blocage et en-têtes de sécurité
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôle : security-engineer)
+- **Contexte** : INTAKE §15.1 : authentification administrateur, double authentification, limite
+  des tentatives, récupération de mot de passe, rôles. Le back-office peut publier dans
+  l'application de tous les utilisateurs.
+- **Décision** :
+  - **E-mail + mot de passe, puis code TOTP** (application d'authentification), obligatoire :
+    il est configuré à la première connexion. Toute écriture et toute lecture sensible demandent
+    une session `aal2` dans les règles RLS ; sans le code, on ne lit que sa propre ligne
+    d'administrateur. Un compte sans rôle actif est déconnecté aussitôt.
+  - **Blocage par compte** : 5 échecs en 15 minutes (mot de passe ou code) bloquent l'étape,
+    même avec le bon mot de passe, par les crochets de GoTrue (`password_attempt_hook`,
+    `totp_attempt_hook`).
+  - **Session** : fermée après 30 minutes d'inactivité ; tout ce qui a été lu est effacé de la
+    mémoire à la déconnexion. Récupération par e-mail avec un message neutre (n'indique pas si le
+    compte existe) ; nouveau mot de passe de 12 caractères au moins.
+  - **Rôles** : `admin` gère le contenu et la configuration ; seul `super_admin` gère les
+    administrateurs et les rôles.
+  - **Service** : image nginx sans droits root ; `/config.js` ne contient que l'adresse de l'API
+    et la clé publique. En-têtes : CSP stricte (`script-src 'self'`, aucune page tierce, aucun
+    cadre), `nosniff`, `no-referrer`, `noindex`. Port lié à 127.0.0.1.
+- **Alternatives écartées** : code par SMS (coût, détournement de carte SIM) ; blocage par
+  adresse IP dans Kong (adresses partagées, contournable) ; session dans un cookie via un serveur
+  dédié (un service de plus pour le MVP ; la CSP limite le risque de la session du navigateur).
+- **Conséquences** : un administrateur qui perd son téléphone doit être réinitialisé par un
+  super administrateur (procédure dans `docs/manual-tasks.md`).
+- **Impact** : sécurité (fort).
+
+---
+
 ## ADR-039 — Studio : limites gratuites lues dans `app_settings`, réglages « avancés » définis
 
 - **Date** : 2026-12-10

@@ -17,6 +17,7 @@ Base PostgreSQL (Supabase auto-hébergé, ADR-003). Source de vérité : les mig
 | `…0700_storage` | buckets `catalog`, `content` | Fichiers : images publiques / contenus téléchargeables privés. |
 | `…0800_scheduled_jobs` | tâches `pg_cron` | Publication programmée, fin des abonnements résiliés, purge des statistiques (13 mois). |
 | `…0900_theme_trends` | fonction `theme_trends(days)` | Téléchargements récents par thème publié (section « Tendances », ADR-028) : des comptes, jamais d'utilisateur. |
+| `20261210…0100_back_office` | `private.sign_in_failures`, fonctions `admin_dashboard(days)`, `admin_theme_stats(theme)` | Blocage après 5 échecs de connexion (crochets GoTrue, ADR-040) ; un contenu publié ou programmé doit avoir ses images, son aperçu ou sa couverture ; identifiant figé après publication (ADR-041) ; chiffres du back-office, session `aal2` exigée (ADR-042). |
 
 ## Règles transverses
 

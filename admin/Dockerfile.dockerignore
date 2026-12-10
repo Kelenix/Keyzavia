@@ -1,0 +1,13 @@
+# Only what the back-office build needs (allow-list): never .env, keys or other projects' files.
+*
+!admin/package.json
+!admin/package-lock.json
+!admin/index.html
+!admin/tsconfig.json
+!admin/vite.config.ts
+!admin/public/**
+!admin/src/**
+!admin/nginx/**
+!shared/theme-schema/src/**
+!mobile/assets/fonts/**
+!assets/branding/**

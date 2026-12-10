@@ -147,3 +147,43 @@
 - **Vérification** : le test `opensAsFastAsTheSystemKeyboard` passe sur le téléphone avec une
   ouverture médiane inférieure à 300 ms ; un sticker part dans chacune des applications essayées ;
   la photo du thème créé apparaît droite et bien cadrée dans le clavier.
+
+## Tâche 13 : Ouvrir le back-office en production
+- **Pourquoi** : en production, il n'y a ni comptes de démonstration ni Mailpit ; le premier
+  administrateur et l'adresse du back-office doivent être créés par toi (ADR-040).
+- **Quand** : Inc-13, avec l'hébergement (tâche 9) et l'envoi d'e-mails (tâche 10).
+- **Étapes** :
+  1. Choisir l'adresse du back-office (par exemple `https://admin.ton-domaine`), servie en HTTPS,
+     et la mettre dans `ADMIN_URL` du `.env` de production : c'est la seule adresse acceptée par
+     les liens de récupération du mot de passe.
+  2. Créer ton compte : Studio Supabase → Authentication → Add user (ton e-mail, un mot de passe
+     de 12 caractères au moins, « Auto confirm »).
+  3. Dans Studio → SQL Editor, te donner le rôle de super administrateur (remplacer l'e-mail) :
+     ```sql
+     insert into public.administrators (user_id, role_id, display_name)
+     select u.id, r.id, 'Ton nom' from auth.users u, public.roles r
+     where u.email = 'ton@email' and r.slug = 'super_admin';
+     ```
+  4. Ouvrir le back-office, te connecter et scanner le QR code avec ton application
+     d'authentification. Garder une copie de la clé affichée sous le QR code en lieu sûr.
+  5. Ajouter les autres administrateurs de la même façon, avec le rôle `admin` (contenus et
+     configuration) ou `super_admin` (gère aussi les administrateurs).
+  6. Si un administrateur perd son téléphone : Studio → Authentication → son compte → supprimer
+     son facteur MFA. Il configure un nouveau code à sa connexion suivante.
+- **Coût** : aucun.
+- **Vérification** : connexion réussie avec le code à 6 chiffres ; le journal d'audit du
+  back-office montre ton nom sur ta première action.
+
+## Tâche 14 : Créer dans la Play Console les produits vendus dans le back-office
+- **Pourquoi** : un thème « Achat » est relié dans le back-office à un identifiant de produit
+  (`kz_...`). Google Play ne vendra que les produits qui existent aussi dans la Play Console, avec
+  le même identifiant (ADR-041).
+- **Quand** : Inc-9 pour les tests d'achats, puis à chaque nouveau thème vendu.
+- **Étapes** :
+  1. Play Console → ton application → Monétiser → Produits intégrés → Créer un produit.
+  2. Reprendre exactement l'identifiant affiché dans l'onglet Vente du thème, puis un nom et un
+     prix.
+  3. Activer le produit.
+- **Coût** : aucun (Google prélève sa commission sur chaque vente).
+- **Vérification** : le produit apparaît « Actif » dans la Play Console ; l'achat test de
+  l'Inc-9 le reconnaît.
