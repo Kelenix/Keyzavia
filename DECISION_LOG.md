@@ -7,6 +7,45 @@
 
 ---
 
+## ADR-060 — Hébergement : backend sur le VPS KVM 2 (remplace l'ADR-045)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : l'utilisateur (quitter Supabase Cloud pour son VPS, `docs/plan-migration-vps.md`) ;
+  Claude (mise en œuvre)
+- **Contexte** : l'utilisateur quitte Supabase Cloud pour son VPS Hostinger KVM 2, déjà payé. Le
+  projet Cloud gratuit (ADR-045) n'avait ni les étapes 9 et 10, ni les crochets de blocage
+  (ADR-040, plan Team), ni sauvegarde, et se mettait en pause après une semaine.
+- **Décision** : la pile Supabase du dépôt en version serveur (`infrastructure/vps/`), dans
+  `/opt/keyzavia` sur le KVM 2, derrière le nginx du serveur (HTTPS, certbot) à
+  `https://keyzavia-api.kelenix.com`. Mêmes images, migrations et fonctions que
+  `docker-compose.yml`, sans Kong (passerelle Caddy, qui n'expose jamais l'administration des
+  comptes), sans Mailpit, Studio ni back-office. `KEYZAVIA_ENV=production` : simulations
+  refusées. Déploiement depuis `main` uniquement (`git archive`), jamais depuis un dossier de
+  travail. Comme l'ancien projet Cloud, elle reçoit les réglages et le catalogue de démonstration
+  (thèmes, polices, stickers, sons et leurs fichiers) pour rester testable, mais ni faux
+  utilisateurs, ni fausse activité, ni comptes administrateurs de test. Secrets générés sur place
+  dans `/opt/keyzavia/.env` (droits 600) ; la moitié publique de la clé des droits va dans
+  `mobile/env/kvm2.json` (ignoré par Git). Sauvegarde chaque nuit : base 14 jours, fichiers 7 jours.
+- **Alternatives écartées** : rester sur le Cloud gratuit (limites ci-dessus, plan payant
+  obligatoire avant la publication) ; copier les données du Cloud (2 comptes anonymes de test
+  seulement, schéma en retard de deux étapes).
+- **Conséquences** :
+  - aucun coût en plus ; les crochets de blocage après 5 échecs (ADR-040) fonctionnent ;
+  - l'app se construit avec `--dart-define-from-file=env/kvm2.json` ; les comptes anonymes du
+    Cloud ne sont pas repris ;
+  - pas encore de SMTP : les codes e-mail ne partent pas (tâche 10) ;
+  - restent à brancher le compte de service Google Play (vérification des achats) et les
+    notifications RTDN, sur `https://keyzavia-api.kelenix.com/functions/v1/play-notifications`
+    (jeton `PLAY_NOTIFICATIONS_TOKEN` du `.env` du serveur) ;
+  - le catalogue de démonstration (`is_demo`) sera retiré avant la publication (Inc-13) ;
+  - le projet Cloud `tpgnbsganxpvgphnnzxz` a été supprimé le 2026-12-10, avec l'accord de
+    l'utilisateur, une fois l'app essayée sur son téléphone ; une dernière copie de sa base est
+    gardée sur le serveur (`/opt/backups/keyzavia/cloud-avant-suppression-2026-12-10`).
+- **Impact** : financier (nul), technique (moyen).
+
+---
+
 ## ADR-059 — Délai maximal des appels réseau de l'application (§25, résilience)
 
 - **Date** : 2026-12-10
@@ -490,6 +529,45 @@
   limite comptée par jour calendaire (contournable autour de minuit).
 - **Conséquences** : en production, renseigner l'URL de rappel SSV dans AdMob et
   `ADMOB_SSV_KEYS_URL` ; `mock-admob` est refusé dès que `KEYZAVIA_ENV=production` (ADR-008).
+
+---
+
+## ADR-045 — Hébergement : projet Supabase Cloud « Keyzavia » (Paris)
+
+- **Date** : 2026-12-10
+- **Statut** : Remplacé par l'ADR-057 (2026-12-10)
+- **Décideur** : l'utilisateur (création du projet, puis passage au plan gratuit) ; Claude
+  (configuration)
+- **Contexte** : l'utilisateur veut essayer l'application sur son téléphone avec une vraie base,
+  sans câble ni serveur sur son PC. Q4 (hébergement) restait ouverte.
+- **Décision** : projet Supabase Cloud `Keyzavia` (`tpgnbsganxpvgphnnzxz`), région Paris
+  (`eu-west-3`). Créé le 2026-12-10 dans l'organisation « Application Mobile » (plan Pro, calcul
+  Micro), il a été transféré le même jour, à la demande de l'utilisateur, dans l'organisation
+  gratuite « Kelenix's Org » (calcul Nano) : l'abonnement Pro ne doit rien coûter de plus.
+  L'adresse, la référence et les clés n'ont pas changé : l'APK déjà construit reste valable. Il reçoit les
+  migrations et les fonctions des étapes terminées, les réglages et le catalogue de démonstration
+  (thèmes, polices, stickers et leurs fichiers), mais ni faux utilisateurs, ni fausse activité, ni
+  comptes administrateurs de test. Configuration versionnée dans `backend/supabase/config.toml`,
+  alignée sur la pile Docker : connexion anonyme, liaison manuelle des comptes, code e-mail à
+  6 chiffres valable 10 minutes, mots de passe de 12 caractères, TOTP, API limitée au schéma
+  `public`. Les fonctions vérifient elles-mêmes leur appelant (`verify_jwt = false`).
+- **Alternatives écartées** : téléphone relié au PC par `adb reverse` (câble obligatoire, PC
+  allumé) ; VPS auto-hébergé (maintenance) ; rester dans l'organisation Pro (environ 10 USD/mois
+  de calcul en plus, le crédit de calcul inclus étant déjà pris par les autres projets).
+- **Conséquences** :
+  - aucun coût ; en contrepartie, limites du plan gratuit : pause automatique après une semaine
+    sans activité (le relancer avec « Restore » dans le tableau de bord), pas de sauvegarde
+    quotidienne, 500 Mo de base et 1 Go de fichiers. Il faudra repasser sur un plan payant avant
+    la publication (Inc-13) ;
+  - le compte Supabase est à sa limite de deux projets gratuits actifs (Keyzavia et Melodya) ;
+  - les hooks de vérification du mot de passe et du code TOTP (blocage après 5 échecs,
+    ADR-040) exigent le plan Team : le back-office ne doit pas viser ce projet avant une
+    solution (plan Team ou blocage côté back-office) ;
+  - l'envoi d'e-mails intégré de Supabase ne livre que les membres de l'organisation et quelques
+    messages par heure : un SMTP (tâche 10) est nécessaire avant d'ouvrir les comptes à d'autres ;
+  - le catalogue de démonstration (`is_demo`) sera remplacé par le vrai catalogue avant la
+    publication (Inc-13).
+- **Impact** : financier (nul), technique (moyen).
 
 ---
 

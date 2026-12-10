@@ -121,13 +121,14 @@
 - **Coût** : aucun.
 - **Vérification** : `flutter build appbundle --flavor prod` produit un `.aab` signé.
 
-## Tâche 9 : Choisir et créer l'hébergement de production (Q4)
-- **Pourquoi** : le backend doit être accessible aux utilisateurs.
-- **Quand** : Inc-13.
-- **Étapes** : selon ton choix (Supabase Cloud ou VPS), fournies à l'Inc-13.
-- **Coût** : Supabase Cloud gratuit en bêta, environ 25 USD/mois en offre Pro ; VPS environ
-  5-10 €/mois plus la maintenance.
-- **Vérification** : l'app `prod` charge le catalogue depuis le serveur de production.
+## Tâche 9 : Choisir et créer l'hébergement de production (Q4) — ✅ faite le 2026-12-10
+- **Choix** : ton serveur Hostinger KVM 2 (`ocd-vps`), API à `https://keyzavia-api.kelenix.com`
+  (ADR-060). L'ancien projet Supabase Cloud (ADR-045) a été supprimé le 2026-12-10.
+- **Coût** : aucun en plus du serveur.
+- **Sauvegarde** : chaque nuit à 04:05 dans `/opt/backups/keyzavia` (base 14 jours, fichiers 7 jours).
+- **Mise à jour du serveur** : `infrastructure/vps/README.md`.
+- **Vérification** : l'APK construit avec `env/kvm2.json` charge le catalogue sur un téléphone
+  en Wi-Fi ou en 4G.
 
 ## Tâche 10 : Fournir un service d'envoi d'e-mails (SMTP)
 - **Pourquoi** : codes de connexion et récupération du mot de passe administrateur en production.
@@ -136,6 +137,8 @@
   ton domaine d'envoi, me transmettre les paramètres via le fichier `.env` de production. Le
   modèle des e-mails de code (`web/public/email/code.html`) et leurs objets en trois langues
   (`docker-compose.yml`, service `auth`) sont à reprendre tels quels en production (ADR-052).
+- **En attendant** : le serveur KVM 2 n'envoie aucun e-mail ; les codes de connexion ne partent pas
+  (ADR-060).
 - **Coût** : gratuit jusqu'à plusieurs centaines d'e-mails par jour selon le fournisseur.
 - **Vérification** : un code de connexion arrive dans une vraie boîte mail.
 

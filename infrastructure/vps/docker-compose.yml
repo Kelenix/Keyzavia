@@ -1,0 +1,239 @@
+# Backend de Keyzavia sur le KVM 2 (remplace le projet Supabase Cloud tpgnbsganxpvgphnnzxz) :
+# la pile du dépôt (docker-compose.yml de main), en version serveur. Mêmes images, mêmes
+# migrations et mêmes fonctions ; sans Kong, Mailpit, Studio ni back-office. Seul Caddy est
+# publié, sur 127.0.0.1:8303, pour le nginx du serveur qui tient HTTPS (keyzavia-api.kelenix.com).
+# Secrets : .env (droits 600). Fichiers du dépôt (backend/, infrastructure/docker/, assets/) :
+# extraits de `git archive main`. Installation et mise à jour : README.md de ce dossier.
+name: keyzavia
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "5" }
+
+services:
+  caddy:
+    <<: *service
+    image: caddy:2.11.9-alpine
+    mem_limit: 64m
+    ports:
+      - 127.0.0.1:8303:80
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on: [auth, rest, storage, functions]
+
+  db:
+    <<: *service
+    image: public.ecr.aws/supabase/postgres:17.11.0.006
+    mem_limit: 320m
+    command:
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+      - -c
+      - log_min_messages=fatal
+      # Réglages sobres : peu de données, serveur partagé avec d'autres apps.
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - effective_cache_size=192MB
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=16MB
+      - -c
+      - max_connections=40
+    environment:
+      POSTGRES_USER: supabase_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: postgres
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_INITDB_ARGS: --allow-group-access --locale-provider=icu --encoding=UTF-8 --icu-locale=en_US.UTF-8
+      JWT_SECRET: ${JWT_SECRET:?}
+      JWT_EXP: 3600
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      - ./infrastructure/docker/db/init.sql:/etc/postgresql.schema.sql:ro
+    healthcheck:
+      test: pg_isready -U postgres -h 127.0.0.1 -p 5432
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  auth:
+    <<: *service
+    image: public.ecr.aws/supabase/gotrue:v2.197.0
+    mem_limit: 64m
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      API_EXTERNAL_URL: ${PUBLIC_URL:?}/auth/v1
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_DB_MIGRATIONS_PATH: /usr/local/etc/auth/migrations
+      # Pas encore de back-office en ligne : l'adresse de l'API tient lieu de site.
+      GOTRUE_SITE_URL: ${PUBLIC_URL}
+      GOTRUE_URI_ALLOW_LIST: com.keyzavia.app://login-callback,com.keyzavia.app.dev://login-callback
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      # ADR-006 : session anonyme au premier lancement, compte facultatif par code e-mail.
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "true"
+      GOTRUE_SECURITY_MANUAL_LINKING_ENABLED: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_MAILER_OTP_LENGTH: 6
+      GOTRUE_MAILER_OTP_EXP: 600
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: ${PUBLIC_URL}/auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_INVITE: ${PUBLIC_URL}/auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: ${PUBLIC_URL}/auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: ${PUBLIC_URL}/auth/v1/verify
+      # Envoi des codes : vide tant qu'aucun service d'envoi (Brevo…) n'existe ; à remplir dans .env.
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_SENDER_EMAIL:-}
+      GOTRUE_SMTP_SENDER_NAME: Keyzavia
+      # Les administrateurs confirment par un code TOTP (aal2) avant d'écrire (§15.1).
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true"
+      GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true"
+      # Cinq mots de passe ou codes faux bloquent l'étape pendant 15 minutes (ADR-040). Ces
+      # crochets, absents du Cloud gratuit, fonctionnent ici.
+      GOTRUE_HOOK_PASSWORD_VERIFICATION_ATTEMPT_ENABLED: "true"
+      GOTRUE_HOOK_PASSWORD_VERIFICATION_ATTEMPT_URI: pg-functions://postgres/private/password_attempt_hook
+      GOTRUE_HOOK_MFA_VERIFICATION_ATTEMPT_ENABLED: "true"
+      GOTRUE_HOOK_MFA_VERIFICATION_ATTEMPT_URI: pg-functions://postgres/private/totp_attempt_hook
+      GOTRUE_PASSWORD_MIN_LENGTH: 12
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: "true"
+      GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: 10
+      # Limites par adresse du visiteur (en-tête posé par nginx) : sans cet en-tête,
+      # l'authentification n'en applique aucune. 30 comptes anonymes par heure et par adresse.
+      GOTRUE_RATE_LIMIT_HEADER: X-Real-IP
+      GOTRUE_RATE_LIMIT_ANONYMOUS_USERS: 30
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://127.0.0.1:9999/health
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  rest:
+    <<: *service
+    image: public.ecr.aws/supabase/postgrest:v16.5
+    mem_limit: 96m
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      # Pas de description publique du schéma.
+      PGRST_OPENAPI_MODE: disabled
+
+  # Catalogue (public) et contenus téléchargés (privé) : fichiers sur le disque du serveur.
+  storage:
+    <<: *service
+    image: public.ecr.aws/supabase/storage-api:v1.84.19
+    mem_limit: 160m
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ANON_KEY: ${ANON_KEY:?}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY:?}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      FILE_SIZE_LIMIT: 52428800
+      TENANT_ID: stub
+      GLOBAL_S3_BUCKET: stub
+      STORAGE_S3_REGION: local
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+      IMAGE_TRANSFORMATION_ENABLED: "false"
+      S3_PROTOCOL_ENABLED: "false"
+    volumes:
+      - storage_data:/var/lib/storage
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://127.0.0.1:5000/status
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  # Une fois par mise à jour : migrations puis réglages par défaut (jamais de données de démo
+  # par ce chemin : la production les refuse).
+  migrate:
+    image: public.ecr.aws/supabase/postgres:17.11.0.006
+    depends_on:
+      auth: { condition: service_healthy }
+      storage: { condition: service_healthy }
+    entrypoint: [sh, /migrate.sh]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      KEYZAVIA_ENV: production
+      DEMO_DATA: "false"
+    volumes:
+      - ./infrastructure/docker/migrate/migrate.sh:/migrate.sh:ro
+      - ./backend/supabase/migrations:/supabase/migrations:ro
+      - ./backend/supabase/seed:/supabase/seed:ro
+    restart: "no"
+    profiles: [outils]
+
+  # Envoi des fichiers du catalogue de démonstration (assets/demo-manifest.json), sur demande.
+  seed-assets:
+    image: node:20-alpine
+    command: [node, /upload.mjs]
+    environment:
+      SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      DEMO_DATA: "true"
+    volumes:
+      - ./infrastructure/docker/seed-assets/upload.mjs:/upload.mjs:ro
+      - ./assets:/assets:ro
+    restart: "no"
+    profiles: [outils]
+
+  functions:
+    <<: *service
+    image: public.ecr.aws/supabase/edge-runtime:v1.77.8
+    mem_limit: 384m
+    depends_on:
+      db: { condition: service_healthy }
+    command: [start, --main-service, /home/deno/functions/main]
+    environment:
+      # Production : le routeur refuse les simulations (mock-play, mock-admob).
+      KEYZAVIA_ENV: production
+      ALLOW_MOCKS: "false"
+      # Les fonctions joignent l'API par l'entrée interne de Caddy (administration comprise).
+      SUPABASE_URL: http://caddy:8000
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      SUPABASE_DB_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
+      JWT_SECRET: ${JWT_SECRET}
+      RIGHTS_SIGNING_KEY: ${RIGHTS_SIGNING_KEY:?}
+      GOOGLE_PLAY_PACKAGE: com.keyzavia.app
+      # Vérification des achats : compte de service Google Play (base64), pas encore créé.
+      GOOGLE_PLAY_SERVICE_ACCOUNT: ${GOOGLE_PLAY_SERVICE_ACCOUNT:-}
+      PLAY_NOTIFICATIONS_TOKEN: ${PLAY_NOTIFICATIONS_TOKEN:?}
+      ADMOB_SSV_KEYS_URL: https://www.gstatic.com/admob/reward/verifier-keys.json
+    volumes:
+      - ./backend/supabase/functions:/home/deno/functions:ro
+      - deno_cache:/root/.cache/deno
+
+volumes:
+  db_data: {}
+  storage_data: {}
+  deno_cache: {}

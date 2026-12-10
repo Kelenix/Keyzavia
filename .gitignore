@@ -52,3 +52,6 @@ infrastructure/scripts/.cache/
 
 # TypeScript incremental build state
 *.tsbuildinfo
+
+# Lien du CLI Supabase vers le projet en ligne (propre à chaque poste)
+**/supabase/.temp/
