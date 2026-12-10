@@ -68,8 +68,14 @@ une Edge Function.
 | Fonction | Appel | Rôle |
 |---|---|---|
 | `health` | `GET` | Vérifie que les fonctions répondent. |
-| `account-delete` | `POST` avec la session | Supprime l'utilisateur de la session et ses données (statistiques de ses installations, puis cascade : profil, installations, réglages, favoris, consentements, droits, téléchargements) ; les achats restent sans personne rattachée ; refuse un compte administrateur (ADR-054). Appelée par l'app et par la page web de suppression. |
+| `account-delete` | `POST` avec la session | Supprime l'utilisateur de la session et ses données (statistiques de ses installations, puis cascade : profil, installations, réglages, favoris, consentements, droits, vidéos récompensées ; les téléchargements restent, sans personne rattachée) ; les achats restent sans personne rattachée ; refuse un compte administrateur (ADR-054). Appelée par l'app et par la page web de suppression. |
 | `content-download` | `POST {kind, slug}` avec la session (anonyme ou non) ; `kind` = `theme`, `sticker_pack`, `font` ou `sound` | Vérifie le droit au contenu, renvoie la configuration d'un thème et, pour chaque fichier, une URL signée de 10 minutes, son SHA-256 et sa taille ; compte un téléchargement par utilisateur, contenu et version (ADR-027, ADR-032). Un thème vient avec son fond, son son et sa police ; un pack avec ses stickers ; une police ou un son seul. |
+| `entitlements` | `POST` avec la session | Droits en vigueur et leur copie signée ES256, valable 30 jours, lue par le clavier (ADR-044). |
+| `purchase-verify` | `POST {productId, purchaseToken}` avec la session | Vérifie l'achat ou l'abonnement chez Google Play, l'enregistre une fois, accorde les droits et l'acquitte ; sert aussi à restaurer les achats (ADR-043, ADR-048). |
+| `play-notifications` | `POST ?token=…` (Pub/Sub de Google Play) | Notifications d'abonnement et de remboursement : jeton secret vérifié, abonnement relu chez Google avant d'écrire, droits révoqués après un remboursement (ADR-049). |
+| `ad-reward` | `GET` (rappel signé d'AdMob) | Vérifie la signature de la vidéo récompensée et accorde le thème 24 heures, dans la limite du jour (ADR-046). |
+| `mock-play`, `mock-admob` | avec la session, variante `dev` seulement | Simulent Google Play et AdMob en développement ; refusées en production (ADR-008, ADR-043, ADR-046). |
+| `main` | toute requête `/functions/v1/<nom>` | Routeur qui lance la fonction demandée. |
 
 Aucun fichier n'est jamais envoyé par les utilisateurs (photos du Studio conservées sur le
 téléphone).

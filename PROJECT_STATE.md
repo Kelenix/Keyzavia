@@ -5,15 +5,16 @@
 
 ## Snapshot
 
-- **Où on en est** : **étape 12 sur 13 terminée** (Tests et optimisation), fusionnée dans
-  `main`. Prochaine et dernière : **étape 13 sur 13** (Préparation Google Play), à lancer avec
-  « Oui, étape 13 ».
-- **Avancement global** : 12 étapes livrées sur 13 (environ 92 %).
-- **Phase courante** : 4 — Implémentation (mode AUTONOME)
+- **Où on en est** : **étape 13 sur 13 terminée** (Préparation Google Play), fusionnée dans
+  `main`. Le développement prévu est fini ; il reste les tâches manuelles de publication.
+- **Avancement global** : 13 étapes livrées sur 13 (100 %).
+- **Phase courante** : 6 — Publication, côté utilisateur (`docs/store/checklist.md`)
 - **Dernière mise à jour** : 2026-12-10
 - **Santé** : 🟢 tous les tests verts à la fin de l'étape 12 ; démarrage de l'app et rendu
   graphique à confirmer sur un vrai téléphone (`docs/performance.md`, tâche manuelle 12)
-- **Prochaine action** : construire l'étape 13 (fiche Google Play, signature, documentation finale).
+- **Prochaine action** (utilisateur) : créer son compte du back-office (tâche 13), choisir
+  l'adresse de contact (tâche 11) et le service d'e-mails (tâche 10), puis compiler le `.aab`
+  sur sa machine (tâche 8) et suivre `docs/store/checklist.md`.
   Démarrer le serveur local avec `npm run up` ; l'émulateur avec `-gpu swiftshader_indirect`
   (le mode `auto` donne des écrans blancs).
 
@@ -26,13 +27,13 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 | Phase | État | Où on en est |
 |-------|------|--------------|
 | 0 — Cadrage & intake        | ✅ fait | Plan validé le 2026-12-09 (AUTONOME) |
-| 1 — Définition produit      | 🔄 12/13 | Besoins reformulés au début de chaque étape ; étapes 1 à 12 faites |
+| 1 — Définition produit      | ✅ fait | Besoins reformulés au début de chaque étape ; 13 étapes faites |
 | 2 — Planification           | ✅ fait | 13 étapes planifiées (`docs/plan-de-realisation.md`), ordre tenu |
-| 3 — Architecture & design   | 🔄 12/13 | Architecture d'ensemble faite ; 59 décisions (ADR) prises au fil des étapes |
-| 4 — Implémentation          | 🔄 12/13 | Étapes 1 à 12 livrées ; étape 13 à lancer |
+| 3 — Architecture & design   | ✅ fait | Architecture et diagrammes (`docs/architecture.md`) ; 61 décisions (ADR) |
+| 4 — Implémentation          | ✅ fait | 13 étapes livrées |
 | 5 — Qualité & performance   | ✅ fait | Plan de tests §25 (`docs/qa/test-plan.md`), revue de sécurité, mesures reproductibles (`npm run perf`, `docs/performance.md`) ; reste la confirmation sur un vrai téléphone |
-| 6 — Publication (stores)    | ⬜ à faire | Étape 13 (préparation Google Play) |
-| 7 — Documentation           | 🔄 12/13 | Tenue à jour à chaque étape ; finalisée à l'étape 13 |
+| 6 — Publication (stores)    | 🔄 côté utilisateur | Fiche, formulaires, visuels et serveur prêts (`docs/store/`) ; reste le `.aab` signé, les comptes Google et l'envoi |
+| 7 — Documentation           | ✅ fait | Architecture, 6 guides, dossier Google Play, tâches manuelles |
 | 8 — Maintenance             | ⬜ à faire | Après la publication |
 
 > États : ⬜ à faire · 🔄 en cours · ✅ fait · ⏸️ en attente (raison)
@@ -54,7 +55,7 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 | Inc-10 | Abonnement Keyzavia Plus | §12.3 | L | ✅ |
 | Inc-11 | Sécurité, statistiques, compte, notifications | §5, §19, §23 | L | ✅ |
 | Inc-12 | Tests et optimisation | §24, §25 | L | ✅ |
-| Inc-13 | Préparation Google Play | §19, §29 | M | ⬜ |
+| Inc-13 | Préparation Google Play | §19, §29 | M | ✅ |
 
 ## Décisions ouvertes / questions à l'utilisateur
 
@@ -62,7 +63,7 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 - [x] Q1 — Identifiant d'application : `com.keyzavia.app` (ADR-013)
 - [x] Q2 — Visuels générés par code (ADR-014)
 - [x] Q3 — Public 13+ avec tranche d'âge à l'onboarding (ADR-015)
-- [ ] Q4 — Hébergement de production (à trancher avant l'Inc-13)
+- [x] Q4 — Hébergement de production : serveur KVM 2, sous-domaines de kelenix.com (ADR-060, ADR-061)
 - [x] Q5 — Kelenix, e-mail provisoire, sous-domaine `keyzavia.kelenix.com` (ADR-051)
 
 ## Blocages
@@ -78,6 +79,7 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 
 ## Journal de session (résumé court, le plus récent en haut)
 
+- 2026-12-10 — Inc-13 livré sur `feat/inc-13-release` puis fusionné dans `main`. Back-office `https://keyzavia-admin.kelenix.com` et pages publiques `https://keyzavia.kelenix.com` en ligne sur le KVM 2 (conteneurs `admin` et `web`, nginx, certificats Let's Encrypt) ; DNS ajouté chez Squarespace. Catalogue généré gardé comme catalogue de lancement, plus marqué « démo » (ADR-061). Scripts `create-admin.sh` (rôle au choix) et `reset-mfa.sh`, essayés avec des comptes jetables ; sauvegarde de nuit versionnée. Dossier Google Play (`docs/store/`) : fiche fr/en/it, sécurité des données, classification, checklist, icône, image 1024×500, 4 captures. Politique de confidentialité alignée sur le code (publicité selon la région, AdMob, journaux de 14 jours, serveur à Paris). Permission `FOREGROUND_SERVICE` retirée. Architecture et diagrammes, 6 guides, marche à suivre de la signature ; la commande du `.aab` vérifiée ici (signé avec la clé de test, à refaire sur la machine de l'utilisateur).
 - 2026-12-10 — Inc-12 livré sur `feat/inc-12-quality` puis fusionné dans `main`. Suggestions du clavier 3 à 4 fois plus rapides à résultats identiques (6 000 fautes comparées) : appui à 9,7 ms au 95e centile sur un profil d'entrée de gamme (émulateur `Keyzavia_Entree`, 2 cœurs, 2 Go). Délai maximal de 30 s sur tous les appels réseau de l'app (ADR-059). Parcours de bout en bout de la vraie app (`integration_test`), test paysage des 21 écrans, test de vitesse du clavier, `npm run perf` (ADR-057). Vérifié sur l'émulateur : mode avion, téléchargement coupé, redémarrage, mise à jour, rotation ; corrigés : écran Créer vide qui débordait, navigation sur le côté à l'horizontale ; constat : « Forcer l'arrêt » fait rebasculer Android sur Gboard (règle du système, rappel sur l'Accueil). Démarrage de l'app 2,4 s contre 2,0 s pour une app Flutter vide sur le même émulateur. CI : tests du clavier et des comptes. Tests : 115 app, 87 clavier, 147 base, 12 fonctions, 10 abonnements, 8 comptes, back-office 19 + 7.
 
 - 2026-12-10 — Inc-11 livré sur `feat/inc-11-account` puis fusionné dans `main`. Compte facultatif par code e-mail (lien de la session anonyme, reconnexion avec fusion des favoris, déconnexion), synchronisation des favoris, réglages du clavier, âge et consentement ; suppression depuis l'app et depuis la page web (fonction `account-delete`), purge des anonymes inactifs. Statistiques : `record_activity` et `record_events` (liste blanche, consentement, âge, quotas), tableau de bord enrichi. Notifications : boîte de réception et pastille, alertes Android (WorkManager, `POST_NOTIFICATIONS`), page Notifications du back-office. Service `web` (http://localhost:3002) : politique de confidentialité FR/EN/IT, suppression de compte, modèle d'e-mail. ADR-051 à ADR-056, revue de sécurité §25. Rejoué sur l'émulateur, avec 2 corrections : le client d'authentification passe en flux implicite (PKCE bloquait la demande de code) ; l'app redéclare son installation quand l'utilisateur change. Vérifié : 110 tests Flutter, 87 tests du clavier, 147 pgTAP, 12 fonctions, 10 abonnements et 8 comptes de bout en bout, back-office 19 + 7 navigateur. Tâches manuelles 10, 11 et 15 (pages publiques) à faire avant la publication.

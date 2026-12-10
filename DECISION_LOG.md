@@ -7,10 +7,54 @@
 
 ---
 
-## ADR-060 — Hébergement : backend sur le VPS KVM 2 (remplace l'ADR-045)
+## ADR-061 — Publication : catalogue de lancement, back-office et pages publiques en ligne, .aab compilé par l'utilisateur (§19, §29)
 
 - **Date** : 2026-12-10
 - **Statut** : Accepté
+- **Décideur** : l'utilisateur (sous-domaines de kelenix.com plutôt qu'un nouveau domaine ;
+  compilation du `.aab` sur sa machine personnelle) ; Claude (rôles playstore-engineer,
+  release-manager) pour le reste
+- **Contexte** : Inc-13. L'ADR-060 prévoyait de retirer le catalogue de démonstration avant la
+  publication. Or l'ADR-014 (décision utilisateur Q2) fait des visuels générés par code le contenu
+  du MVP. Le back-office et les pages publiques n'étaient pas encore sur le serveur.
+- **Décision** :
+  - **Catalogue de lancement** : le catalogue généré (40 thèmes, 5 polices, 7 sons, 60 stickers,
+    14 catégories, 3 collections, 16 produits) devient le contenu de lancement. Sur le serveur,
+    ses lignes ne sont plus marquées `is_demo` (mise à jour faite sans déclencher le journal
+    d'audit). Les deux actualités de démonstration sont archivées, donc récupérables dans le
+    back-office. Il n'y a ni faux utilisateurs ni fausse activité.
+  - **Back-office** `https://keyzavia-admin.kelenix.com` et **pages publiques**
+    `https://keyzavia.kelenix.com` : ce sont les conteneurs `admin` et `web` de la pile
+    serveur (127.0.0.1:8304 et 8305), derrière nginx et certbot. Il suffit de deux
+    enregistrements DNS, sans nouveau domaine.
+  - **Administrateurs** : créés par `create-admin.sh` (rôle `admin` ou `super_admin`), que
+    l'utilisateur lance lui-même. L'e-mail et le mot de passe ne passent par aucune discussion, et
+    le back-office n'a pas d'écran de création de compte. `reset-mfa.sh` sert pour un téléphone
+    d'authentification perdu. La sauvegarde de nuit (`keyzavia-backup.sh`) est versionnée.
+  - **Politique de confidentialité** alignée sur le comportement réel : accord pour la publicité
+    personnalisée demandé là où Google l'affiche (UE, Royaume-Uni, Suisse), conservation de
+    l'activité d'un compte jusqu'à sa suppression, données AdMob, journaux IP de 14 jours,
+    serveur en France (vérifié).
+  - **Signature** : la clé d'envoi est créée et gardée par l'utilisateur sur sa machine
+    personnelle, où il compile le `.aab` (tâche 8). La signature d'application Play est utilisée.
+  - **Permissions** : `FOREGROUND_SERVICE`, apportée par WorkManager et jamais utilisée, est
+    retirée du manifeste.
+- **Alternatives écartées** :
+  - retirer le catalogue : l'app serait vide au lancement ;
+  - back-office seulement en local : le contenu de production ne serait pas gérable ;
+  - back-office sous un chemin du domaine de l'API : interface et API mélangées.
+- **Conséquences** :
+  - le contenu de production se gère dans le back-office en ligne ;
+  - les produits vendus doivent exister dans la Play Console (tâche 14) ;
+  - les codes e-mail et la récupération du mot de passe attendent le SMTP (tâche 10).
+- **Impact** : métier (moyen), financier (nul).
+
+---
+
+## ADR-060 — Hébergement : backend sur le VPS KVM 2 (remplace l'ADR-045)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté — complété par l'ADR-061 (back-office en ligne, catalogue de lancement)
 - **Décideur** : l'utilisateur (quitter Supabase Cloud pour son VPS, `docs/plan-migration-vps.md`) ;
   Claude (mise en œuvre)
 - **Contexte** : l'utilisateur quitte Supabase Cloud pour son VPS Hostinger KVM 2, déjà payé. Le

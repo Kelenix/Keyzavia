@@ -73,7 +73,7 @@
      Pub/Sub » : c'est le compte avec lequel Google Play publie ses notifications.
   7. Créer pour ce sujet un abonnement de type « Push » vers
      `https://<serveur>/functions/v1/play-notifications?token=<PLAY_NOTIFICATIONS_TOKEN>`.
-     La valeur est dans le `.env` du serveur (créée par `npm run env`) et ne doit apparaître
+     La valeur est dans le `.env` du serveur (créée par `npm run env` en local, par `infrastructure/vps/create-env.mjs` sur le serveur) et ne doit apparaître
      nulle part ailleurs ; sans elle, le serveur refuse la notification (ADR-049).
   8. Play Console → Monétiser → Configuration de la monétisation → Notifications en temps réel
      pour les développeurs : saisir le nom complet du sujet
@@ -113,14 +113,61 @@
 - **Coût** : gratuit.
 - **Vérification** : connexion Google réussie dans l'app de développement.
 
-## Tâche 8 : Générer et conserver la clé de signature
-- **Pourquoi** : Google Play exige que chaque version soit signée par la même clé d'envoi.
-- **Quand** : Inc-13.
-- **Étapes** : fournies à l'Inc-13 (génération avec `keytool`, stockage hors dépôt, sauvegarde en
-  deux endroits, inscription à la signature d'application Play).
+## Tâche 8 : Créer la clé d'envoi et compiler le fichier .aab (sur ta machine personnelle)
+- **Pourquoi** : Google Play n'accepte qu'un fichier `.aab` signé par ta clé d'envoi. Google
+  signe ensuite l'app pour les téléphones (« signature d'application Play »). Perdre cette clé
+  oblige à demander sa réinitialisation à Google : garde-la précieusement.
+- **Quand** : avant le premier envoi en test interne (checklist `docs/store/checklist.md`).
+- **Étapes** :
+  1. Installer Flutter 3.41 (canal stable), Android Studio (il fournit Java 17 et le SDK
+     Android), puis `flutter doctor` jusqu'à ce que la partie Android soit verte.
+  2. Récupérer le projet : `git clone https://github.com/TON-COMPTE/keyzavia.git`.
+  3. Créer la clé, une seule fois pour toute la vie de l'app (`keytool` est fourni par
+     Android Studio, dans `jbr\bin`) :
+     ```powershell
+     keytool -genkeypair -v -keystore $env:USERPROFILE\keyzavia-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+     ```
+     Note les deux mots de passe dans ton gestionnaire de mots de passe. Copie le fichier
+     `keyzavia-upload.jks` à deux endroits sûrs (par exemple une clé USB et un coffre en ligne),
+     jamais dans Git.
+  4. Créer le fichier `mobile/android/key.properties` (ignoré par Git), avec des `/` dans le chemin :
+     ```
+     storePassword=mot de passe du fichier
+     keyPassword=mot de passe de la clé
+     keyAlias=upload
+     storeFile=C:/Users/ton-nom/keyzavia-upload.jks
+     ```
+  5. Créer le fichier `mobile/env/prod.json` (ignoré par Git). Reprends les trois valeurs de
+     `mobile/env/kvm2.json` de ce PC : ce sont des clés publiques, faites pour être dans l'app,
+     pas des secrets. Ajoute ensuite tes identifiants AdMob (tâche 6). Sans eux, l'app n'affiche
+     aucune publicité.
+     ```json
+     {
+       "SUPABASE_URL": "https://keyzavia-api.kelenix.com",
+       "SUPABASE_ANON_KEY": "(celle de kvm2.json)",
+       "RIGHTS_PUBLIC_KEY": "(celle de kvm2.json)",
+       "ADMOB_APP_ID": "ca-app-pub-…~…",
+       "ADMOB_BANNER_ID": "ca-app-pub-…/…",
+       "ADMOB_NATIVE_ID": "ca-app-pub-…/…",
+       "ADMOB_INTERSTITIAL_ID": "ca-app-pub-…/…",
+       "ADMOB_REWARDED_ID": "ca-app-pub-…/…"
+     }
+     ```
+  6. Compiler, depuis le dossier `mobile` :
+     ```powershell
+     flutter pub get
+     flutter build appbundle --release --flavor prod -t lib/main_prod.dart --dart-define-from-file=env/prod.json
+     ```
+     Le fichier est `build\app\outputs\bundle\prodRelease\app-prod-release.aab`.
+  7. Vérifier la signature :
+     `keytool -printcert -jarfile build\app\outputs\bundle\prodRelease\app-prod-release.aab`
+     doit afficher ton certificat, et non « Android Debug ». Sans `key.properties`, la compilation
+     utilise la clé de test, que Google Play refuse.
+  8. À chaque nouvelle version : augmenter `version: 1.0.0+1` dans `mobile/pubspec.yaml`. Le
+     nombre après le `+` doit toujours augmenter (2, 3, 4…).
+  9. Au premier envoi, accepter la « signature d'application Play » proposée par la Play Console.
 - **Coût** : aucun.
-- **Vérification** : `flutter build appbundle --flavor prod` produit un `.aab` signé.
-
+- **Vérification** : la Play Console accepte le fichier `.aab` en test interne.
 ## Tâche 9 : Choisir et créer l'hébergement de production (Q4) — ✅ faite le 2026-12-10
 - **Choix** : ton serveur Hostinger KVM 2 (`ocd-vps`), API à `https://keyzavia-api.kelenix.com`
   (ADR-060). L'ancien projet Supabase Cloud (ADR-045) a été supprimé le 2026-12-10.
@@ -182,32 +229,33 @@
   défilement passe sous 16 ms ; un sticker part dans chacune des applications essayées ;
   la photo du thème créé apparaît droite et bien cadrée dans le clavier.
 
-## Tâche 13 : Ouvrir le back-office en production
-- **Pourquoi** : en production, il n'y a ni comptes de démonstration ni Mailpit ; le premier
-  administrateur et l'adresse du back-office doivent être créés par toi (ADR-040).
-- **Quand** : Inc-13, avec l'hébergement (tâche 9) et l'envoi d'e-mails (tâche 10).
+## Tâche 13 : Créer ton compte dans le back-office en production
+- **Pourquoi** : en production, il n'y a pas de compte de démonstration. Le premier
+  administrateur est créé par toi, sans que son mot de passe passe par une discussion (ADR-040).
+- **Quand** : Inc-13, une fois `https://keyzavia-admin.kelenix.com` en ligne.
 - **Étapes** :
-  1. Choisir l'adresse du back-office (par exemple `https://admin.ton-domaine`), servie en HTTPS,
-     et la mettre dans `ADMIN_URL` du `.env` de production : c'est la seule adresse acceptée par
-     les liens de récupération du mot de passe.
-  2. Créer ton compte : Studio Supabase → Authentication → Add user (ton e-mail, un mot de passe
-     de 12 caractères au moins, « Auto confirm »).
-  3. Dans Studio → SQL Editor, te donner le rôle de super administrateur (remplacer l'e-mail) :
-     ```sql
-     insert into public.administrators (user_id, role_id, display_name)
-     select u.id, r.id, 'Ton nom' from auth.users u, public.roles r
-     where u.email = 'ton@email' and r.slug = 'super_admin';
+  1. Dans un terminal de ce PC :
+     ```powershell
+     ssh -t ocd-vps /opt/keyzavia/create-admin.sh
      ```
-  4. Ouvrir le back-office, te connecter et scanner le QR code avec ton application
-     d'authentification. Garder une copie de la clé affichée sous le QR code en lieu sûr.
-  5. Ajouter les autres administrateurs de la même façon, avec le rôle `admin` (contenus et
-     configuration) ou `super_admin` (gère aussi les administrateurs).
-  6. Si un administrateur perd son téléphone : Studio → Authentication → son compte → supprimer
-     son facteur MFA. Il configure un nouveau code à sa connexion suivante.
+     Le script demande l'e-mail, le nom affiché et un mot de passe de 12 caractères au moins.
+     Le mot de passe ne s'affiche pas pendant la frappe.
+  2. Ouvrir `https://keyzavia-admin.kelenix.com`, te connecter et scanner le QR code avec ton
+     application d'authentification. Garde une copie de la clé affichée sous le QR code en lieu sûr.
+  3. Ajouter les autres administrateurs avec le même script : il demande le rôle, `admin` pour les
+     contenus et la configuration, `super_admin` pour gérer aussi les administrateurs. Le
+     back-office n'a pas d'écran pour créer un compte : personne ne choisit un mot de passe à la
+     place d'un autre.
+  4. Mot de passe oublié : relancer le script avec la même adresse ; il remplace le mot de passe.
+     L'envoi d'un e-mail de récupération attend la tâche 10.
+  5. Téléphone d'authentification perdu : effacer le code de ce compte ; un nouveau QR code
+     s'affiche à la connexion suivante :
+     ```powershell
+     ssh -t ocd-vps /opt/keyzavia/reset-mfa.sh
+     ```
 - **Coût** : aucun.
 - **Vérification** : connexion réussie avec le code à 6 chiffres ; le journal d'audit du
   back-office montre ton nom sur ta première action.
-
 ## Tâche 14 : Créer dans la Play Console les produits vendus dans le back-office
 - **Pourquoi** : un thème « Achat » est relié dans le back-office à un identifiant de produit
   (`kz_...`). Google Play ne vendra que les produits qui existent aussi dans la Play Console, avec

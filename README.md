@@ -13,6 +13,10 @@ avec un backend centralisé et un back-office d'administration privé.
 | `infrastructure/` | Docker, scripts, simulations des services externes |
 | `docs/` | Plan, architecture, guides, tâches manuelles |
 
+En production : API `https://keyzavia-api.kelenix.com`, back-office
+`https://keyzavia-admin.kelenix.com`, pages publiques `https://keyzavia.kelenix.com`
+([`infrastructure/vps/`](infrastructure/vps/README.md)).
+
 ## Prérequis
 
 | Outil | Version testée |
@@ -72,8 +76,9 @@ Microsoft Authenticator, Aegis…) : son code à 6 chiffres est ensuite demandé
 Cinq erreurs en 15 minutes bloquent le compte pendant 15 minutes ; la session se ferme après
 30 minutes d'inactivité. Un e-mail de récupération du mot de passe arrive dans Mailpit en local.
 
-Thèmes, catégories, polices et packs de stickers s'y créent en brouillon, avec un aperçu du vrai
-clavier, puis se publient tout de suite ou à une date : l'application les reçoit sans nouvelle
+Thèmes, polices et packs de stickers s'y créent en brouillon, avec un aperçu du vrai clavier.
+Les thèmes et les actualités se publient tout de suite ou à une date ; polices et packs se publient
+tout de suite ; une catégorie s'affiche ou se masque. L'application reçoit tout sans nouvelle
 version. Achats et abonnements sont en lecture seule. Décisions : ADR-040 à ADR-042.
 
 Développement et tests (dans `admin/`) :
@@ -159,6 +164,11 @@ npm run emoji   # données emoji Unicode et CLDR (fr, en, it) ; télécharge les
 ## Documentation
 
 - Plan de réalisation : [`docs/plan-de-realisation.md`](docs/plan-de-realisation.md)
+- Architecture et diagrammes : [`docs/architecture.md`](docs/architecture.md)
+- Guides (émulateur, téléphone, administration, AdMob, Google Play Billing, déploiement) :
+  [`docs/guides/`](docs/guides/README.md)
+- Publication Google Play (fiche, sécurité des données, classification, checklist) :
+  [`docs/store/`](docs/store/checklist.md)
 - Décisions : [`DECISION_LOG.md`](DECISION_LOG.md) · Avancement : [`PROJECT_STATE.md`](PROJECT_STATE.md)
 - Tâches à faire à la main : [`docs/manual-tasks.md`](docs/manual-tasks.md)
 - Licences des ressources tierces : [`docs/licenses.md`](docs/licenses.md)

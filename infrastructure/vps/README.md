@@ -1,24 +1,35 @@
 # Keyzavia sur le KVM 2
 
-API : https://keyzavia-api.kelenix.com (nginx + certbot, puis Caddy sur 127.0.0.1:8303).
+| Adresse | Service | Port local |
+|---|---|---|
+| https://keyzavia-api.kelenix.com | API (Caddy : auth, REST, stockage, fonctions) | 127.0.0.1:8303 |
+| https://keyzavia-admin.kelenix.com | Back-office | 127.0.0.1:8304 |
+| https://keyzavia.kelenix.com | Pages publiques (confidentialité, suppression de compte) | 127.0.0.1:8305 |
+
+Le nginx du serveur tient le HTTPS (certbot) : site `keyzavia` pour l'API,
+`keyzavia-pages` ([`nginx-keyzavia-pages.conf`](nginx-keyzavia-pages.conf)) pour les deux autres.
 Secrets : `.env` (droits 600, jamais dans Git ni dans une discussion).
-Sauvegarde : `/usr/local/bin/keyzavia-backup`, chaque nuit à 04:05, dans `/opt/backups/keyzavia`.
+Sauvegarde : `/usr/local/bin/keyzavia-backup` ([`keyzavia-backup.sh`](keyzavia-backup.sh)), chaque
+nuit à 04:05, dans `/opt/backups/keyzavia` (base gardée 14 jours, fichiers 7 jours).
 
-## Mettre à jour depuis le dépôt (depuis le PC, dossier du dépôt)
+## Mettre à jour depuis le dépôt
 
-Seuls `backend/supabase`, `infrastructure/docker` et `assets` viennent du dépôt, toujours depuis
-une branche terminée (`main`), jamais depuis un dossier de travail en cours :
+Toujours depuis `main`, après une sauvegarde : marche à suivre dans
+[`docs/guides/deploiement.md`](../../docs/guides/deploiement.md#2-mettre-le-serveur-à-jour)
+(commandes PowerShell, avec `scp`). Elle recopie aussi le compose, le `Caddyfile` et les deux
+scripts d'administration. `migrate` n'applique que les migrations nouvelles, puis les réglages
+par défaut (`seed/00_settings.sql`) ; `--build` reconstruit le back-office et les pages publiques.
 
-    git archive main backend/supabase infrastructure/docker assets | ssh ocd-vps "cd /opt/keyzavia && tar x"
-    ssh ocd-vps "cd /opt/keyzavia && docker compose run --rm migrate && docker compose up -d && docker compose restart functions"
+## Administrateurs
 
-`migrate` n'applique que les migrations nouvelles, puis les réglages par défaut
-(`seed/00_settings.sql`).
+    ssh -t ocd-vps /opt/keyzavia/create-admin.sh   # crée un administrateur (admin ou super_admin), ou change son mot de passe
+    ssh -t ocd-vps /opt/keyzavia/reset-mfa.sh      # efface la double authentification d'un compte
 
-## Catalogue de démonstration
+Les deux scripts ([`create-admin.sh`](create-admin.sh), [`reset-mfa.sh`](reset-mfa.sh)) sont copiés
+dans `/opt/keyzavia` avec les droits 700.
 
-Chargé comme sur l'ancien projet Cloud de test (lignes `is_demo`), pour que l'app soit testable.
-À retirer avant la publication. Recharger le catalogue et ses fichiers :
+## Catalogue
 
-    docker compose exec -T db psql -U postgres -d postgres -v ON_ERROR_STOP=1 -1 < backend/supabase/seed/10_catalog.sql
-    docker compose run --rm seed-assets
+Le catalogue généré par code est le catalogue de lancement (ADR-061) : il a été chargé une fois,
+puis ses lignes ont perdu la marque `is_demo`. Il se gère ensuite dans le back-office. Le serveur ne
+reçoit jamais les utilisateurs ni l'activité de démonstration.

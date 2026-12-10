@@ -1,9 +1,9 @@
 # Backend de Keyzavia sur le KVM 2 (remplace le projet Supabase Cloud tpgnbsganxpvgphnnzxz) :
 # la pile du dépôt (docker-compose.yml de main), en version serveur. Mêmes images, mêmes
-# migrations et mêmes fonctions ; sans Kong, Mailpit, Studio ni back-office. Seul Caddy est
-# publié, sur 127.0.0.1:8303, pour le nginx du serveur qui tient HTTPS (keyzavia-api.kelenix.com).
-# Secrets : .env (droits 600). Fichiers du dépôt (backend/, infrastructure/docker/, assets/) :
-# extraits de `git archive main`. Installation et mise à jour : README.md de ce dossier.
+# migrations et mêmes fonctions ; sans Kong, Mailpit ni Studio. Publiés sur 127.0.0.1 pour le nginx
+# du serveur, qui tient HTTPS : Caddy (8303, keyzavia-api.kelenix.com), back-office (8304,
+# keyzavia-admin.kelenix.com) et pages publiques (8305, keyzavia.kelenix.com).
+# Secrets : .env (droits 600). Fichiers du dépôt : extraits de `git archive main`. Installation et mise à jour : README.md de ce dossier.
 name: keyzavia
 
 x-service: &service
@@ -75,9 +75,9 @@ services:
       GOTRUE_DB_DRIVER: postgres
       GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
       GOTRUE_DB_MIGRATIONS_PATH: /usr/local/etc/auth/migrations
-      # Pas encore de back-office en ligne : l'adresse de l'API tient lieu de site.
-      GOTRUE_SITE_URL: ${PUBLIC_URL}
-      GOTRUE_URI_ALLOW_LIST: com.keyzavia.app://login-callback,com.keyzavia.app.dev://login-callback
+      # Adresse du back-office : seule destination acceptée par les liens de récupération.
+      GOTRUE_SITE_URL: ${ADMIN_URL:-https://keyzavia-admin.kelenix.com}
+      GOTRUE_URI_ALLOW_LIST: ${ADMIN_URL:-https://keyzavia-admin.kelenix.com}/**,com.keyzavia.app://login-callback,com.keyzavia.app.dev://login-callback
       GOTRUE_DISABLE_SIGNUP: "false"
       GOTRUE_JWT_SECRET: ${JWT_SECRET}
       GOTRUE_JWT_EXP: 3600
@@ -103,6 +103,11 @@ services:
       GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
       GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_SENDER_EMAIL:-}
       GOTRUE_SMTP_SENDER_NAME: Keyzavia
+      # Code e-mail en trois langues (ADR-052), modèle lu sur le service web.
+      GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: http://web:8080/email/code.html
+      GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE: http://web:8080/email/code.html
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: '{{ if eq .Data.locale "fr" }}Ton code Keyzavia : {{ .Token }}{{ else if eq .Data.locale "it" }}Il tuo codice Keyzavia: {{ .Token }}{{ else }}Your Keyzavia code: {{ .Token }}{{ end }}'
+      GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE: '{{ if eq .Data.locale "fr" }}Ton code Keyzavia : {{ .Token }}{{ else if eq .Data.locale "it" }}Il tuo codice Keyzavia: {{ .Token }}{{ else }}Your Keyzavia code: {{ .Token }}{{ end }}'
       # Les administrateurs confirment par un code TOTP (aal2) avant d'écrire (§15.1).
       GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true"
       GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true"
@@ -232,6 +237,32 @@ services:
     volumes:
       - ./backend/supabase/functions:/home/deno/functions:ro
       - deno_cache:/root/.cache/deno
+
+  # Back-office (INTAKE §15) : https://keyzavia-admin.kelenix.com, par le nginx du serveur.
+  admin:
+    <<: *service
+    build:
+      context: .
+      dockerfile: admin/Dockerfile
+    mem_limit: 64m
+    environment:
+      SUPABASE_URL: ${PUBLIC_URL}
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+    ports:
+      - 127.0.0.1:8304:8080
+
+  # Pages publiques (§19, ADR-054) : https://keyzavia.kelenix.com ; modèle de l'e-mail de code.
+  web:
+    <<: *service
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    mem_limit: 64m
+    environment:
+      SUPABASE_URL: ${PUBLIC_URL}
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+    ports:
+      - 127.0.0.1:8305:8080
 
 volumes:
   db_data: {}

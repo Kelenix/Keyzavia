@@ -5,6 +5,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 ## [Non publié]
 
 ### Ajouté
+- Back-office et pages publiques en ligne sur le serveur : `https://keyzavia-admin.kelenix.com`
+  et `https://keyzavia.kelenix.com` (confidentialité, suppression de compte), en HTTPS ; scripts
+  `create-admin.sh` (rôle `admin` ou `super_admin`) et `reset-mfa.sh` pour les administrateurs
+  de production ; script de sauvegarde de nuit versionné.
+- Catalogue de lancement sur le serveur : le catalogue généré n'est plus marqué « démo ».
+- Dossier de publication Google Play (`docs/store/`) : fiche en français, anglais et italien,
+  sécurité des données, classification, checklist ; image de présentation 1024×500 et quatre
+  captures en français.
+- Documentation du §29 : architecture et diagrammes (`docs/architecture.md`), guides
+  d'émulateur, de téléphone, d'administration, d'AdMob, de Google Play Billing et de déploiement
+  (`docs/guides/`) ; marche à suivre pour signer et compiler le `.aab` (tâche 8).
 - Plan de tests du §25 (`docs/qa/test-plan.md`) et mesures de performance reproductibles
   (`npm run perf`, `docs/performance.md`) sur un profil d'entrée de gamme (2 cœurs, 2 Go).
 - Parcours de bout en bout de la vraie application (`mobile/integration_test/`) : thème gratuit
@@ -116,6 +127,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 - Intégration continue GitHub Actions (format, analyse, tests, build).
 
 ### Corrigé
+- La permission de service au premier plan, apportée par une bibliothèque et jamais utilisée,
+  n'est plus demandée.
+- Politique de confidentialité alignée sur le comportement réel : accord pour la publicité
+  personnalisée selon la région, données AdMob, journaux du serveur, durée de l'activité d'un
+  compte, hébergement en France ; la page de suppression précise ce que deviennent les achats.
 - Suggestions du clavier 3 à 4 fois plus rapides (mêmes résultats) : un appui de touche reste
   sous 16 ms, et le dictionnaire se charge 5 fois plus vite.
 - Un serveur qui ne répond plus ne bloque plus l'application : au bout de 30 s, elle se comporte

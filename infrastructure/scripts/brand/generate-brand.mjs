@@ -85,6 +85,19 @@ function vertical({ ink, sub, icon }) {
     wordmark(markX, 450, 150, ink).body + tagline(tagX, 560, 30, sub).body);
 }
 
+// Google Play feature graphic (1024 × 500): the icon and wordmark, centred away from the edges.
+function featureGraphic() {
+  const [w, h, iconSize, gap] = [1024, 500, 240, 56];
+  const textWidth = Math.max(wordmark(0, 0, 120, '#FFFFFF').width, tagline(0, 0, 24, '#FFFFFF').width);
+  const x = (w - iconSize - gap - textWidth) / 2;
+  const textX = x + iconSize + gap;
+  return svg(w, h,
+    `<defs>${gradient('kz-feature')}</defs><rect width="${w}" height="${h}" fill="url(#kz-feature)"/>` +
+    `<g transform="translate(${x} ${(h - iconSize) / 2}) scale(${iconSize / 512})">` +
+    `<rect width="512" height="512" rx="112" fill="${C.deepInk}"/>${glyph()}</g>` +
+    wordmark(textX, 262, 120, '#FFFFFF', C.deepInk).body + tagline(textX + 4, 318, 24, C.deepInk).body);
+}
+
 const files = {
   // Logo kit (INTAKE §2 « Logo »)
   [`${OUT}/keyzavia-icon.svg`]: svg(512, 512, appIcon()),
@@ -111,6 +124,7 @@ const centered = (body, scale) =>
 
 png('icon-1024.png', svg(512, 512, appIcon()), 1024);
 png('play-store-icon-512.png', svg(512, 512, appIcon(0)), 512);
+png('play-feature-1024x500.png', featureGraphic(), 1024);
 png('logo-horizontal-1200.png', horizontal({ ink: C.deepInk, icon: appIcon() }), 1200);
 png('logo-vertical-1200.png', vertical({ ink: C.deepInk, sub: C.slate, icon: appIcon() }), 1200);
 
@@ -157,4 +171,4 @@ const launchTheme = (parent) => xml(`<resources>
 write(`${RES}/values-v31/styles.xml`, launchTheme('@android:style/Theme.Light.NoTitleBar'));
 write(`${RES}/values-night-v31/styles.xml`, launchTheme('@android:style/Theme.Black.NoTitleBar'));
 
-console.log(`Brand kit generated: ${Object.keys(files).length} SVG, 4 exports, Android icons and splash.`);
+console.log(`Brand kit generated: ${Object.keys(files).length} SVG, 5 exports, Android icons and splash.`);

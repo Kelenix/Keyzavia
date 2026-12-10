@@ -37,6 +37,7 @@ build/
 local.properties
 .cxx/
 captures/
+!docs/store/visuels/captures/
 .externalNativeBuild/
 
 # Docker / données locales
