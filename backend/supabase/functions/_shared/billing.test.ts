@@ -1,4 +1,4 @@
-// Tests of the billing building blocks (ADR-043, ADR-044, ADR-047), run by Node: `npm run test:functions`.
+// Tests of the billing building blocks (ADR-043, ADR-044, ADR-046), run by Node: `npm run test:functions`.
 import assert from 'node:assert/strict';
 import { generateKeyPairSync, sign as nodeSign } from 'node:crypto';
 import { test } from 'node:test';

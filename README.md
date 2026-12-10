@@ -101,7 +101,7 @@ branché en USB, lancer `adb reverse tcp:8000 tcp:8000` et mettre `http://localh
 `env/dev.json`.
 
 Achats et publicités en développement : les achats sont **simulés** (« Achat simulé : aucun
-paiement réel ») et les publicités sont les publicités de test de Google (ADR-043, ADR-044, ADR-047 et ADR-047).
+paiement réel ») et les publicités sont les publicités de test de Google (ADR-043, ADR-044, ADR-046 et ADR-047).
 
 Version de production (sans aucun code de simulation) :
 
