@@ -93,6 +93,8 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 
 ## Journal de session (résumé court, le plus récent en haut)
 
+- 2026-12-10 — CI : le job Back-office échouait sur « Rate exceeded » (limite du registre public d'Amazon, qui sert les images Supabase, partagée par les machines de GitHub). Les deux jobs Docker téléchargent maintenant les images une à une avec 5 essais (`infrastructure/scripts/ci-pull-images.sh`). Essayé en local ; à confirmer sur GitHub au prochain envoi.
+
 - 2026-12-10 — Back-office : la connexion échouait (« Failed to fetch »). La passerelle Caddy du
   serveur ne répondait pas aux requêtes préalables CORS des navigateurs, contrairement à Kong en
   local. Corrigé (`fix(vps)`, fusionné dans `main`) ; l'ancienne configuration est gardée

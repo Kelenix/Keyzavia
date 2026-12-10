@@ -127,6 +127,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 - Intégration continue GitHub Actions (format, analyse, tests, build).
 
 ### Corrigé
+- CI : les images Supabase sont téléchargées une à une, avec 5 essais espacés, avant le démarrage
+  de la pile. Le registre d'Amazon refusait parfois les deux jobs Docker lancés en même temps
+  (« Rate exceeded »).
 - Connexion au back-office en ligne : la passerelle du serveur répond aux requêtes préalables
   des navigateurs (CORS), comme Kong en local. Le bouton de la page de suppression de compte en
   dépendait aussi.

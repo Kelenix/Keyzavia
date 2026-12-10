@@ -48,6 +48,8 @@ jobs:
           node-version: '24'
       - run: npm run test:functions
       - run: npm run env
+      # Throttled registry: pulls one image at a time, with retries (script header).
+      - run: bash infrastructure/scripts/ci-pull-images.sh db auth rest storage kong functions mailpit web
       - run: docker compose up -d --build --wait --wait-timeout 600 db auth rest storage kong functions mailpit web
       - run: docker compose run --rm --no-deps migrate
       - run: docker compose run --rm --no-deps seed-assets
@@ -78,6 +80,7 @@ jobs:
       - run: npm test
         working-directory: admin
       - run: npm run env
+      - run: bash infrastructure/scripts/ci-pull-images.sh db auth rest storage kong admin
       - run: docker compose up -d --build --wait --wait-timeout 600 db auth rest storage kong admin
       - run: docker compose run --rm --no-deps migrate
       - run: docker compose run --rm --no-deps seed-assets
