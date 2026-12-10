@@ -31,6 +31,26 @@
 # Entrée publique : l'administration des comptes n'est jamais exposée, même avec une clé valide.
 :80 {
 	encode zstd gzip
+
+	# CORS pour le back-office et les pages publiques, comme le plugin cors de Kong en local :
+	# l'API ne sert que des jetons (aucun cookie), donc toute origine est acceptée. Les requêtes
+	# préalables des navigateurs reçoivent leur réponse ici, sans atteindre les services.
+	@preflight {
+		method OPTIONS
+		header Origin *
+		header Access-Control-Request-Method *
+	}
+	handle @preflight {
+		header Access-Control-Allow-Methods "GET, HEAD, PUT, PATCH, POST, DELETE, OPTIONS"
+		header Access-Control-Allow-Headers "{http.request.header.Access-Control-Request-Headers}"
+		header Access-Control-Max-Age 3600
+		respond 204
+	}
+	header {
+		Access-Control-Allow-Origin *
+		defer
+	}
+
 	route {
 		respond /auth/v1/admin* 404
 		import api

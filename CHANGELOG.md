@@ -127,6 +127,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 - Intégration continue GitHub Actions (format, analyse, tests, build).
 
 ### Corrigé
+- Connexion au back-office en ligne : la passerelle du serveur répond aux requêtes préalables
+  des navigateurs (CORS), comme Kong en local. Le bouton de la page de suppression de compte en
+  dépendait aussi.
 - La permission de service au premier plan, apportée par une bibliothèque et jamais utilisée,
   n'est plus demandée.
 - Politique de confidentialité alignée sur le comportement réel : accord pour la publicité
