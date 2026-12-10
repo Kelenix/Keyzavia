@@ -15,6 +15,8 @@ import 'support/catalog_fixture.dart';
 
 /// The session kept in memory instead of Android's encrypted storage.
 class MemorySessionStore extends SessionStore {
+  MemorySessionStore() : super(FakeServer.url);
+
   String? value;
 
   @override

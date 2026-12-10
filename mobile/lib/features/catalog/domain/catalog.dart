@@ -76,6 +76,7 @@ class CatalogTheme implements Downloadable {
     required this.sizeBytes,
     required this.license,
     required this.downloads,
+    this.rewardEligible = false,
     this.publishedAt,
     this.thumbnail,
     this.preview,
@@ -100,6 +101,7 @@ class CatalogTheme implements Downloadable {
       sizeBytes: json['size_bytes'] as int? ?? 0,
       license: json['license'] as String? ?? '',
       downloads: json['download_count'] as int? ?? 0,
+      rewardEligible: json['reward_eligible'] as bool? ?? false,
       publishedAt: DateTime.tryParse(json['published_at'] as String? ?? ''),
       thumbnail: asset('thumbnail'),
       preview: asset('preview'),
@@ -126,6 +128,9 @@ class CatalogTheme implements Downloadable {
   final int sizeBytes;
   final String license;
   final int downloads;
+
+  /// Premium theme a rewarded video unlocks for a day (H7).
+  final bool rewardEligible;
   final DateTime? publishedAt;
   @override
   final String? thumbnail;
@@ -326,6 +331,58 @@ class ThemeQuery {
   );
 }
 
+/// What a product unlocks (§12.2): catalog items, the removal of ads, or Keyzavia Plus.
+enum ProductKind {
+  content,
+  removeAds,
+  plus
+  ;
+
+  static ProductKind parse(Object? value) => switch (value) {
+    'remove_ads' => removeAds,
+    'plus' => plus,
+    _ => content,
+  };
+}
+
+/// A product sold on Google Play. Its price is always the store's, in the user's currency
+/// (§12.2); [referencePriceMicros] only serves the local simulation.
+class CatalogProduct {
+  const CatalogProduct({
+    required this.storeId,
+    required this.kind,
+    required this.name,
+    required this.itemIds,
+    this.isSubscription = false,
+    this.referencePriceMicros,
+    this.referenceCurrency = 'USD',
+  });
+
+  factory CatalogProduct.fromJson(Map<String, Object?> json) => CatalogProduct(
+    storeId: json['store_product_id']! as String,
+    kind: ProductKind.parse(json['kind']),
+    name: LocalizedText.fromJson(json['name']),
+    isSubscription: json['type'] == 'subscription',
+    referencePriceMicros: json['reference_price_micros'] as int?,
+    referenceCurrency: json['reference_currency'] as String? ?? 'USD',
+    itemIds: {
+      for (final item in (json['items'] as List? ?? const []).cast<Map<String, Object?>>())
+        ...item.values.whereType<String>(),
+    },
+  );
+
+  /// Id of the product in Google Play (`kz_...`).
+  final String storeId;
+  final ProductKind kind;
+  final LocalizedText name;
+  final bool isSubscription;
+  final int? referencePriceMicros;
+  final String referenceCurrency;
+
+  /// Ids of the themes, sticker packs, fonts and sounds it unlocks.
+  final Set<String> itemIds;
+}
+
 /// The published catalog, as last received from the server (kept on the phone for offline use).
 class Catalog {
   Catalog({
@@ -337,6 +394,7 @@ class Catalog {
     this.stickerPacks = const [],
     this.fonts = const [],
     this.sounds = const [],
+    this.products = const [],
     this.settings = const {},
   });
 
@@ -353,6 +411,7 @@ class Catalog {
       stickerPacks: rows('sticker_packs').map(CatalogStickerPack.fromJson).toList(),
       fonts: rows('fonts').map(CatalogFont.fromJson).toList(),
       sounds: rows('sounds').map(CatalogSound.fromJson).toList(),
+      products: rows('products').map(CatalogProduct.fromJson).toList(),
       settings: {for (final row in rows('settings')) row['key']! as String: row['value']},
     );
   }
@@ -372,6 +431,9 @@ class Catalog {
   final List<CatalogFont> fonts;
   final List<CatalogSound> sounds;
 
+  /// What is on sale, active products only (RLS).
+  final List<CatalogProduct> products;
+
   /// Public settings of the back-office (§15.6) by key, e.g. `free_limits`.
   final Map<String, Object?> settings;
 
@@ -380,6 +442,14 @@ class Catalog {
 
   CatalogTheme? theme(String slug) => _bySlug[slug];
   CatalogTheme? themeById(String id) => _byId[id];
+
+  /// The one-time products that unlock [item]: the item alone first, then the packs holding it.
+  List<CatalogProduct> productsFor(Downloadable item) => [
+    ...products.where((p) => p.kind == ProductKind.content && p.itemIds.contains(item.id)),
+  ]..sort((a, b) => a.itemIds.length.compareTo(b.itemIds.length));
+
+  CatalogProduct? get removeAds =>
+      products.where((product) => product.kind == ProductKind.removeAds).firstOrNull;
 
   CatalogCategory? category(String slug) => categories.where((c) => c.slug == slug).firstOrNull;
 

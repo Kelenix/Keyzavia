@@ -7,6 +7,137 @@
 
 ---
 
+## ADR-047 — Publicités : emplacements, consentement et règles (INTAKE §13)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôles : product-manager, security-engineer)
+- **Contexte** : INTAKE §13 fixe quatre formats et leurs règles : jamais pendant la frappe ni dans
+  le clavier, jamais pour un abonné ou après la suppression des publicités, interstitiels
+  espacés et jamais au milieu d'une action importante, consentement respecté, publicités de test
+  en développement. Les utilisateurs ont 13 ans ou plus, avec une tranche d'âge (Q3).
+- **Décision** :
+  - **Emplacements** : bannière adaptative en bas d'**Explorer** (boutique de thèmes) ; publicité
+    **native** dans la galerie de **stickers** (3ᵉ position, étiquetée « Publicité ») ;
+    **interstitiel** en quittant la page d'un thème ; **vidéo récompensée** seulement à la
+    demande, sur la page d'un thème premium éligible.
+  - **Interstitiel** : au plus un toutes les 4 min (`app_settings.ads.interstitialMinIntervalSeconds`,
+    240 par défaut), compté depuis le démarrage, jamais pendant un achat ou un téléchargement.
+  - **Consentement** : Google UMP avant toute demande de publicité (formulaire si nécessaire),
+    « Choix publicitaires » dans Confidentialité quand la réglementation l'exige. Pour un
+    utilisateur mineur : publicités non personnalisées, traitement « adolescent », contenus
+    classés T au plus.
+  - **Sans publicité** : achat « Supprimer les publicités » ou Keyzavia Plus → le SDK n'est même
+    pas initialisé (ni consentement, ni requête), vidéo récompensée comprise.
+  - Chaque format peut être coupé à distance (`app_settings.ads`). Le clavier (processus séparé,
+    sans réseau) n'affiche jamais de publicité.
+  - **Identifiants** : publicités de test de Google en `dev` ; en `prod`, `ADMOB_*_ID` passés au
+    build (`--dart-define`), sans valeur par défaut : sans eux, aucune publicité.
+- **Alternatives écartées** : interstitiel au lancement (interrompt l'utilisateur) ; publicité
+  dans le clavier (interdit par §13 et par la confidentialité du clavier) ; vidéo récompensée
+  pour un utilisateur sans publicité (ce serait une publicité de plus).
+- **Conséquences** : la permission `AD_ID` et les API Attribution / Topics arrivent avec le SDK
+  Google ; elles devront être déclarées dans « Sécurité des données » (Inc-13). Les règles
+  testables (intervalle, pas de pub sans consentement ou après suppression) sont couvertes par
+  `billing_test.dart`.
+
+---
+
+## ADR-046 — Vidéo récompensée vérifiée par le serveur (SSV)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Note** : le numéro ADR-045 est pris par la décision d'hébergement de la branche
+  `chore/supabase-cloud` (pas encore fusionnée).
+- **Décideur** : Claude (rôles : backend-engineer, security-engineer)
+- **Contexte** : INTAKE §13 : débloquer certains thèmes premium 24 h après une vidéo regardée
+  volontairement, vérifier la récompense avant d'accorder le droit, prévenir à l'expiration et
+  revenir au dernier thème gratuit. L'application ne doit pas pouvoir s'accorder un droit seule.
+- **Décision** :
+  - La vidéo est demandée avec l'identifiant de l'utilisateur et le thème visé. AdMob appelle
+    ensuite `ad-reward` (vérification côté serveur) ; la signature ECDSA est contrôlée avec les
+    clés publiées par Google (`ADMOB_SSV_KEYS_URL`), puis `billing_record_reward` accorde le
+    thème.
+  - Règles en base, en une transaction : thème publié, premium et `reward_eligible` ; au plus
+    `rewards.dailyLimit` (3) récompenses sur 24 h glissantes, pour `rewards.durationHours` (24) ;
+    une seule fois par transaction AdMob (AdMob réessaie) ; un verrou par utilisateur empêche
+    deux vidéos simultanées de dépasser la limite.
+  - L'application attend la confirmation du serveur (jusqu'à 12 s) avant d'annoncer le déblocage.
+    À l'échéance, elle remet le dernier thème gratuit et le dit (ADR-044).
+  - En développement, les publicités de test n'appellent jamais notre serveur : `mock-admob`
+    joue le rôle d'AdMob (liste de clés et rappel signé de la même façon).
+- **Alternatives écartées** : se fier au rappel `onUserEarnedReward` de l'application (falsifiable) ;
+  limite comptée par jour calendaire (contournable autour de minuit).
+- **Conséquences** : en production, renseigner l'URL de rappel SSV dans AdMob et
+  `ADMOB_SSV_KEYS_URL` ; `mock-admob` est refusé dès que `KEYZAVIA_ENV=production` (ADR-008).
+
+---
+
+## ADR-044 — Droits hors ligne : jeton signé vérifié par le clavier
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôles : mobile-architect, security-engineer)
+- **Contexte** : un thème acheté doit rester utilisable hors ligne, mais le clavier n'a pas de
+  réseau (H15) et ses fichiers ne doivent pas suffire à utiliser un thème premium : copier un
+  thème ou modifier un fichier ne doit pas débloquer quoi que ce soit.
+- **Décision** :
+  - La fonction `entitlements` renvoie les droits en vigueur et leur copie signée : un jeton
+    compact ES256 (ECDSA P-256, `kid` `rights-1`) valable 30 jours, avec pour chaque droit sa
+    portée (`plus`, `remove_ads`, `content`), le contenu visé, sa source et sa fin.
+  - L'application le range dans ses préférences et le remet au clavier (`rights.jwt`). À côté d'un
+    thème qui demande un droit, elle écrit `theme/license.json` et garde le thème gratuit qu'il
+    remplace dans `fallback/`.
+  - Le clavier vérifie la signature avec la clé publique inscrite dans le manifeste au build
+    (`RIGHTS_PUBLIC_KEY`), l'échéance du jeton et celle du droit. Sans droit valable, il affiche le
+    thème de secours. Une horloge reculée est neutralisée par un repère « plus grande heure
+    vue ».
+  - L'application renouvelle le jeton à chaque démarrage en ligne (avec la restauration des
+    achats). À l'échéance d'un droit, elle le constate sur place, sans réseau, et rend le thème
+    gratuit.
+- **Alternatives écartées** : Ed25519 (indisponible avant Android 13, minSdk 24) ; HMAC (le
+  secret serait dans l'APK) ; demander au serveur à chaque ouverture du clavier (pas de réseau
+  dans le clavier, et inutilisable hors ligne).
+- **Conséquences** : un utilisateur hors ligne plus de 30 jours retombe sur ses thèmes gratuits
+  jusqu'à sa prochaine connexion. La clé privée (`RIGHTS_SIGNING_KEY`) ne vit que dans les
+  fonctions serveur ; changer de clé demandera un nouveau `kid` et une nouvelle version de
+  l'application.
+
+---
+
+## ADR-043 — Achats Google Play vérifiés par le serveur, simulés en développement
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôles : backend-engineer, security-engineer)
+- **Contexte** : INTAKE §12.2 et §14 : vérifier chaque achat côté serveur avant d'accorder un
+  droit, l'acquitter, restaurer les achats ; aucun vrai paiement pendant le développement
+  (ADR-008).
+- **Décision** :
+  - L'application passe par Play Billing (`in_app_purchase`) puis envoie le jeton d'achat à
+    `purchase-verify`. Celle-ci interroge l'API Google Play Developer (compte de service), refuse
+    un achat annulé, remboursé ou d'un autre produit, l'enregistre une seule fois par jeton
+    (`billing_record_purchase`, appelable seulement par le rôle de service), accorde ses droits,
+    l'acquitte, puis répond avec le jeton de droits (ADR-044). Un achat « en attente » ne donne
+    rien tant qu'il n'est pas payé.
+  - **Restaurer** = renvoyer les achats que Google Play connaît : l'opération est idempotente et
+    rattache l'achat à l'utilisateur qui le présente (nouveau téléphone, réinstallation).
+  - **Développement** : `mock-play` joue la boîte de dialogue de Google Play (« Achat simulé :
+    aucun paiement réel ») et signe un jeton que `purchase-verify` vérifie comme un vrai. Ce code
+    n'existe que dans la variante `dev` de l'application (`lib/dev/`) et le serveur refuse les
+    simulations en production (ADR-008).
+  - Le prix affiché vient du magasin ; faute de prix payé dans l'API, le prix de référence du
+    produit est conservé avec sa provenance.
+- **Alternatives écartées** : se fier au résultat de l'achat côté application (falsifiable) ;
+  RevenueCat ou autre intermédiaire payant ; compte Google Play de test obligatoire pour
+  développer.
+- **Conséquences** : en production, il faut le compte de service Google Play
+  (`GOOGLE_PLAY_SERVICE_ACCOUNT`) et les produits créés dans la Play Console (tâches 5 et 14).
+  « Mes achats » liste les achats vérifiés ; les remboursements et révocations arrivent avec
+  les notifications Google Play (RTDN) à l'Inc-10.
+
+---
+
 ## ADR-042 — Tableau de bord du back-office : définitions des indicateurs
 
 - **Date** : 2026-12-10

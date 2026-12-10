@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/widgets.dart';
@@ -8,6 +10,9 @@ import 'package:keyzavia/core/backend/backend.dart';
 import 'package:keyzavia/core/config/app_config.dart';
 import 'package:keyzavia/core/platform/keyboard_bridge.dart';
 import 'package:keyzavia/core/storage/preferences.dart';
+import 'package:keyzavia/features/billing/application/billing_providers.dart';
+import 'package:keyzavia/features/billing/data/billing_api.dart';
+import 'package:keyzavia/features/billing/data/billing_store.dart';
 import 'package:keyzavia/features/catalog/application/catalog_providers.dart';
 import 'package:keyzavia/features/catalog/data/catalog_repository.dart';
 import 'package:keyzavia/features/catalog/domain/catalog.dart';
@@ -121,6 +126,20 @@ class FakeKeyboardFiles extends KeyboardFiles {
   @override
   Future<void> resetTheme() async => applied = null;
 
+  String? rights;
+
+  @override
+  Future<void> writeRights(String token) async => rights = token;
+
+  /// The free theme the keyboard goes back to, as the real files would keep it.
+  String? fallback;
+
+  @override
+  Future<bool> restoreFallback() async {
+    applied = fallback;
+    return fallback != null;
+  }
+
   @override
   Future<KeyboardFavorites> readFavorites() async => favorites;
 
@@ -227,6 +246,7 @@ class FakeContentDownloader extends ContentDownloader {
       ],
       sizeBytes: 150 * 1024,
       directory: Directory('unused/${item.slug}'),
+      access: item.access,
     );
     items.add(downloaded);
     return downloaded;
@@ -242,12 +262,116 @@ final _emojis = EmojiCatalog.parse(
   [File('${EmojiCatalog.folder}/en.txt').readAsStringSync()],
 );
 
+/// A rights token as the server signs it; the app reads it without checking it (ADR-044).
+String rightsToken(
+  List<Map<String, Object?>> rights, {
+  Duration validity = const Duration(days: 30),
+}) {
+  String part(Object json) => base64Url.encode(utf8.encode(jsonEncode(json))).replaceAll('=', '');
+  final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+  final payload = {'v': 1, 'iat': now, 'exp': now + validity.inSeconds, 'rights': rights};
+  return '${part({'alg': 'ES256'})}.${part(payload)}.signature';
+}
+
+/// Google Play, played by the test: every purchase ends as [outcome].
+class FakeBillingStore implements BillingStore {
+  final _updates = StreamController<List<StorePurchase>>.broadcast();
+  StorePurchaseStatus outcome = StorePurchaseStatus.purchased;
+  final held = <StorePurchase>[];
+  final completed = <String>[];
+
+  @override
+  bool get simulated => true;
+
+  @override
+  Stream<List<StorePurchase>> get purchases => _updates.stream;
+
+  @override
+  Future<Map<String, String>> prices(Iterable<CatalogProduct> products) async => {
+    for (final product in products) product.storeId: '€${product.referencePriceMicros! / 1e6}',
+  };
+
+  @override
+  Future<void> buy(CatalogProduct product, {required String accountId}) async {
+    final purchase = StorePurchase(
+      productId: product.storeId,
+      status: outcome,
+      token: 'token-${product.storeId}',
+    );
+    if (outcome == StorePurchaseStatus.purchased) held.add(purchase);
+    scheduleMicrotask(() => _updates.add([purchase]));
+  }
+
+  @override
+  Future<List<StorePurchase>> owned() async => [...held];
+
+  @override
+  Future<void> complete(StorePurchase purchase) async => completed.add(purchase.productId);
+}
+
+/// The server's billing functions, played by the test: a verified product grants [grants].
+class FakeBillingApi extends BillingApi {
+  FakeBillingApi() : super(null);
+
+  final grants = <String, List<Map<String, Object?>>>{
+    'kz_remove_ads': [
+      {'scope': 'remove_ads', 'source': 'purchase', 'until': null},
+    ],
+    'kz_theme_neon_night': [
+      {
+        'scope': 'content',
+        'kind': 'theme',
+        'slug': 'neon-night',
+        'source': 'purchase',
+        'until': null,
+      },
+    ],
+  };
+  final verified = <String>{};
+  final extra = <Map<String, Object?>>[];
+  bool pending = false;
+
+  String get token => rightsToken([for (final id in verified) ...?grants[id], ...extra]);
+
+  @override
+  Future<String> accountId() async => 'account';
+
+  @override
+  Future<String> rights() async => token;
+
+  @override
+  Future<String> verify(String productId, String purchaseToken) async {
+    if (pending) throw const PurchasePending();
+    if (!grants.containsKey(productId)) throw const PurchaseRejected();
+    verified.add(productId);
+    return token;
+  }
+
+  @override
+  Future<int> rewardsToday() async => 0;
+
+  @override
+  Future<List<PurchaseRecord>> purchases() async => [
+    for (final id in verified)
+      PurchaseRecord.fromJson({
+        'state': 'purchased',
+        'purchased_at': '2026-12-10T09:00:00Z',
+        'environment': 'mock',
+        'product': {
+          'name': {'en': id},
+        },
+      }),
+  ];
+}
+
 class AppHarness {
   final bridge = FakeKeyboardBridge();
   final files = FakeKeyboardFiles();
   final catalog = FakeCatalogRepository();
   final downloader = FakeContentDownloader();
   final studio = FakeStudioRepository();
+  final store = FakeBillingStore();
+  final billing = FakeBillingApi();
   late final SharedPreferencesWithCache preferences;
 
   Future<void> init({bool onboardingDone = false}) async {
@@ -277,6 +401,8 @@ class AppHarness {
       catalogImagesProvider.overrideWithValue(FakeCatalogImages()),
       contentDownloaderProvider.overrideWithValue(downloader),
       studioRepositoryProvider.overrideWithValue(studio),
+      billingStoreProvider.overrideWithValue(store),
+      billingApiProvider.overrideWithValue(billing),
       emojiCatalogProvider.overrideWithValue(AsyncData(_emojis)),
       // The real list, read here: assets loaded inside a widget test may never arrive.
       starterThemesProvider.overrideWithValue(

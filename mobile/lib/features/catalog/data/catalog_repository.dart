@@ -17,7 +17,7 @@ class CatalogRepository {
   final File cacheFile;
 
   static const _themeColumns =
-      'id,slug,name,description,tags,access_type,version,size_bytes,license,published_at,'
+      'id,slug,name,description,tags,access_type,reward_eligible,version,size_bytes,license,published_at,'
       'download_count,category:categories(slug),assets:theme_assets(kind,path,version)';
 
   /// The copy saved by the last [fetch]; null if there is none (first start) or it is unreadable.
@@ -41,6 +41,7 @@ class CatalogRepository {
       stickerPacks,
       fonts,
       sounds,
+      products,
       settings,
     ] = await Future.wait<Object?>([
       client.from('categories').select('slug,name,icon').order('position'),
@@ -62,6 +63,13 @@ class CatalogRepository {
           .from('sounds')
           .select('id,slug,name,access_type,size_bytes,duration_ms')
           .order('position'),
+      client
+          .from('products')
+          .select(
+            'store_product_id,type,kind,name,reference_price_micros,reference_currency,'
+            'items:product_items(theme_id,sticker_pack_id,font_id,sound_id)',
+          )
+          .order('store_product_id'),
       // Only the public settings are readable (RLS): free limits, ads, rewards...
       client.from('app_settings').select('key,value'),
     ]);
@@ -74,6 +82,7 @@ class CatalogRepository {
       'sticker_packs': stickerPacks,
       'fonts': fonts,
       'sounds': sounds,
+      'products': products,
       'settings': settings,
     };
     final catalog = Catalog.fromJson(rows); // Checked before it replaces the saved copy.

@@ -9,6 +9,9 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/kz_colors.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../ads/presentation/ad_widgets.dart';
+import '../../billing/application/billing_providers.dart';
+import '../../billing/presentation/unlock_options.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/domain/catalog.dart';
 import '../../catalog/presentation/catalog_widgets.dart';
@@ -19,10 +22,13 @@ import '../../keyboard/application/keyboard_providers.dart';
 
 final _downloadedPacks = downloadsProvider(ContentKind.stickerPack);
 
-/// Sticker packs (INTAKE §10, §11): free ones are downloaded here and then sent from the
-/// keyboard; premium ones wait for Keyzavia Plus and purchases (Inc-9, Inc-10).
+/// Sticker packs (INTAKE §10, §11): downloaded here, then sent from the keyboard; a premium pack
+/// once bought (§12.2). The gallery shows one native ad among its packs (§13).
 class StickersScreen extends ConsumerWidget {
   const StickersScreen({super.key});
+
+  /// After a few packs, so that the first ones are seen before any ad.
+  static const _adPosition = 3;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,13 +47,16 @@ class StickersScreen extends ConsumerWidget {
             ),
             if (state.catalog.stickerPacks.isEmpty && downloaded.isEmpty)
               EmptyState(icon: Icons.sticky_note_2_outlined, title: l10n.stickersEmpty),
-            for (final pack in state.catalog.stickerPacks)
+            for (final (index, pack) in state.catalog.stickerPacks.indexed) ...[
+              if (index == _adPosition) const NativeAdCard(),
               _PackTile(
                 slug: pack.slug,
                 name: pack.name,
                 pack: pack,
                 downloaded: downloaded.any((copy) => copy.slug == pack.slug),
               ),
+            ],
+            if (state.catalog.stickerPacks.length <= _adPosition) const NativeAdCard(),
             // Withdrawn from the catalog, still on the phone and in the keyboard.
             for (final copy in downloaded)
               if (state.catalog.stickerPacks.every((pack) => pack.slug != copy.slug))
@@ -89,7 +98,8 @@ class _PackTile extends ConsumerWidget {
           child: CircularProgressIndicator(value: progress),
         ),
         _ when downloaded => Icon(Icons.check_circle_rounded, color: context.brand.accent),
-        (final pack?, _) when pack.access != ContentAccess.free => const PremiumBadge(),
+        (final pack?, _) when !ref.watch(rightsProvider).allowsItem(pack, DateTime.now()) =>
+          const PremiumBadge(),
         (final pack?, _) => IconButton(
           tooltip: l10n.download,
           icon: const Icon(Icons.download_rounded),
@@ -194,13 +204,8 @@ class _NotDownloaded extends ConsumerWidget {
         ),
         Text(l10n.stickerPackDownloadHint, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 16),
-        if (pack.access != ContentAccess.free)
-          Card(
-            child: ListTile(
-              leading: Icon(Icons.lock_rounded, color: context.brand.premium),
-              title: Text(l10n.premiumIncluded),
-            ),
-          )
+        if (!ref.watch(rightsProvider).allowsItem(pack, DateTime.now()))
+          UnlockOptions(pack)
         else if (progress != null)
           LinearProgressIndicator(value: progress)
         else

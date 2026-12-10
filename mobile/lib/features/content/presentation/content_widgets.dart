@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/backend/backend.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../billing/application/billing_providers.dart';
+import '../../billing/presentation/unlock_options.dart';
 import '../../catalog/domain/catalog.dart';
 import '../../catalog/presentation/catalog_widgets.dart';
 import '../application/content_providers.dart';
@@ -56,8 +58,8 @@ Future<bool> confirmDelete(BuildContext context, String question) async {
 double? watchProgress(WidgetRef ref, Downloadable item) =>
     ref.watch(downloadProgressProvider.select((all) => all[progressKey(item)]));
 
-/// One choice among fonts or sounds: [item] null is the theme's own. A premium item stays
-/// locked until Keyzavia Plus and purchases exist (Inc-9, Inc-10).
+/// One choice among fonts or sounds: [item] null is the theme's own. A locked premium item
+/// offers its ways to be unlocked (§12.2).
 class ContentChoiceTile extends ConsumerWidget {
   const ContentChoiceTile({
     super.key,
@@ -81,11 +83,10 @@ class ContentChoiceTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final item = this.item;
-    final locked = item != null && item.access != ContentAccess.free;
+    final locked = item != null && !ref.watch(rightsProvider).allowsItem(item, DateTime.now());
     final progress = item == null ? null : watchProgress(ref, item);
     return ListTile(
       selected: selected,
-      enabled: !locked,
       leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked),
       title: Text(title),
       subtitle: subtitle ?? (locked ? Text(AppLocalizations.of(context).premiumIncluded) : null),
@@ -94,7 +95,20 @@ class ContentChoiceTile extends ConsumerWidget {
           : progress != null
           ? SizedBox.square(dimension: 24, child: CircularProgressIndicator(value: progress))
           : action,
-      onTap: selected || progress != null ? null : onChoose,
+      onTap: switch (item) {
+        _ when selected || progress != null => null,
+        final item? when locked => () => showModalBottomSheet<void>(
+          context: context,
+          showDragHandle: true,
+          builder: (_) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: UnlockOptions(item),
+            ),
+          ),
+        ),
+        _ => onChoose,
+      },
     );
   }
 }

@@ -18,6 +18,7 @@ Base PostgreSQL (Supabase auto-hébergé, ADR-003). Source de vérité : les mig
 | `…0800_scheduled_jobs` | tâches `pg_cron` | Publication programmée, fin des abonnements résiliés, purge des statistiques (13 mois). |
 | `…0900_theme_trends` | fonction `theme_trends(days)` | Téléchargements récents par thème publié (section « Tendances », ADR-028) : des comptes, jamais d'utilisateur. |
 | `20261210…0100_back_office` | `private.sign_in_failures`, fonctions `admin_dashboard(days)`, `admin_theme_stats(theme)` | Blocage après 5 échecs de connexion (crochets GoTrue, ADR-040) ; un contenu publié ou programmé doit avoir ses images, son aperçu ou sa couverture ; identifiant figé après publication (ADR-041) ; chiffres du back-office, session `aal2` exigée (ADR-042). |
+| `20261210…0200_billing` | fonctions `billing_record_purchase(...)`, `billing_record_reward(...)` | Achat vérifié enregistré une fois par jeton avec ses droits, rattaché à l'utilisateur qui le présente (restauration) ; vidéo récompensée : thème premium éligible, 24 h, au plus 3 par 24 h glissantes, une fois par transaction AdMob (ADR-043, ADR-046). Appelables seulement par le rôle de service. |
 
 ## Règles transverses
 

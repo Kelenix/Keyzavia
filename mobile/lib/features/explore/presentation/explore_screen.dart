@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/empty_state.dart';
+import '../../ads/presentation/ad_widgets.dart';
 import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/domain/catalog.dart';
 import '../../catalog/presentation/catalog_widgets.dart';
@@ -37,6 +38,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     });
     return Scaffold(
       appBar: AppBar(title: Text(l10n.navExplore)),
+      bottomNavigationBar: const AdBanner(),
       body: switch (ref.watch(catalogProvider)) {
         AsyncData(value: final state) => RefreshIndicator(
           onRefresh: ref.read(catalogProvider.notifier).refresh,

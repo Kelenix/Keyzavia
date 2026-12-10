@@ -391,5 +391,69 @@
   "studioFontOverridden": "The font chosen in Fonts replaces the theme's font in the keyboard.",
   "studioUseThemeFont": "Use the theme's font",
   "studioSoundOverridden": "The sound chosen in Sounds replaces the theme's sound in the keyboard.",
-  "studioUseThemeSound": "Use the theme's sound"
+  "studioUseThemeSound": "Use the theme's sound",
+  "buyFor": "Buy · {price}",
+  "@buyFor": {
+    "placeholders": {
+      "price": {"type": "String"}
+    }
+  },
+  "productPrice": "{name} · {price}",
+  "@productPrice": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "price": {"type": "String"}
+    }
+  },
+  "notForSale": "Not for sale right now.",
+  "simulatedPurchase": "Simulated purchase: no real payment.",
+  "simulatePurchaseTitle": "Simulate this purchase?",
+  "simulateAction": "Simulate",
+  "purchaseDone": "Purchase confirmed. Enjoy!",
+  "purchasePending": "Payment pending: it unlocks as soon as Google Play confirms it.",
+  "purchaseFailed": "The purchase could not be confirmed. Try again, or restore your purchases in My purchases.",
+  "bought": "Bought",
+  "watchVideo": "Watch a video · free for 24 h",
+  "videosLeft": "{count, plural, =0{No video left today} =1{1 video left today} other{{count} videos left today}}",
+  "@videosLeft": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "unlockedUntil": "Unlocked until {time}",
+  "@unlockedUntil": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "rewardWaiting": "Video watched. The theme unlocks in a moment.",
+  "rewardNotWatched": "Watch the video to the end to unlock the theme.",
+  "rewardUnavailable": "No video available right now. Try again later.",
+  "rewardEnded": "Your 24 h with “{theme}” are over: the keyboard is back to your last free theme.",
+  "@rewardEnded": {
+    "placeholders": {
+      "theme": {"type": "String"}
+    }
+  },
+  "purchasesTitle": "My purchases",
+  "purchasesSubtitle": "Restore purchases, remove ads",
+  "purchasesEmpty": "No purchase yet.",
+  "restorePurchases": "Restore my purchases",
+  "restoreHint": "New phone or reinstall: your Google Play purchases come back.",
+  "restoredCount": "{count, plural, =0{No purchase to restore} =1{1 purchase restored} other{{count} purchases restored}}",
+  "@restoredCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "removeAdsTitle": "Remove ads for good",
+  "removeAdsHint": "One purchase, no more ads in the app. Premium themes stay apart.",
+  "adsRemoved": "No ads: thank you for your support!",
+  "rewardsActive": "Unlocked by a video",
+  "purchaseRefunded": "Refunded",
+  "purchaseCancelled": "Cancelled",
+  "simulated": "Simulated",
+  "adLabel": "Ad",
+  "adChoices": "Advertising choices",
+  "adChoicesSubtitle": "Change your consent to ads"
 }

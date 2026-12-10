@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/about/presentation/about_screen.dart';
+import '../features/billing/presentation/purchases_screen.dart';
 import '../features/catalog/presentation/collection_screen.dart';
 import '../features/catalog/presentation/theme_details_screen.dart';
 import '../features/emoji/presentation/emoji_screen.dart';
@@ -35,6 +36,7 @@ abstract final class Routes {
   static const privacy = '/profile/privacy';
   static const support = '/profile/support';
   static const about = '/profile/about';
+  static const purchases = '/profile/purchases';
 
   /// Full-screen pages above the tabs; the keyboard's toolbar opens the last four.
   static String themeOf(String slug) => '/theme/$slug';
@@ -77,6 +79,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             _child(Routes.privacy, const PrivacyScreen()),
             _child(Routes.support, const SupportScreen()),
             _child(Routes.about, const AboutScreen()),
+            _child(Routes.purchases, const PurchasesScreen()),
           ]),
         ],
       ),

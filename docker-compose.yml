@@ -168,6 +168,11 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
       SUPABASE_DB_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/postgres
       JWT_SECRET: ${JWT_SECRET}
+      RIGHTS_SIGNING_KEY: ${RIGHTS_SIGNING_KEY}
+      MOCK_SIGNING_KEY: ${MOCK_SIGNING_KEY:-}
+      GOOGLE_PLAY_PACKAGE: ${GOOGLE_PLAY_PACKAGE:-com.keyzavia.app}
+      GOOGLE_PLAY_SERVICE_ACCOUNT: ${GOOGLE_PLAY_SERVICE_ACCOUNT:-}
+      ADMOB_SSV_KEYS_URL: ${ADMOB_SSV_KEYS_URL:-https://www.gstatic.com/admob/reward/verifier-keys.json}
     volumes:
       - ./backend/supabase/functions:/home/deno/functions:ro
 

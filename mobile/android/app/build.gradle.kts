@@ -1,3 +1,4 @@
+import java.util.Base64
 import java.util.Properties
 
 plugins {
@@ -12,6 +13,17 @@ val keystoreProperties = Properties().apply {
     val file = rootProject.file("key.properties")
     if (file.exists()) file.inputStream().use { load(it) }
 }
+
+// The --dart-define values (base64 "KEY=value", comma-separated) Android itself needs.
+val dartDefines: Map<String, String> = (project.findProperty("dart-defines") as String?)
+    ?.split(",")
+    ?.map { String(Base64.getDecoder().decode(it)) }
+    ?.associate { it.substringBefore("=") to it.substringAfter("=") }
+    ?: emptyMap()
+
+// Google's test AdMob app (INTAKE §13): the only one in dev, and the default of a production
+// build made without ours (its ads stay off then, having no ad units).
+val admobTestAppId = "ca-app-pub-3940256099942544~3347511713"
 
 android {
     namespace = "com.keyzavia.app"
@@ -33,6 +45,8 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // The public key the keyboard checks the signed rights with (ADR-044); not a secret.
+        manifestPlaceholders["rightsPublicKey"] = dartDefines["RIGHTS_PUBLIC_KEY"] ?: ""
     }
 
     flavorDimensions += "environment"
@@ -42,10 +56,12 @@ android {
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
             resValue("string", "app_name", "Keyzavia Dev")
+            manifestPlaceholders["admobAppId"] = admobTestAppId
         }
         create("prod") {
             dimension = "environment"
             resValue("string", "app_name", "Keyzavia")
+            manifestPlaceholders["admobAppId"] = dartDefines["ADMOB_APP_ID"] ?: admobTestAppId
         }
     }
 

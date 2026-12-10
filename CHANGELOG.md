@@ -5,6 +5,20 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 ## [Non publié]
 
 ### Ajouté
+- Achats : thèmes premium, packs de thèmes ou de stickers et suppression des publicités, achetés
+  avec Google Play et vérifiés par le serveur avant d'accorder le droit. En développement, les
+  achats sont simulés (« Achat simulé : aucun paiement réel »). Écran Profil › Mes achats :
+  achats, thèmes débloqués par une vidéo, restauration des achats.
+- Un thème acheté reste utilisable hors ligne : le clavier vérifie lui-même, sans réseau, les
+  droits signés par le serveur, et reprend le dernier thème gratuit si le droit manque.
+- Vidéo récompensée : certains thèmes premium se débloquent 24 h après une vidéo regardée
+  volontairement (3 par jour au plus), récompense vérifiée par le serveur ; à l'échéance, retour
+  au dernier thème gratuit avec un message.
+- Publicités : consentement demandé avant toute publicité (« Choix publicitaires » dans
+  Confidentialité), bannière dans Explorer, publicité native dans la galerie de stickers,
+  interstitiel espacé en quittant un thème ; jamais dans le clavier ni pendant un achat ou un
+  téléchargement, aucune après l'achat de leur suppression ; publicités non personnalisées pour
+  les mineurs.
 - Back-office web (http://localhost:3001) : connexion avec code d'authentification à 6 chiffres
   obligatoire, blocage après 5 erreurs, récupération du mot de passe ; tableau de bord ; thèmes
   avec aperçu en direct, brouillon, publication immédiate ou programmée, archivage et
@@ -61,3 +75,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 - Application Flutter : variantes `dev` et `prod`, interface FR/EN/IT, thèmes clair et sombre aux
   couleurs de la marque, navigation à 5 onglets.
 - Intégration continue GitHub Actions (format, analyse, tests, build).
+
+### Corrigé
+- Une session ouverte sur un autre serveur (version locale puis hébergée, ou l'inverse) n'est
+  plus réutilisée : chaque serveur garde la sienne, l'application ne se retrouve plus refusée
+  partout.

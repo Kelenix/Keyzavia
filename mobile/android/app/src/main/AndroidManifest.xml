@@ -32,6 +32,18 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- AdMob (INTAKE §13): its app id comes from the build (android/app/build.gradle.kts), and
+             its measurement only starts with the SDK, which waits for the consent (UMP). -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admobAppId}" />
+        <meta-data
+            android:name="com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"
+            android:value="true" />
+        <!-- The key the keyboard checks the signed rights with, offline (ADR-044). -->
+        <meta-data
+            android:name="com.keyzavia.RIGHTS_PUBLIC_KEY"
+            android:value="${rightsPublicKey}" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

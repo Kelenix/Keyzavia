@@ -1,11 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../features/ads/domain/ads.dart';
+
 enum AppEnvironment { dev, prod }
 
 /// Build-time configuration. Each entry point (`main.dart` for dev, `main_prod.dart` for prod)
 /// provides its own instance, so development-only code is never compiled into production.
 class AppConfig {
-  const AppConfig({required this.environment, this.serverUrl = '', this.serverKey = ''});
+  const AppConfig({
+    required this.environment,
+    this.serverUrl = '',
+    this.serverKey = '',
+    this.adUnits,
+  });
 
   final AppEnvironment environment;
 
@@ -13,6 +20,9 @@ class AppConfig {
   /// The public key is meant to ship in apps: every access is checked by the server (RLS).
   final String serverUrl;
   final String serverKey;
+
+  /// AdMob ad units: Google's test units in `dev` (§13), ours in production; null shows no ads.
+  final AdUnits? adUnits;
 
   bool get isDev => environment == AppEnvironment.dev;
 

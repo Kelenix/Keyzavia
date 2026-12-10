@@ -1,11 +1,13 @@
 import 'bootstrap.dart';
 import 'core/config/app_config.dart';
+import 'features/ads/domain/ads.dart';
 
 /// Production entry point (flavor `prod`). Never imports development-only code.
 void main() => bootstrap(
-  const AppConfig(
+  AppConfig(
     environment: AppEnvironment.prod,
-    serverUrl: String.fromEnvironment('SUPABASE_URL'),
-    serverKey: String.fromEnvironment('SUPABASE_ANON_KEY'),
+    serverUrl: const String.fromEnvironment('SUPABASE_URL'),
+    serverKey: const String.fromEnvironment('SUPABASE_ANON_KEY'),
+    adUnits: AdUnits.fromEnvironment(),
   ),
 );

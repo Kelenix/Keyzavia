@@ -137,6 +137,7 @@ class ContentDownloader {
       files: [if (config != null) 'theme.json', for (final file in files) file['name']! as String],
       sizeBytes: total,
       directory: target,
+      access: item.access,
     );
     await writeAtomically(
       File('${staging.path}/${DownloadedContent.manifest}'),

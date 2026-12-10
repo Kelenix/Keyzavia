@@ -1,7 +1,8 @@
 import 'package:keyzavia/features/catalog/domain/catalog.dart';
 
 /// Rows as the server returns them (catalog_repository.dart): four themes in three categories,
-/// two sticker packs, three fonts and two sounds; one of each kind is premium.
+/// two sticker packs, three fonts and two sounds; one of each kind is premium. Neon Night is sold
+/// alone and in a pack with the premium pack and sound, or unlocked for a day by a video.
 Map<String, Object?> catalogRows({DateTime? fetchedAt}) {
   Map<String, Object?> theme(
     String id,
@@ -10,6 +11,7 @@ Map<String, Object?> catalogRows({DateTime? fetchedAt}) {
     required String category,
     String access = 'free',
     int downloads = 0,
+    bool rewardEligible = false,
     String published = '2026-11-01T10:00:00Z',
     List<String> tags = const [],
   }) => {
@@ -19,6 +21,7 @@ Map<String, Object?> catalogRows({DateTime? fetchedAt}) {
     'description': {'en': 'About $slug', 'fr': 'À propos de $slug'},
     'tags': tags,
     'access_type': access,
+    'reward_eligible': rewardEligible,
     'version': 1,
     'size_bytes': 120000,
     'license': 'Keyzavia original',
@@ -28,6 +31,27 @@ Map<String, Object?> catalogRows({DateTime? fetchedAt}) {
     'assets': [
       {'kind': 'thumbnail', 'path': 'themes/$slug/v1/thumbnail.png', 'version': 1},
       {'kind': 'preview', 'path': 'themes/$slug/v1/preview.png', 'version': 1},
+    ],
+  };
+  Map<String, Object?> product(
+    String id,
+    String kind,
+    String name,
+    int priceMicros, {
+    List<String> themes = const [],
+    List<String> packs = const [],
+    List<String> sounds = const [],
+  }) => {
+    'store_product_id': id,
+    'type': 'one_time',
+    'kind': kind,
+    'name': {'en': name},
+    'reference_price_micros': priceMicros,
+    'reference_currency': 'EUR',
+    'items': [
+      for (final theme in themes) {'theme_id': theme, 'sticker_pack_id': null},
+      for (final pack in packs) {'theme_id': null, 'sticker_pack_id': pack},
+      for (final sound in sounds) {'sound_id': sound},
     ],
   };
   return {
@@ -73,6 +97,7 @@ Map<String, Object?> catalogRows({DateTime? fetchedAt}) {
         {'en': 'Neon Night', 'fr': 'Nuit néon'},
         category: 'neon',
         access: 'premium',
+        rewardEligible: true,
         downloads: 100,
         published: '2026-10-01T10:00:00Z',
         tags: ['glow'],
@@ -160,6 +185,19 @@ Map<String, Object?> catalogRows({DateTime? fetchedAt}) {
         'preview_path': null,
         'license': 'OFL-1.1',
       },
+    ],
+    'products': [
+      product('kz_remove_ads', 'remove_ads', 'No ads', 2990000),
+      product('kz_theme_neon_night', 'content', 'Neon Night', 990000, themes: ['t3']),
+      product(
+        'kz_pack_glow',
+        'content',
+        'Glow pack',
+        2490000,
+        themes: ['t3'],
+        packs: ['p2'],
+        sounds: ['s2'],
+      ),
     ],
     'sounds': [
       {

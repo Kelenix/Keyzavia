@@ -933,4 +933,133 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get studioUseThemeSound => 'Usa il suono del tema';
+
+  @override
+  String buyFor(String price) {
+    return 'Acquista · $price';
+  }
+
+  @override
+  String productPrice(String name, String price) {
+    return '$name · $price';
+  }
+
+  @override
+  String get notForSale => 'Non in vendita al momento.';
+
+  @override
+  String get simulatedPurchase => 'Acquisto simulato: nessun pagamento reale.';
+
+  @override
+  String get simulatePurchaseTitle => 'Simulare questo acquisto?';
+
+  @override
+  String get simulateAction => 'Simula';
+
+  @override
+  String get purchaseDone => 'Acquisto confermato, buon divertimento!';
+
+  @override
+  String get purchasePending =>
+      'Pagamento in sospeso: il contenuto si sblocca appena Google Play lo conferma.';
+
+  @override
+  String get purchaseFailed =>
+      'Impossibile confermare l’acquisto. Riprova o ripristina i tuoi acquisti in I miei acquisti.';
+
+  @override
+  String get bought => 'Acquistato';
+
+  @override
+  String get watchVideo => 'Guarda un video · gratis per 24 h';
+
+  @override
+  String videosLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ancora $count video oggi',
+      one: 'Ancora 1 video oggi',
+      zero: 'Nessun video rimasto oggi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unlockedUntil(String time) {
+    return 'Sbloccato fino alle $time';
+  }
+
+  @override
+  String get rewardWaiting => 'Video guardato. Il tema si sblocca tra un attimo.';
+
+  @override
+  String get rewardNotWatched => 'Guarda il video fino alla fine per sbloccare il tema.';
+
+  @override
+  String get rewardUnavailable => 'Nessun video disponibile al momento. Riprova più tardi.';
+
+  @override
+  String rewardEnded(String theme) {
+    return 'Le tue 24 ore con «$theme» sono finite: la tastiera torna al tuo ultimo tema gratuito.';
+  }
+
+  @override
+  String get purchasesTitle => 'I miei acquisti';
+
+  @override
+  String get purchasesSubtitle => 'Ripristina, rimuovi la pubblicità';
+
+  @override
+  String get purchasesEmpty => 'Nessun acquisto per ora.';
+
+  @override
+  String get restorePurchases => 'Ripristina i miei acquisti';
+
+  @override
+  String get restoreHint =>
+      'Nuovo telefono o reinstallazione: i tuoi acquisti Google Play tornano.';
+
+  @override
+  String restoredCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count acquisti ripristinati',
+      one: '1 acquisto ripristinato',
+      zero: 'Nessun acquisto da ripristinare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get removeAdsTitle => 'Rimuovi la pubblicità per sempre';
+
+  @override
+  String get removeAdsHint =>
+      'Un solo acquisto, niente più pubblicità nell’app. I temi premium restano a parte.';
+
+  @override
+  String get adsRemoved => 'Senza pubblicità: grazie per il tuo supporto!';
+
+  @override
+  String get rewardsActive => 'Sbloccati con un video';
+
+  @override
+  String get purchaseRefunded => 'Rimborsato';
+
+  @override
+  String get purchaseCancelled => 'Annullato';
+
+  @override
+  String get simulated => 'Simulato';
+
+  @override
+  String get adLabel => 'Pubblicità';
+
+  @override
+  String get adChoices => 'Scelte pubblicitarie';
+
+  @override
+  String get adChoicesSubtitle => 'Modifica il tuo consenso alla pubblicità';
 }

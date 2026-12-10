@@ -37,7 +37,7 @@ void main() {
   List<String> themeFolder() => folder('theme');
 
   /// A catalog theme saved in a temporary folder, with its sound and font.
-  Future<DownloadedContent> downloadedTheme() async {
+  Future<DownloadedContent> downloadedTheme({ContentAccess access = ContentAccess.free}) async {
     final source = await Directory.systemTemp.createTemp('downloaded');
     addTearDown(() => source.delete(recursive: true));
     final names = ['theme.json', 'background.png', 'sounds/bubble.wav', 'fonts/comfortaa.ttf'];
@@ -61,6 +61,7 @@ void main() {
       files: names,
       sizeBytes: 4,
       directory: source,
+      access: access,
     );
   }
 
@@ -110,6 +111,42 @@ void main() {
     // Back to the keyboard's default: nothing of the theme stays in the shared folder.
     await files.resetTheme();
     expect([...themeFolder(), ...folder('sounds'), ...folder('fonts')], isEmpty);
+  });
+
+  test('a theme needing a right keeps the free one it replaces, for the keyboard', () async {
+    final sakura = themes.firstWhere((t) => t.slug == 'sakura-breeze');
+    final sakuraFiles = ['background.png', 'theme.json', 'thumbnail.png'];
+    await files.applyStarter(sakura);
+    await files.writeRights('header.payload.signature');
+    expect(File('${root.path}/rights.jwt').readAsStringSync(), 'header.payload.signature');
+
+    await files.applyDownloaded(await downloadedTheme(access: ContentAccess.premium));
+    expect(themeFolder(), ['background.png', 'license.json', 'theme.json']);
+    expect(jsonDecode(File('${root.path}/theme/license.json').readAsStringSync()), {
+      'kind': 'theme',
+      'slug': 'kawaii-stars',
+      'access': 'premium',
+    });
+    expect(folder('fallback'), sakuraFiles);
+    expect(folder('sounds'), ['${sakura.sound}.wav', 'bubble.wav']..sort()); // Both still used.
+
+    // A second premium theme keeps the same free one.
+    await files.applyDownloaded(await downloadedTheme(access: ContentAccess.premium));
+    expect(folder('fallback'), sakuraFiles);
+
+    // The right has ended: the free theme comes back, and only its files stay.
+    expect(await files.restoreFallback(), isTrue);
+    expect(themeFolder(), sakuraFiles);
+    expect(folder('fallback'), isEmpty);
+    expect(folder('sounds'), ['${sakura.sound}.wav']);
+    expect(folder('fonts'), isEmpty);
+
+    // With no free theme before it, the keyboard's own default comes back.
+    await files.resetTheme();
+    await files.applyDownloaded(await downloadedTheme(access: ContentAccess.premium));
+    expect(folder('fallback'), isEmpty);
+    expect(await files.restoreFallback(), isFalse);
+    expect(themeFolder(), isEmpty);
   });
 
   test('a font or sound chosen on its own stays when the theme changes', () async {
