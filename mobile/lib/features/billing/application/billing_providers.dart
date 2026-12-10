@@ -6,6 +6,7 @@ import '../../../core/backend/backend.dart';
 import '../../../core/storage/preferences.dart';
 import '../../catalog/domain/catalog.dart';
 import '../../keyboard/application/keyboard_providers.dart';
+import '../../statistics/application/statistics.dart';
 import '../data/billing_api.dart';
 import '../data/billing_store.dart';
 import '../domain/rights.dart';
@@ -70,6 +71,7 @@ class PurchaseController extends Notifier<Set<String>> {
   }
 
   Future<PurchaseOutcome> buy(CatalogProduct product) async {
+    ref.read(statisticsProvider).record('purchase_started', {'product_id': product.storeId});
     final waiting = _waiting[product.storeId] = Completer();
     state = {...state, product.storeId};
     try {

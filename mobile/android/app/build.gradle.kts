@@ -91,4 +91,6 @@ flutter {
 
 dependencies {
     implementation(project(":keyboard"))
+    // Background check of the news (ADR-056).
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
 }

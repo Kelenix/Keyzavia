@@ -39,6 +39,7 @@ puis `seed-assets` envoie les fichiers de démo (16 Mo) dans le stockage.
 | Back-office | http://localhost:3001 |
 | API (Kong : auth, REST, stockage, fonctions) | http://localhost:8000 (émulateur : http://10.0.2.2:8000) |
 | E-mails de test (Mailpit) | http://localhost:8025 |
+| Pages publiques (confidentialité, suppression de compte) | http://localhost:3002 (émulateur : http://10.0.2.2:3002) |
 | PostgreSQL | localhost:5433 |
 | Studio Supabase (optionnel) | `docker compose --profile tools up -d`, puis http://localhost:3010 |
 
@@ -53,6 +54,7 @@ simulés (`is_demo`, `environment = mock`) : aucun paiement réel n'est possible
 | `npm run logs [service]` | Suivre les journaux |
 | `npm run test:db` | Tests de la base (pgTAP : RLS, contraintes, démo, achats) |
 | `npm run test:functions` | Tests des briques des fonctions serveur (signatures, droits, Google Play, AdMob) |
+| `npm run test:accounts` | Compte facultatif de bout en bout, pile démarrée : ajout d'un e-mail par code (lu dans Mailpit), reconnexion, synchronisation, statistiques consenties, suppression depuis la page web |
 | `npm run test:subscriptions` | Cycle de vie de Keyzavia Plus de bout en bout, pile démarrée : achat, renouvellement, résiliation, expiration, paiement en attente ou refusé, grâce, suspension, remboursement, révocation, restauration, notifications |
 | `npm run reset` | Remettre les données de démonstration à leur état initial |
 | `npm run backup` | Sauvegarder base et fichiers dans `infrastructure/backups/<date>/` |
@@ -126,7 +128,8 @@ cd android
 ```
 
 Côté serveur (à la racine) : `npm run test:functions` puis, la pile Docker démarrée,
-`npm run test:db` et `npm run test:subscriptions`.
+`npm run test:db`, `npm run test:subscriptions` et `npm run test:accounts`. Revue de sécurité :
+[`docs/security-review.md`](docs/security-review.md).
 
 ## Régénérer le brand kit et les contenus de démo
 

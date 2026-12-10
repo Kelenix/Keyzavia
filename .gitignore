@@ -49,3 +49,6 @@ mobile/env/*.json
 
 # Téléchargements des générateurs (dictionnaires AOSP)
 infrastructure/scripts/.cache/
+
+# TypeScript incremental build state
+*.tsbuildinfo

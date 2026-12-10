@@ -4,12 +4,12 @@ import type { Category, Font, I18n, Product, Sound } from '../lib/types';
 
 // Publication (§15.3, §15.4) ----------------------------------------------------------------------
 
-export type Publishable = 'themes' | 'fonts' | 'sticker_packs';
+export type Publishable = 'themes' | 'fonts' | 'sticker_packs' | 'notifications';
 export type StatusAction = 'publish' | 'schedule' | 'cancel' | 'archive' | 'restore';
 
 /**
  * Status changes. Publishing now dates the content (it appears among the new ones); a restored
- * content keeps its first date. Only themes are scheduled: pg_cron publishes them on time.
+ * content keeps its first date. Themes and notifications can be scheduled: pg_cron publishes them on time.
  */
 export async function changeStatus(table: Publishable, id: string, action: StatusAction, at?: Date): Promise<void> {
   const patch = {

@@ -1191,4 +1191,125 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get simInvalid => 'Impossible dans l\'état actuel de l\'abonnement.';
+
+  @override
+  String get accountTitle => 'Compte';
+
+  @override
+  String get accountSubtitle => 'Facultatif : garde tes favoris et réglages';
+
+  @override
+  String get accountIntro =>
+      'Aucun compte n\'est nécessaire pour utiliser Keyzavia. Avec un compte, tes thèmes favoris et tes réglages du clavier sont enregistrés, et tu les retrouves sur un nouveau téléphone.';
+
+  @override
+  String get accountEmail => 'Adresse e-mail';
+
+  @override
+  String get accountSendCode => 'Recevoir un code';
+
+  @override
+  String accountCodeSent(String email) {
+    return 'Nous avons envoyé un code à 6 chiffres à $email. Il est valable 10 minutes.';
+  }
+
+  @override
+  String get accountExisting =>
+      'Cette adresse a déjà un compte Keyzavia : le code t\'y connecte, et tes favoris y sont ajoutés.';
+
+  @override
+  String get accountCode => 'Code';
+
+  @override
+  String get accountConfirm => 'Valider';
+
+  @override
+  String get accountResend => 'Renvoyer un code';
+
+  @override
+  String get accountOtherEmail => 'Changer d\'adresse';
+
+  @override
+  String get accountInvalidEmail => 'Cette adresse e-mail n\'est pas valide.';
+
+  @override
+  String get accountTooSoon => 'Attends une minute avant de demander un nouveau code.';
+
+  @override
+  String get accountWrongCode => 'Ce code est faux ou a expiré.';
+
+  @override
+  String get accountReady => 'C\'est fait : ton compte est prêt.';
+
+  @override
+  String accountSignedIn(String email) {
+    return 'Compte connecté : $email';
+  }
+
+  @override
+  String get accountSignedInBody =>
+      'Tes thèmes favoris et tes réglages du clavier sont enregistrés avec ton compte.';
+
+  @override
+  String get accountSignOut => 'Se déconnecter';
+
+  @override
+  String get accountSignOutBody =>
+      'Tes thèmes favoris restent avec ton compte et quittent ce téléphone. Tes réglages du clavier restent sur ce téléphone.';
+
+  @override
+  String get accountSignedOut => 'Déconnexion effectuée.';
+
+  @override
+  String get accountDelete => 'Supprimer mon compte';
+
+  @override
+  String get accountDeleteData => 'Supprimer mes données';
+
+  @override
+  String get accountDeleteSubtitle =>
+      'Favoris, réglages, consentements et statistiques gardés par Keyzavia';
+
+  @override
+  String get accountDeleteTitle => 'Tout supprimer ?';
+
+  @override
+  String get accountDeleteBody =>
+      'Tes favoris, réglages, consentements et statistiques sont effacés du serveur de Keyzavia. C\'est définitif. Tes achats restent liés à ton compte Google Play. Un abonnement Keyzavia Plus n\'est pas résilié : résilie-le dans Google Play.';
+
+  @override
+  String get accountDeleteAction => 'Supprimer';
+
+  @override
+  String get accountDeleted => 'Tes données ont été supprimées.';
+
+  @override
+  String get privacyPolicy => 'Politique de confidentialité';
+
+  @override
+  String get privacyPolicySubtitle => 'Ce que Keyzavia collecte, pourquoi, et tes droits';
+
+  @override
+  String get privacyPolicyFailed => 'Aucun navigateur n\'a pu ouvrir la page.';
+
+  @override
+  String get inboxTitle => 'Nouveautés';
+
+  @override
+  String get inboxEmpty => 'Rien de neuf pour l\'instant.';
+
+  @override
+  String get inboxAlerts => 'Me prévenir des nouveautés';
+
+  @override
+  String inboxAlertsBody(int hours) {
+    return 'Une notification quand Keyzavia publie une nouveauté, vérifiée environ toutes les $hours heures.';
+  }
+
+  @override
+  String get inboxAlertsDenied =>
+      'Les notifications de Keyzavia sont désactivées dans les réglages d\'Android.';
+
+  @override
+  String get inboxOpenSettings => 'Réglages';
 }

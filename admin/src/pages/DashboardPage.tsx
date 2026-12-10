@@ -6,6 +6,12 @@ import { useDashboard } from '../api/operations';
 import { Loading, PageHeader } from '../components/common';
 import { formatNumber, formatPercent, fr } from '../lib/format';
 
+const RETENTION = [
+  ['d1', 1],
+  ['d7', 7],
+  ['d30', 30],
+] as const;
+
 const PERIODS = [
   { value: '7', label: '7 jours' },
   { value: '30', label: '30 jours' },
@@ -34,6 +40,9 @@ export function DashboardPage() {
   const dashboard = useDashboard(Number(days));
   const d = dashboard.data;
   const period = PERIODS.find((p) => p.value === days)!.label;
+  const consented = d
+    ? `, par les ${formatNumber(d.statisticsInstallations)} appareils d’adultes ayant accepté les statistiques`
+    : '';
 
   return (
     <>
@@ -46,13 +55,15 @@ export function DashboardPage() {
         <Loading />
       ) : (
         <>
-          <SimpleGrid cols={{ base: 2, sm: 3, lg: 5 }} mb="lg">
+          <SimpleGrid cols={{ base: 2, sm: 3, lg: 6 }} mb="lg">
             <Kpi label="Installations" value={formatNumber(d.installations)} help={`Appareils vus pour la première fois sur ${period}.`} />
             <Kpi label="Actifs aujourd’hui" value={formatNumber(d.activeToday)} help="Utilisateurs vus ces dernières 24 heures." />
             <Kpi label="Actifs sur 30 jours" value={formatNumber(d.activeMonth)} help="Utilisateurs vus ces 30 derniers jours." />
             <Kpi label="Claviers activés" value={formatNumber(d.keyboardsEnabled)} help={`Appareils où le clavier a été activé sur ${period}.`} />
             <Kpi label="Thèmes en ligne" value={formatNumber(d.liveThemes)} help="Thèmes publiés visibles dans le catalogue." />
+            <Kpi label="Thèmes consultés" value={formatNumber(d.themesViewed)} help={`Pages de thème ouvertes sur ${period}${consented}.`} />
             <Kpi label="Téléchargements" value={formatNumber(d.downloads)} help={`Thèmes téléchargés sur ${period}.`} />
+            <Kpi label="Thèmes appliqués" value={formatNumber(d.themesApplied)} help={`Thèmes appliqués au clavier sur ${period}${consented}.`} />
             <Kpi label="Achats" value={formatNumber(d.purchases)} help={`Achats confirmés par Google Play sur ${period}.`} />
             <Kpi label="Abonnements actifs" value={formatNumber(d.activeSubscriptions)} help="Abonnements Keyzavia Plus en cours (y compris en délai de grâce ou résiliés non échus)." />
             <Kpi label="Acheteurs" value={formatNumber(d.buyers)} help={`Utilisateurs ayant acheté ou souscrit sur ${period}.`} />
@@ -60,6 +71,29 @@ export function DashboardPage() {
               label="Conversion"
               value={formatPercent(d.conversionRate)}
               help={`Acheteurs ÷ utilisateurs actifs sur ${period} (${formatNumber(d.activeInPeriod)} actifs).`}
+            />
+          </SimpleGrid>
+          <Title order={3} size="h5" mb="sm">
+            Adoption et fidélité
+          </Title>
+          <SimpleGrid cols={{ base: 2, sm: 3, lg: 5 }} mb="lg">
+            <Kpi
+              label="Taux d’activation"
+              value={formatPercent(d.activationRate)}
+              help={`Installations de la période dont le clavier a été activé ÷ installations (${period}).`}
+            />
+            {RETENTION.map(([key, n]) => (
+              <Kpi
+                key={key}
+                label={`Rétention J${n}`}
+                value={formatPercent(d.retention[key].rate)}
+                help={`Parmi les ${formatNumber(d.retention[key].cohort)} appareils installés sur ${period}, il y a au moins ${n} jour${n > 1 ? 's' : ''}, part revus au moins ${n} jour${n > 1 ? 's' : ''} après leur premier jour.`}
+              />
+            ))}
+            <Kpi
+              label="Désabonnement"
+              value={formatPercent(d.churnRate)}
+              help={`Abonnements terminés (expirés ou révoqués) sur ${period} ÷ abonnements ayant donné accès pendant la période.`}
             />
           </SimpleGrid>
           <Grid gap="lg">

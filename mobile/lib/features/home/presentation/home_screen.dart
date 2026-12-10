@@ -11,6 +11,7 @@ import '../../catalog/application/catalog_providers.dart';
 import '../../catalog/domain/catalog.dart';
 import '../../catalog/presentation/catalog_widgets.dart';
 import '../../content/presentation/content_links.dart';
+import '../../inbox/application/inbox_providers.dart';
 import '../../keyboard/application/keyboard_providers.dart';
 
 /// Home (INTAKE §11): search, emojis, stickers, fonts and sounds, collections, popular
@@ -35,6 +36,15 @@ class HomeScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const KzWordmark(),
         actions: [
+          IconButton(
+            tooltip: l10n.inboxTitle,
+            onPressed: () => context.push(Routes.inbox),
+            icon: Badge(
+              isLabelVisible: ref.watch(inboxUnreadProvider),
+              smallSize: 8,
+              child: const Icon(Icons.notifications_none_rounded),
+            ),
+          ),
           IconButton(
             tooltip: l10n.plusTitle,
             onPressed: () => context.push(Routes.premium),

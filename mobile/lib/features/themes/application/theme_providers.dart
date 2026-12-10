@@ -9,6 +9,7 @@ import '../../catalog/domain/catalog.dart';
 import '../../content/application/content_providers.dart';
 import '../../content/domain/downloaded_content.dart';
 import '../../keyboard/application/keyboard_providers.dart';
+import '../../statistics/application/statistics.dart';
 import '../domain/starter_theme.dart';
 
 final starterThemesProvider = FutureProvider<List<StarterTheme>>(
@@ -47,6 +48,7 @@ class AppliedThemeNotifier extends Notifier<String?> {
     }
     await ref.read(keyboardFilesProvider).applyDownloaded(theme);
     await _remember(theme.slug, free: theme.access == ContentAccess.free);
+    _record(theme.id);
   }
 
   /// Back to the free theme used before the one whose right has ended; returns its slug (null:
@@ -107,9 +109,18 @@ class AppliedThemeNotifier extends Notifier<String?> {
     final bundled = (await ref.read(
       starterThemesProvider.future,
     )).where((t) => t.slug == theme.slug).firstOrNull;
-    if (downloaded == null && bundled != null) return apply(bundled);
+    if (downloaded == null && bundled != null) {
+      await apply(bundled);
+      return _record(theme.id);
+    }
     if (await downloads.download(theme) case final fresh?) await applyDownloaded(fresh);
   }
+
+  /// A catalog theme applied by the user: its popularity, if they agreed to statistics (ADR-053).
+  void _record(String themeId) => ref.read(statisticsProvider).record('theme_applied', {
+    'theme_id': themeId,
+    'source': 'catalog',
+  });
 
   /// Frees the space of a downloaded theme; the keyboard goes back to its default if it was in use.
   Future<void> delete(DownloadedContent theme) async {

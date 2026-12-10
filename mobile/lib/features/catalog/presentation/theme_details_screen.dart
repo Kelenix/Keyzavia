@@ -10,6 +10,7 @@ import '../../ads/application/ads_providers.dart';
 import '../../billing/application/billing_providers.dart';
 import '../../billing/presentation/unlock_options.dart';
 import '../../content/presentation/content_widgets.dart';
+import '../../statistics/application/statistics.dart';
 import '../../themes/application/theme_providers.dart';
 import '../../themes/presentation/theme_tile.dart';
 import '../application/catalog_providers.dart';
@@ -18,16 +19,28 @@ import 'catalog_widgets.dart';
 
 /// A theme's page (INTAKE §8.2, §11): preview, description, keywords, details, favorite, and
 /// the button that downloads and applies it at once.
-class ThemeDetailsScreen extends ConsumerWidget {
+class ThemeDetailsScreen extends ConsumerStatefulWidget {
   const ThemeDetailsScreen({super.key, required this.slug});
 
   final String slug;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ThemeDetailsScreen> createState() => _ThemeDetailsScreenState();
+}
+
+class _ThemeDetailsScreenState extends ConsumerState<ThemeDetailsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    final theme = ref.read(catalogProvider).value?.catalog.theme(widget.slug);
+    if (theme != null) ref.read(statisticsProvider).record('theme_viewed', {'theme_id': theme.id});
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final catalog = ref.watch(catalogProvider);
-    final theme = catalog.value?.catalog.theme(slug);
+    final theme = catalog.value?.catalog.theme(widget.slug);
     if (theme == null) {
       return Scaffold(
         appBar: AppBar(),

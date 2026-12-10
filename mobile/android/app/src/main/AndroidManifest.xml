@@ -2,6 +2,8 @@
     <!-- The app downloads the catalog (INTAKE §8). The keyboard runs in its own process and never
          uses the network (H15, checked by PrivacyTest). -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- News of the inbox (ADR-056): asked only when the user turns them on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 
     <!-- No backup to Google Drive: the Studio's photos stay on the phone (INTAKE §9, ADR-038). -->
     <application

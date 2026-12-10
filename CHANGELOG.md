@@ -5,6 +5,23 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 ## [Non publié]
 
 ### Ajouté
+- Compte facultatif (Profil › Compte) : ajout d'un e-mail par code à 6 chiffres, sans mot de
+  passe ; la session anonyme garde ses achats, droits et favoris. Connexion à un compte existant
+  sur un autre téléphone, favoris réunis et réglages du clavier repris ; déconnexion.
+- Synchronisation des thèmes favoris, des réglages du clavier, de la tranche d'âge et du
+  consentement aux statistiques, y compris après une coupure réseau.
+- Suppression du compte ou des données depuis l'application et depuis la page web
+  `delete-account.html` (code par e-mail), purge des utilisateurs anonymes inactifs depuis
+  13 mois.
+- Statistiques : compteurs d'activité de chaque installation et événements consentis (thème
+  consulté, appliqué, écran Plus, achat commencé), réservés aux adultes qui ont dit oui ; tableau
+  de bord enrichi (activation, rétention J1/J7/J30, thèmes consultés et appliqués, désabonnement).
+- Nouveautés : boîte de réception avec pastille sur la cloche de l'Accueil, alertes Android
+  facultatives vérifiées toutes les 12 heures, page Notifications du back-office pour les rédiger
+  et les programmer.
+- Pages publiques en trois langues (service `web`) : politique de confidentialité, suppression de
+  compte, modèle des e-mails de code ; lien vers la politique dans Profil › Confidentialité.
+- Revue de sécurité des exigences §25 (`docs/security-review.md`).
 - Keyzavia Plus, abonnement mensuel à 2,99 USD : écran dédié (avantages, prix, souscription, état
   de l'abonnement, « Gérer mon abonnement » dans Google Play, restauration), accessible depuis
   l'Accueil, le Profil, Mes achats, chaque contenu premium verrouillé et les limites du Studio.

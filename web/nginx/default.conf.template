@@ -1,0 +1,25 @@
+# ${SUPABASE_URL} and ${SUPABASE_ANON_KEY} are filled in at start-up (nginx image templates).
+# The anon key is public: what it may do is decided by the server rules (RLS, functions).
+
+server {
+  listen 8080;
+  server_name _;
+  root /usr/share/nginx/html;
+  server_tokens off;
+
+  # The deletion page holds a session for a moment: no other origin may run code in it or frame it.
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self'; connect-src ${SUPABASE_URL}; img-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
+  add_header X-Content-Type-Options nosniff always;
+  add_header Referrer-Policy no-referrer always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+  add_header Cache-Control no-cache always;
+
+  location = /config.js {
+    default_type text/javascript;
+    return 200 'window.__KEYZAVIA__={supabaseUrl:"${SUPABASE_URL}",anonKey:"${SUPABASE_ANON_KEY}"};';
+  }
+
+  location / {
+    try_files $uri $uri/ =404;
+  }
+}

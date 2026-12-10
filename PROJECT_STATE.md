@@ -5,16 +5,16 @@
 
 ## Snapshot
 
-- **Où on en est** : **étape 10 sur 13 terminée** (Abonnement Keyzavia Plus), fusionnée dans
-  `main`. Prochaine : **étape 11 sur 13** (Sécurité, statistiques, compte, notifications), à
-  lancer avec « Oui, étape 11 ».
-- **Avancement global** : 10 étapes livrées sur 13 (environ 77 %).
+- **Où on en est** : **étape 11 sur 13 terminée** (Sécurité, statistiques, compte,
+  notifications), fusionnée dans `main`. Prochaine : **étape 12 sur 13** (Tests et
+  optimisation), à lancer avec « Oui, étape 12 ».
+- **Avancement global** : 11 étapes livrées sur 13 (environ 85 %).
 - **Phase courante** : 4 — Implémentation (mode AUTONOME)
 - **Dernière mise à jour** : 2026-12-10
-- **Santé** : 🟢 tous les tests verts à la fin de l'étape 10
-- **Prochaine action** : construire l'étape 11 ; la question Q5 (responsable de traitement,
-  e-mail de contact, domaine) y sera nécessaire pour les textes légaux. Démarrer le serveur local avec `npm run up` ;
-  l'émulateur avec `-gpu swiftshader_indirect` (le mode `auto` donne des écrans blancs).
+- **Santé** : 🟢 tous les tests verts à la fin de l'étape 11
+- **Prochaine action** : construire l'étape 12 (campagne complète de tests §25, performance).
+  Démarrer le serveur local avec `npm run up` ; l'émulateur avec `-gpu swiftshader_indirect`
+  (le mode `auto` donne des écrans blancs).
 
 ## Avancement par phase
 
@@ -25,13 +25,13 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 | Phase | État | Où on en est |
 |-------|------|--------------|
 | 0 — Cadrage & intake        | ✅ fait | Plan validé le 2026-12-09 (AUTONOME) |
-| 1 — Définition produit      | 🔄 10/13 | Besoins reformulés au début de chaque étape ; étapes 1 à 10 faites |
+| 1 — Définition produit      | 🔄 11/13 | Besoins reformulés au début de chaque étape ; étapes 1 à 11 faites |
 | 2 — Planification           | ✅ fait | 13 étapes planifiées (`docs/plan-de-realisation.md`), ordre tenu |
-| 3 — Architecture & design   | 🔄 10/13 | Architecture d'ensemble faite ; 50 décisions (ADR) prises au fil des étapes |
-| 4 — Implémentation          | 🔄 10/13 | Étapes 1 à 10 livrées ; étape 11 à lancer |
-| 5 — Qualité & performance   | 🔄 10/13 | Tests à chaque étape (Flutter, clavier, base, back-office) ; campagne complète à l'étape 12 |
+| 3 — Architecture & design   | 🔄 11/13 | Architecture d'ensemble faite ; 56 décisions (ADR) prises au fil des étapes |
+| 4 — Implémentation          | 🔄 11/13 | Étapes 1 à 11 livrées ; étape 12 à lancer |
+| 5 — Qualité & performance   | 🔄 11/13 | Tests à chaque étape ; revue de sécurité §25 faite (`docs/security-review.md`) ; campagne complète à l'étape 12 |
 | 6 — Publication (stores)    | ⬜ à faire | Étape 13 (préparation Google Play) |
-| 7 — Documentation           | 🔄 10/13 | Tenue à jour à chaque étape ; finalisée à l'étape 13 |
+| 7 — Documentation           | 🔄 11/13 | Tenue à jour à chaque étape ; finalisée à l'étape 13 |
 | 8 — Maintenance             | ⬜ à faire | Après la publication |
 
 > États : ⬜ à faire · 🔄 en cours · ✅ fait · ⏸️ en attente (raison)
@@ -51,7 +51,7 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 | Inc-8 | Back-office | §15 | L | ✅ |
 | Inc-9 | Publicités et achats | §12.2, §13, §14 | XL | ✅ |
 | Inc-10 | Abonnement Keyzavia Plus | §12.3 | L | ✅ |
-| Inc-11 | Sécurité, statistiques, compte, notifications | §5, §19, §23 | L | ⬜ |
+| Inc-11 | Sécurité, statistiques, compte, notifications | §5, §19, §23 | L | ✅ |
 | Inc-12 | Tests et optimisation | §24, §25 | L | ⬜ |
 | Inc-13 | Préparation Google Play | §19, §29 | M | ⬜ |
 
@@ -62,7 +62,7 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 - [x] Q2 — Visuels générés par code (ADR-014)
 - [x] Q3 — Public 13+ avec tranche d'âge à l'onboarding (ADR-015)
 - [ ] Q4 — Hébergement de production (à trancher avant l'Inc-13)
-- [ ] Q5 — Responsable de traitement, e-mail de contact, domaine (avant l'Inc-11)
+- [x] Q5 — Kelenix, e-mail provisoire, sous-domaine `keyzavia.kelenix.com` (ADR-051)
 
 ## Blocages
 
@@ -76,6 +76,8 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 - voir `docs/manual-tasks.md`
 
 ## Journal de session (résumé court, le plus récent en haut)
+
+- 2026-12-10 — Inc-11 livré sur `feat/inc-11-account` puis fusionné dans `main`. Compte facultatif par code e-mail (lien de la session anonyme, reconnexion avec fusion des favoris, déconnexion), synchronisation des favoris, réglages du clavier, âge et consentement ; suppression depuis l'app et depuis la page web (fonction `account-delete`), purge des anonymes inactifs. Statistiques : `record_activity` et `record_events` (liste blanche, consentement, âge, quotas), tableau de bord enrichi. Notifications : boîte de réception et pastille, alertes Android (WorkManager, `POST_NOTIFICATIONS`), page Notifications du back-office. Service `web` (http://localhost:3002) : politique de confidentialité FR/EN/IT, suppression de compte, modèle d'e-mail. ADR-051 à ADR-056, revue de sécurité §25. Rejoué sur l'émulateur, avec 2 corrections : le client d'authentification passe en flux implicite (PKCE bloquait la demande de code) ; l'app redéclare son installation quand l'utilisateur change. Vérifié : 110 tests Flutter, 87 tests du clavier, 147 pgTAP, 12 fonctions, 10 abonnements et 8 comptes de bout en bout, back-office 19 + 7 navigateur. Tâches manuelles 10, 11 et 15 (pages publiques) à faire avant la publication.
 
 - 2026-12-10 — Inc-10 livré sur `feat/inc-10-plus` puis fusionné dans `main` : abonnement mensuel Keyzavia Plus (`kz_plus`, 2,99 USD). Serveur : `purchase-verify` vérifie et acquitte l'abonnement auprès de Google Play (API subscriptionsv2 ; paiement en attente gardé sans droit, abonnement terminé refusé) ; nouvelle fonction `play-notifications` pour les notifications en temps réel (RTDN via Pub/Sub, protégées par un secret), qui relit toujours l'état chez Google Play et traite aussi remboursements et révocations ; droit `plus` tenu à jour à chaque événement, jeton de droits valable hors ligne jusqu'au prochain renouvellement d'un abonnement actif ; migration `subscriptions`. Application : écran Keyzavia Plus (avantages, prix, souscription, état, « Gérer mon abonnement » dans Google Play, restauration), atteint depuis l'Accueil, le Profil, Mes achats, les contenus premium verrouillés et les limites du Studio ; Plus lève les limites du Studio ; à la fin de Plus, retour au dernier thème gratuit et retrait de la police ou du son premium, avec un message. Clavier : pack de stickers premium proposé seulement avec le droit. Développement : `mock-play` simule tout le cycle de vie, panneau de simulation sur l'écran Plus. Décisions ADR-048 à ADR-050. Vérifié : `flutter analyze` sans remarque, 93 tests Flutter (5 nouveaux), 87 tests du clavier (1 nouveau), 117 tests pgTAP (20 nouveaux), 12 tests des fonctions (4 nouveaux), 10 scénarios de bout en bout contre la pile locale (`npm run test:subscriptions`, ajouté à la CI : achat, renouvellement, résiliation puis réactivation, expiration, paiement en attente payé ou abandonné, paiement refusé puis grâce, suspension et rétablissement, remboursement, révocation, achat à l'unité remboursé, restauration sur un autre téléphone, notifications fausses ou répétées ignorées). Sur l'émulateur : souscription simulée → Plus actif, renouvelé le 9 janvier 2027 → thème premium Halloween Party téléchargé sans achat et affiché par le vrai clavier → paiement refusé (grâce jusqu'au 13 décembre) → rétabli → résilié (actif jusqu'au 9 janvier) → expiré : message « Halloween Party n'est plus inclus », clavier revenu à Fluid Waves, offre de nouveau proposée. Défauts trouvés et corrigés : deux vérifications de fin de droit concurrentes (le message de la police remplaçait celui du thème), « Gérer mon abonnement » proposé après la fin de l'abonnement, libellé « Accepted » coupé en deux dans le panneau de simulation. Reste : abonnement réel et vraies notifications avec la Play Console (tâches manuelles 5 et 14) ; sur l'émulateur, paiement en attente, suspension, remboursement et révocation n'ont été rejoués que par les tests de bout en bout.
 

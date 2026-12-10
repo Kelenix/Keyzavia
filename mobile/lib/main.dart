@@ -10,6 +10,7 @@ void main() => bootstrap(
     environment: AppEnvironment.dev,
     serverUrl: String.fromEnvironment('SUPABASE_URL'),
     serverKey: String.fromEnvironment('SUPABASE_ANON_KEY'),
+    webUrl: String.fromEnvironment('WEB_URL'),
     adUnits: AdUnits.googleTest,
   ),
   overrides: devSimulations,

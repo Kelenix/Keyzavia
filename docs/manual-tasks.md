@@ -107,8 +107,9 @@
 ## Tâche 7 : Créer le client OAuth Google (connexion Google facultative)
 - **Pourquoi** : permettre « Se connecter avec Google » pour le compte facultatif.
 - **Quand** : Inc-11 (sans lui, la connexion par code e-mail fonctionne seule).
-- **Étapes** : fournies à l'Inc-11 (écran de consentement OAuth, client Android avec l'empreinte
-  SHA-1 de signature, client Web pour Supabase).
+- **Étapes** : écran de consentement OAuth, client Android avec l'empreinte SHA-1 de signature,
+  client Web pour Supabase. Depuis l'Inc-11, le compte par code e-mail fonctionne seul ; le
+  bouton Google s'ajoutera quand ce client existera (ADR-052).
 - **Coût** : gratuit.
 - **Vérification** : connexion Google réussie dans l'app de développement.
 
@@ -132,18 +133,20 @@
 - **Pourquoi** : codes de connexion et récupération du mot de passe administrateur en production.
 - **Quand** : Inc-13.
 - **Étapes** : créer un compte chez un fournisseur SMTP (offres gratuites disponibles), vérifier
-  ton domaine d'envoi, me transmettre les paramètres via le fichier `.env` de production.
+  ton domaine d'envoi, me transmettre les paramètres via le fichier `.env` de production. Le
+  modèle des e-mails de code (`web/public/email/code.html`) et leurs objets en trois langues
+  (`docker-compose.yml`, service `auth`) sont à reprendre tels quels en production (ADR-052).
 - **Coût** : gratuit jusqu'à plusieurs centaines d'e-mails par jour selon le fournisseur.
 - **Vérification** : un code de connexion arrive dans une vraie boîte mail.
 
 ## Tâche 11 : Fournir les informations légales (Q5)
 - **Pourquoi** : politique de confidentialité, RGPD, fiche Google Play, contact de l'écran Aide
   de l'application.
-- **Quand** : avant l'Inc-11.
-- **Étapes** :
-  1. Me donner le nom (personne ou société) du responsable de traitement et son pays.
-  2. Me donner un e-mail de contact public (assistance et confidentialité).
-  3. Me dire si tu possèdes un nom de domaine (sinon, page hébergée gratuitement sur GitHub Pages).
+- **Quand** : avant l'Inc-11 — **réponses données** : Kelenix, sous-domaine de kelenix.com,
+  e-mail provisoire (ADR-051).
+- **Reste à faire** : remplacer l'adresse provisoire `privacy@kelenix.invalid` par une vraie
+  adresse de contact dans `web/public/privacy.html`, `web/public/delete-account.html` et l'écran
+  Aide de l'application, avant la publication.
 - **Coût** : aucun (un domaine coûte environ 10-15 €/an si tu en veux un).
 - **Vérification** : les pages de confidentialité et de suppression de compte sont accessibles
   publiquement.
@@ -218,3 +221,21 @@
   (compte testeur de licence) passe par `purchase-verify` et apparaît dans « Mes achats ».
   En développement, les achats sont simulés sans Play Console (ADR-043) ; l'écran Keyzavia Plus
   y ajoute un panneau qui rejoue chaque événement de l'abonnement (ADR-049).
+
+## Tâche 15 : Mettre en ligne les pages publiques (keyzavia.kelenix.com)
+- **Pourquoi** : Google Play exige une politique de confidentialité et une page de suppression de
+  compte accessibles publiquement ; l'application ouvre la politique depuis Profil ›
+  Confidentialité (ADR-051, ADR-054).
+- **Quand** : avant la publication (Inc-13), une fois l'hébergement choisi (tâche 9).
+- **Étapes** :
+  1. Créer l'entrée DNS du sous-domaine `keyzavia.kelenix.com` vers l'hébergement choisi.
+  2. Y servir le dossier `web/` (image Docker `web` du dépôt, ou ses fichiers derrière un
+     serveur HTTPS) avec `SUPABASE_URL` et `SUPABASE_ANON_KEY` de production.
+  3. Vérifier que l'hébergement des données est bien dans l'Union européenne, comme la politique
+     l'annonce.
+  4. Renseigner dans la Play Console : Règles › Confidentialité `https://keyzavia.kelenix.com/privacy.html`
+     et Sécurité des données › Suppression de compte
+     `https://keyzavia.kelenix.com/delete-account.html`.
+- **Coût** : aucun avec l'hébergement déjà prévu.
+- **Vérification** : les deux adresses s'ouvrent en HTTPS ; un code de suppression arrive par
+  e-mail pour un compte de test.

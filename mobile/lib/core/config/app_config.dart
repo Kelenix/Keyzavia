@@ -11,6 +11,7 @@ class AppConfig {
     required this.environment,
     this.serverUrl = '',
     this.serverKey = '',
+    this.webUrl = '',
     this.adUnits,
   });
 
@@ -20,6 +21,9 @@ class AppConfig {
   /// The public key is meant to ship in apps: every access is checked by the server (RLS).
   final String serverUrl;
   final String serverKey;
+
+  /// The Keyzavia website: privacy policy and account deletion page (ADR-051).
+  final String webUrl;
 
   /// AdMob ad units: Google's test units in `dev` (§13), ours in production; null shows no ads.
   final AdUnits? adUnits;

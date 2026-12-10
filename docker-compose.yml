@@ -64,6 +64,12 @@ services:
       GOTRUE_SMTP_PORT: 1025
       GOTRUE_SMTP_ADMIN_EMAIL: no-reply@keyzavia.test
       GOTRUE_SMTP_SENDER_NAME: Keyzavia
+      # Sign-in and e-mail change carry a 6-digit code typed in the app (ADR-052), in the language
+      # the app gave; the template is served by the web service.
+      GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: http://web:8080/email/code.html
+      GOTRUE_MAILER_TEMPLATES_EMAIL_CHANGE: http://web:8080/email/code.html
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: '{{ if eq .Data.locale "fr" }}Ton code Keyzavia : {{ .Token }}{{ else if eq .Data.locale "it" }}Il tuo codice Keyzavia: {{ .Token }}{{ else }}Your Keyzavia code: {{ .Token }}{{ end }}'
+      GOTRUE_MAILER_SUBJECTS_EMAIL_CHANGE: '{{ if eq .Data.locale "fr" }}Ton code Keyzavia : {{ .Token }}{{ else if eq .Data.locale "it" }}Il tuo codice Keyzavia: {{ .Token }}{{ else }}Your Keyzavia code: {{ .Token }}{{ end }}'
       # Administrators must confirm with a TOTP code (aal2) before writing (§15.1).
       GOTRUE_MFA_TOTP_ENROLL_ENABLED: 'true'
       GOTRUE_MFA_TOTP_VERIFY_ENABLED: 'true'
@@ -226,6 +232,23 @@ services:
       SUPABASE_ANON_KEY: ${ANON_KEY}
     ports:
       - 127.0.0.1:${ADMIN_PORT:-3001}:8080
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://127.0.0.1:8080/
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Public pages (INTAKE §19): privacy policy, account deletion, sign-in code e-mail template.
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    restart: unless-stopped
+    environment:
+      SUPABASE_URL: ${PUBLIC_URL:-http://localhost:8000}
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+    ports:
+      - 127.0.0.1:${WEB_PORT:-3002}:8080
     healthcheck:
       test: wget --no-verbose --tries=1 --spider http://127.0.0.1:8080/
       interval: 10s

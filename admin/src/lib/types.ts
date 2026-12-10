@@ -11,6 +11,21 @@ export interface I18n {
 
 export type Status = 'draft' | 'scheduled' | 'published' | 'archived';
 export type Access = 'free' | 'premium' | 'purchase';
+export type Audience = 'all' | 'free' | 'plus';
+
+/** A news item of the app's inbox (§11, ADR-056). */
+export interface AppNotification {
+  id: string;
+  slug: string;
+  title: I18n;
+  body: I18n;
+  /** A route of the app, such as /theme/aurora; never an external address. */
+  link: string | null;
+  audience: Audience;
+  status: Status;
+  published_at: string | null;
+  ends_at: string | null;
+}
 
 export interface Category {
   id: string;
