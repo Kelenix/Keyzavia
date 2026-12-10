@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 
 const STORAGE = process.env.STORAGE_URL ?? 'http://storage:5000';
 const KEY = process.env.SERVICE_ROLE_KEY;
-const ASSETS = '/assets';
+const ASSETS = process.env.ASSETS_DIR ?? '/assets';
 const MARKER = 'catalog/demo/manifest.json';
 const headers = { Authorization: `Bearer ${KEY}`, apikey: KEY };
 

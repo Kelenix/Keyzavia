@@ -7,6 +7,37 @@
 
 ---
 
+## ADR-045 — Hébergement : projet Supabase Cloud « Keyzavia » (Paris)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : l'utilisateur (création du projet et de son coût) ; Claude (configuration)
+- **Contexte** : l'utilisateur veut essayer l'application sur son téléphone avec une vraie base,
+  sans câble ni serveur sur son PC. Q4 (hébergement) restait ouverte.
+- **Décision** : projet Supabase Cloud `Keyzavia` (`tpgnbsganxpvgphnnzxz`) dans l'organisation
+  « Application Mobile » (plan Pro), calcul Micro, région Paris (`eu-west-3`). Il reçoit les
+  migrations et les fonctions des étapes terminées, les réglages et le catalogue de démonstration
+  (thèmes, polices, stickers et leurs fichiers), mais ni faux utilisateurs, ni fausse activité, ni
+  comptes administrateurs de test. Configuration versionnée dans `backend/supabase/config.toml`,
+  alignée sur la pile Docker : connexion anonyme, liaison manuelle des comptes, code e-mail à
+  6 chiffres valable 10 minutes, mots de passe de 12 caractères, TOTP, API limitée au schéma
+  `public`. Les fonctions vérifient elles-mêmes leur appelant (`verify_jwt = false`).
+- **Alternatives écartées** : téléphone relié au PC par `adb reverse` (câble obligatoire, PC
+  allumé) ; VPS auto-hébergé (maintenance) ; projet gratuit (mis en pause après une semaine
+  sans activité, sans sauvegarde quotidienne).
+- **Conséquences** :
+  - coût d'environ 10 USD/mois de calcul, en plus de l'abonnement Pro de l'organisation ;
+  - les hooks de vérification du mot de passe et du code TOTP (blocage après 5 échecs,
+    ADR-040) exigent le plan Team : le back-office ne doit pas viser ce projet avant une
+    solution (plan Team ou blocage côté back-office) ;
+  - l'envoi d'e-mails intégré de Supabase ne livre que les membres de l'organisation et quelques
+    messages par heure : un SMTP (tâche 10) est nécessaire avant d'ouvrir les comptes à d'autres ;
+  - le catalogue de démonstration (`is_demo`) sera remplacé par le vrai catalogue avant la
+    publication (Inc-13).
+- **Impact** : financier (faible), technique (moyen).
+
+---
+
 ## ADR-042 — Tableau de bord du back-office : définitions des indicateurs
 
 - **Date** : 2026-12-10

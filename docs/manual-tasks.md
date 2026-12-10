@@ -98,19 +98,23 @@
 - **Coût** : aucun.
 - **Vérification** : `flutter build appbundle --flavor prod` produit un `.aab` signé.
 
-## Tâche 9 : Choisir et créer l'hébergement de production (Q4)
-- **Pourquoi** : le backend doit être accessible aux utilisateurs.
-- **Quand** : Inc-13.
-- **Étapes** : selon ton choix (Supabase Cloud ou VPS), fournies à l'Inc-13.
-- **Coût** : Supabase Cloud gratuit en bêta, environ 25 USD/mois en offre Pro ; VPS environ
-  5-10 €/mois plus la maintenance.
-- **Vérification** : l'app `prod` charge le catalogue depuis le serveur de production.
+## Tâche 9 : Choisir et créer l'hébergement de production (Q4) — ✅ faite le 2026-12-10
+- **Choix** : Supabase Cloud, projet `Keyzavia` dans l'organisation « Application Mobile »,
+  région Paris (ADR-045). Le mot de passe de la base est à toi seul (gestionnaire de mots de
+  passe) ; il se change dans Settings → Database s'il est perdu.
+- **Coût** : environ 10 USD/mois de calcul (Micro), en plus de l'abonnement Pro.
+- **Reste** : décider avant le back-office en ligne entre le plan Team (hooks de blocage) et un
+  blocage fait par le back-office lui-même.
+- **Vérification** : l'APK construit avec `env/cloud.json` charge le catalogue sur un téléphone
+  en Wi-Fi ou en 4G.
 
 ## Tâche 10 : Fournir un service d'envoi d'e-mails (SMTP)
 - **Pourquoi** : codes de connexion et récupération du mot de passe administrateur en production.
 - **Quand** : Inc-13.
 - **Étapes** : créer un compte chez un fournisseur SMTP (offres gratuites disponibles), vérifier
   ton domaine d'envoi, me transmettre les paramètres via le fichier `.env` de production.
+- **En attendant** : le projet en ligne utilise l'envoi intégré de Supabase, qui n'écrit qu'aux
+  membres de l'organisation et quelques fois par heure (assez pour tes essais).
 - **Coût** : gratuit jusqu'à plusieurs centaines d'e-mails par jour selon le fournisseur.
 - **Vérification** : un code de connexion arrive dans une vraie boîte mail.
 

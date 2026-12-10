@@ -49,3 +49,6 @@ mobile/env/*.json
 
 # Téléchargements des générateurs (dictionnaires AOSP)
 infrastructure/scripts/.cache/
+
+# Lien du CLI Supabase vers le projet en ligne (propre à chaque poste)
+**/supabase/.temp/

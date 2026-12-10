@@ -105,6 +105,53 @@ Version de production (sans aucun code de simulation) :
 flutter build appbundle --flavor prod -t lib/main_prod.dart
 ```
 
+## Projet Supabase en ligne
+
+Le projet **Keyzavia** (organisation « Application Mobile », région Paris, référence
+`tpgnbsganxpvgphnnzxz`) héberge la base, les fichiers et les fonctions qu'un vrai téléphone
+joint par Internet (ADR-045). `backend/supabase/config.toml` décrit sa configuration (API,
+authentification, fonctions). Le CLI Supabase connecté à ton compte (`supabase login`) suffit :
+le mot de passe de la base n'est pas nécessaire.
+
+Mise à jour du projet, depuis une copie de `main` (seulement des étapes terminées) :
+
+```powershell
+supabase link --project-ref tpgnbsganxpvgphnnzxz --workdir backend
+supabase db push --workdir backend --include-seed
+supabase functions deploy health content-download --workdir backend --use-api
+supabase config push --workdir backend
+```
+
+`--include-seed` charge une seule fois les réglages et le catalogue (`[db.seed]` de
+`config.toml`), jamais les utilisateurs ni l'activité de démonstration. Les fichiers du catalogue
+partent avec le script du conteneur `seed-assets` (la clé `service_role` reste dans la session) :
+
+```powershell
+$keys = supabase projects api-keys --project-ref tpgnbsganxpvgphnnzxz -o json | ConvertFrom-Json
+$env:SERVICE_ROLE_KEY = ($keys | Where-Object name -eq 'service_role').api_key
+$env:STORAGE_URL = 'https://tpgnbsganxpvgphnnzxz.supabase.co/storage/v1'
+$env:ASSETS_DIR = "$PWD\assets"; $env:DEMO_DATA = 'true'
+node infrastructure/docker/seed-assets/upload.mjs
+Remove-Item Env:SERVICE_ROLE_KEY
+```
+
+### Application reliée au projet en ligne
+
+`mobile/env/cloud.json` (non versionné) donne à l'application l'adresse du projet et sa clé
+publique `anon`, faite pour être embarquée :
+
+```powershell
+cd mobile
+$keys = supabase projects api-keys --project-ref tpgnbsganxpvgphnnzxz -o json | ConvertFrom-Json
+$config = @{ SUPABASE_URL = 'https://tpgnbsganxpvgphnnzxz.supabase.co'
+             SUPABASE_ANON_KEY = ($keys | Where-Object name -eq 'anon').api_key }
+[IO.File]::WriteAllText("$PWD\env\cloud.json", ($config | ConvertTo-Json))
+flutter build apk --flavor dev --release --dart-define-from-file=env/cloud.json
+```
+
+`build\app\outputs\flutter-apk\app-dev-release.apk` s'installe sur le téléphone sans câble :
+le copier sur le téléphone, l'ouvrir et autoriser l'installation depuis cette source.
+
 ## Vérifications
 
 ```powershell
