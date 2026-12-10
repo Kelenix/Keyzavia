@@ -5,17 +5,25 @@
 
 ## Snapshot
 
-- **Où on en est** : **étape 13 sur 13 terminée** (Préparation Google Play), fusionnée dans
-  `main`. Le développement prévu est fini ; il reste les tâches manuelles de publication.
-- **Avancement global** : 13 étapes livrées sur 13 (100 %).
-- **Phase courante** : 6 — Publication, côté utilisateur (`docs/store/checklist.md`)
+- **Où on en est** : **développement terminé (13 étapes sur 13)**, fusionné dans `main`. On
+  est dans la **publication sur Google Play** : serveur, back-office et pages publiques en
+  ligne ; Resend, AdMob et Play Console restent à faire.
+- **Avancement global** : développement 13/13 (100 %). Publication : étape 0 (préparatifs) de
+  `docs/store/checklist.md`, qui va jusqu'à l'étape 10 ; 5 points faits sur 11 dans cette étape.
+- **Phase courante** : 6 — Publication (`docs/store/checklist.md`)
 - **Dernière mise à jour** : 2026-12-10
-- **Santé** : 🟢 tous les tests verts à la fin de l'étape 12 ; démarrage de l'app et rendu
-  graphique à confirmer sur un vrai téléphone (`docs/performance.md`, tâche manuelle 12)
-- **Prochaine action** (utilisateur) : créer son compte du back-office (tâche 13), choisir
-  l'adresse de contact (tâche 11) et le service d'e-mails (tâche 10), puis compiler le `.aab`
-  sur sa machine (tâche 8) et suivre `docs/store/checklist.md`.
-  Démarrer le serveur local avec `npm run up` ; l'émulateur avec `-gpu swiftshader_indirect`
+- **Santé** : 🟢 tous les tests verts ; back-office en ligne, connexion de l'utilisateur
+  réussie. À confirmer sur un vrai téléphone : démarrage de l'app et rendu graphique
+  (`docs/performance.md`, tâche manuelle 12).
+- **Qui fait quoi** : Claude fait tout ce qui se fait en ligne (Resend, AdMob, Google Cloud,
+  Play Console), dans le Chrome de l'utilisateur. L'utilisateur se connecte, paie, accepte les
+  déclarations, colle les clés secrètes sur le serveur, crée la clé de signature et compile le
+  `.aab` sur sa machine personnelle. Détail et ordre : `docs/manual-tasks.md`, en tête.
+- **Prochaine action** :
+  - utilisateur : choisir l'adresse de contact (tâche 11) et changer le mot de passe du
+    back-office (tâche 13) ;
+  - Claude : brancher Resend (tâche 10), puis AdMob (tâche 6), puis la fiche dans la Play Console.
+- Démarrer le serveur local avec `npm run up` ; l'émulateur avec `-gpu swiftshader_indirect`
   (le mode `auto` donne des écrans blancs).
 
 ## Avancement par phase
@@ -32,7 +40,7 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 | 3 — Architecture & design   | ✅ fait | Architecture et diagrammes (`docs/architecture.md`) ; 61 décisions (ADR) |
 | 4 — Implémentation          | ✅ fait | 13 étapes livrées |
 | 5 — Qualité & performance   | ✅ fait | Plan de tests §25 (`docs/qa/test-plan.md`), revue de sécurité, mesures reproductibles (`npm run perf`, `docs/performance.md`) ; reste la confirmation sur un vrai téléphone |
-| 6 — Publication (stores)    | 🔄 côté utilisateur | Fiche, formulaires, visuels et serveur prêts (`docs/store/`) ; reste le `.aab` signé, les comptes Google et l'envoi |
+| 6 — Publication (stores)    | 🔄 en cours | Serveur, back-office (compte créé) et pages publiques en ligne ; textes et visuels prêts (`docs/store/`). Reste : Resend, adresse de contact, AdMob, Play Console, `.aab` signé, tests |
 | 7 — Documentation           | ✅ fait | Architecture, 6 guides, dossier Google Play, tâches manuelles |
 | 8 — Maintenance             | ⬜ à faire | Après la publication |
 
@@ -65,10 +73,16 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 - [x] Q3 — Public 13+ avec tranche d'âge à l'onboarding (ADR-015)
 - [x] Q4 — Hébergement de production : serveur KVM 2, sous-domaines de kelenix.com (ADR-060, ADR-061)
 - [x] Q5 — Kelenix, e-mail provisoire, sous-domaine `keyzavia.kelenix.com` (ADR-051)
+- [ ] Adresse de contact définitive, qui remplace `privacy@kelenix.invalid` (tâche 11)
+- [ ] Compte Google Play personnel ou d'organisation (tâche 4) : un compte personnel impose le
+      test fermé de 14 jours avec 12 testeurs
 
 ## Blocages
 
-- Aucun. (Docker Desktop réinstallé le 2026-12-09 : 8,4 Go de mémoire pour la VM, conteneurs
+- Publication : bloquée tant que les e-mails (tâche 10) et l'adresse de contact (tâche 11)
+  manquent. Google exige qu'on puisse supprimer son compte depuis la page web, et cette page
+  envoie un code par e-mail.
+- Développement : aucun. (Docker Desktop réinstallé le 2026-12-09 : 8,4 Go de mémoire pour la VM, conteneurs
   Kelenix supprimés à la demande de l'utilisateur, ses 3 volumes de données gardés.)
 - Outils présents : Flutter 3.41.7, Docker 29.10.1, Java 17, Node 24, Supabase CLI 2.121,
   SDK Android (API 31 à 36.1) avec émulateur. `adb` n'est pas dans le PATH (non bloquant).
@@ -78,6 +92,15 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 - voir `docs/manual-tasks.md`
 
 ## Journal de session (résumé court, le plus récent en haut)
+
+- 2026-12-10 — Back-office : la connexion échouait (« Failed to fetch »). La passerelle Caddy du
+  serveur ne répondait pas aux requêtes préalables CORS des navigateurs, contrairement à Kong en
+  local. Corrigé (`fix(vps)`, fusionné dans `main`) ; l'ancienne configuration est gardée
+  sur le serveur dans `Caddyfile.avant-cors`. L'utilisateur s'est connecté au back-office. Son
+  mot de passe était visible sur une capture : à changer (tâche 13). Nouvelle répartition :
+  Claude fait tout ce qui se fait en ligne, l'utilisateur ce qui demande ses identifiants, ses
+  paiements, sa signature ou son téléphone. `docs/manual-tasks.md` et
+  `docs/store/checklist.md` le disent tâche par tâche.
 
 - 2026-12-10 — Inc-13 livré sur `feat/inc-13-release` puis fusionné dans `main`. Back-office `https://keyzavia-admin.kelenix.com` et pages publiques `https://keyzavia.kelenix.com` en ligne sur le KVM 2 (conteneurs `admin` et `web`, nginx, certificats Let's Encrypt) ; DNS ajouté chez Squarespace. Catalogue généré gardé comme catalogue de lancement, plus marqué « démo » (ADR-061). Scripts `create-admin.sh` (rôle au choix) et `reset-mfa.sh`, essayés avec des comptes jetables ; sauvegarde de nuit versionnée. Dossier Google Play (`docs/store/`) : fiche fr/en/it, sécurité des données, classification, checklist, icône, image 1024×500, 4 captures. Politique de confidentialité alignée sur le code (publicité selon la région, AdMob, journaux de 14 jours, serveur à Paris). Permission `FOREGROUND_SERVICE` retirée. Architecture et diagrammes, 6 guides, marche à suivre de la signature ; la commande du `.aab` vérifiée ici (signé avec la clé de test, à refaire sur la machine de l'utilisateur).
 - 2026-12-10 — Inc-12 livré sur `feat/inc-12-quality` puis fusionné dans `main`. Suggestions du clavier 3 à 4 fois plus rapides à résultats identiques (6 000 fautes comparées) : appui à 9,7 ms au 95e centile sur un profil d'entrée de gamme (émulateur `Keyzavia_Entree`, 2 cœurs, 2 Go). Délai maximal de 30 s sur tous les appels réseau de l'app (ADR-059). Parcours de bout en bout de la vraie app (`integration_test`), test paysage des 21 écrans, test de vitesse du clavier, `npm run perf` (ADR-057). Vérifié sur l'émulateur : mode avion, téléchargement coupé, redémarrage, mise à jour, rotation ; corrigés : écran Créer vide qui débordait, navigation sur le côté à l'horizontale ; constat : « Forcer l'arrêt » fait rebasculer Android sur Gboard (règle du système, rappel sur l'Accueil). Démarrage de l'app 2,4 s contre 2,0 s pour une app Flutter vide sur le même émulateur. CI : tests du clavier et des comptes. Tests : 115 app, 87 clavier, 147 base, 12 fonctions, 10 abonnements, 8 comptes, back-office 19 + 7.

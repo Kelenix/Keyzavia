@@ -1,13 +1,58 @@
 # Tâches manuelles — Keyzavia
 
-> Ce que Claude **ne peut pas** faire à ta place (comptes, paiements, signatures, appareil
-> physique). Classées par moment où elles deviennent nécessaires. **Aucune n'est requise pour
-> démarrer** : tout le développement local tourne avec Docker et des simulations.
-> Les étapes détaillées seront complétées au moment de l'incrément concerné.
+> Tâches hors du code : comptes, services en ligne, signature, téléphone. Depuis le 10 décembre
+> 2026, **Claude fait tout ce qui se fait en ligne** : serveur, Resend, AdMob, Google Cloud,
+> Play Console. Il travaille dans ton Chrome, où tu es déjà connecté.
+>
+> Il te reste seulement ce que Claude n'a pas le droit de faire :
+> - te connecter, taper un mot de passe ou un code de vérification ;
+> - payer et vérifier ton identité ;
+> - accepter des conditions ou des déclarations légales : Claude te les montre, tu dis oui ;
+> - coller une clé secrète sur le serveur, avec une commande qu'il te donne, pour qu'elle ne
+>   passe jamais par la discussion ;
+> - créer la clé de signature et compiler le `.aab`, sur ta machine personnelle ;
+> - essayer l'application sur ton téléphone.
+
+## Où on en est (mis à jour le 2026-12-10)
+
+| Tâche | Sujet | État | Qui fait la suite |
+|-------|-------|------|-------------------|
+| 1 | Valider le plan | ✅ fait | — |
+| 2 | Dépôt GitHub | ✅ fait (`Kelenix/Keyzavia`) | — |
+| 3 | Téléphone en débogage USB | ⬜ facultatif | Toi, seulement pour les mesures de la tâche 12 |
+| 4 | Compte Google Play Console | ✅ existe déjà (tes autres apps) | Toi : me dire si c'est un compte personnel ou d'organisation |
+| 5 | Google Cloud (vérification des achats) | ⬜ à faire | Claude, puis toi : une commande pour la clé |
+| 6 | AdMob (app, 4 blocs, consentement) | ⬜ à faire, compte existant | Claude |
+| 7 | Connexion avec Google | ⏸️ plus tard, facultatif | — |
+| 8 | Clé d'envoi et `.aab` signé | ⬜ à faire | **Toi**, sur ta machine personnelle, après la tâche 6 |
+| 9 | Hébergement de production | ✅ fait (KVM 2) | — |
+| 10 | E-mails (Resend) | ⬜ à faire, **bloque la publication** | Claude, puis toi : une commande pour la clé |
+| 11 | Adresse de contact | ⬜ **ta décision**, bloque la publication | Toi : choisir l'adresse ; Claude la met en ligne |
+| 12 | Essai sur un vrai téléphone | ⬜ conseillé | Toi, avec Claude |
+| 13 | Ton compte du back-office | ✅ fait, connexion réussie | Toi : changer le mot de passe (voir la tâche) |
+| 14 | Produits et abonnement dans la Play Console | ⬜ après le 1er `.aab` envoyé | Claude |
+| 15 | Pages publiques en ligne | ✅ fait (HTTPS) | Le code de suppression attend la tâche 10 |
+
+### Ordre de la suite
+
+1. **Toi** : choisir l'adresse de contact (tâche 11) et changer le mot de passe du back-office
+   (tâche 13).
+2. **Claude** : brancher Resend (tâche 10), puis créer l'app et les blocs dans AdMob
+   (tâche 6). Il te donne les identifiants AdMob pour `env/prod.json`.
+3. **Claude** : créer l'application dans la Play Console, remplir la fiche et les formulaires
+   (`docs/store/checklist.md`, étapes 2 à 4). Il te demande ton accord avant chaque
+   déclaration.
+4. **Toi** : créer la clé d'envoi, puis compiler le `.aab` sur ta machine (tâche 8).
+5. **Toi ou Claude** : envoyer le `.aab` en test interne. Pour que Claude s'en charge, copie le
+   fichier sur ce PC.
+6. **Claude** : créer les produits et l'abonnement (tâche 14), puis brancher Google Cloud
+   (tâche 5).
+7. **Ensemble** : essais en test interne sur ton téléphone. Ensuite, le test fermé si ton
+   compte est personnel (12 testeurs pendant 14 jours), puis la production.
 
 ---
 
-## Tâche 1 : Valider le plan de réalisation
+## Tâche 1 : Valider le plan de réalisation — ✅ faite le 2026-12-09
 - **Pourquoi** : mode PLAN_PUIS_VALIDATION ; rien n'est codé avant ton feu vert.
 - **Quand** : maintenant.
 - **Étapes** :
@@ -17,7 +62,7 @@
 - **Coût** : aucun.
 - **Vérification** : `PROJECT_STATE.md` passe en phase « Inc-1 ».
 
-## Tâche 2 : Créer le dépôt GitHub (facultatif)
+## Tâche 2 : Créer le dépôt GitHub — ✅ faite (`https://github.com/Kelenix/Keyzavia`)
 - **Pourquoi** : exécuter la CI (analyse, tests, build) à chaque push.
 - **Quand** : Inc-1 (sinon, les vérifications restent locales).
 - **Étapes** :
@@ -27,9 +72,11 @@
 - **Coût** : gratuit.
 - **Vérification** : l'onglet Actions affiche une exécution verte après le premier push.
 
-## Tâche 3 : Préparer un téléphone Android physique
+## Tâche 3 : Préparer un téléphone Android physique (facultatif)
 - **Pourquoi** : §20 et §25 exigent des tests sur un vrai smartphone (apps tierces, redémarrage).
-- **Quand** : Inc-3.
+  L'APK s'installe déjà à la main sur ton téléphone ; le débogage USB sert seulement aux mesures
+  automatiques de la tâche 12.
+- **Quand** : avant la tâche 12.
 - **Étapes** :
   1. Paramètres → À propos du téléphone → appuyer 7 fois sur « Numéro de build ».
   2. Paramètres → Options pour les développeurs → activer « Débogage USB ».
@@ -42,11 +89,12 @@
   ```
   affiche ton téléphone avec l'état `device`.
 
-## Tâche 4 : Créer le compte Google Play Console
+## Tâche 4 : Créer le compte Google Play Console — ✅ existe déjà
+- **État** : ton compte existe déjà ; il publie Journal de Langue, Flirt Coach et Histoires du
+  Soir. **Reste à me dire** s'il est personnel ou d'organisation : un compte personnel doit
+  passer par le test fermé (12 testeurs pendant 14 jours) avant la production.
 - **Pourquoi** : publication, création des produits et de l'abonnement, tests d'achats réels.
-- **Quand** : **le plus tôt possible** (vérification d'identité de plusieurs jours) ; requis à
-  l'Inc-9 pour les tests réels et à l'Inc-13 pour la soumission.
-- **Étapes** :
+- **Étapes suivies à la création** (pour mémoire) :
   1. Aller sur https://play.google.com/console et créer un compte développeur (personnel ou
      organisation).
   2. Payer les frais d'inscription et terminer la vérification d'identité.
@@ -57,22 +105,25 @@
 - **Vérification** : tu peux créer une application vide dans la console.
 
 ## Tâche 5 : Configurer Google Cloud pour la vérification des achats
+- **Qui** : Claude, dans ton Chrome. **Toi** : envoyer la clé JSON sur le serveur avec la
+  commande qu'il te donnera, pour qu'elle ne passe pas par la discussion.
 - **Pourquoi** : le backend vérifie chaque achat et reçoit les événements d'abonnement (RTDN).
-- **Quand** : Inc-10 pour les tests réels, au plus tard Inc-13.
+  Sans elle, un achat réel est refusé : le serveur répond « service indisponible » (503).
+- **Quand** : après la création des produits (tâche 14), avant les essais d'achat.
 - **Étapes** :
   1. Créer un projet Google Cloud et y activer « Google Play Android Developer API ».
   2. Créer un compte de service et sa clé JSON ; ne jamais la mettre dans le dépôt.
   3. Dans Play Console → Utilisateurs et autorisations, inviter ce compte de service avec les
      droits sur les commandes et abonnements.
   4. Sur le serveur, encoder la clé en base64 et la mettre dans `GOOGLE_PLAY_SERVICE_ACCOUNT`
-     (fichier `.env` du serveur, jamais dans l'application) ; vérifier
+     de `/opt/keyzavia/.env` (jamais dans l'application) ; vérifier
      `GOOGLE_PLAY_PACKAGE=com.keyzavia.app` (ADR-043).
   5. Google Cloud → Pub/Sub : créer un sujet, par exemple `play-notifications`.
   6. Dans les autorisations de ce sujet, ajouter
      `google-play-developer-notifications@system.gserviceaccount.com` avec le rôle « Diffuseur
      Pub/Sub » : c'est le compte avec lequel Google Play publie ses notifications.
   7. Créer pour ce sujet un abonnement de type « Push » vers
-     `https://<serveur>/functions/v1/play-notifications?token=<PLAY_NOTIFICATIONS_TOKEN>`.
+     `https://keyzavia-api.kelenix.com/functions/v1/play-notifications?token=<PLAY_NOTIFICATIONS_TOKEN>`.
      La valeur est dans le `.env` du serveur (créée par `npm run env` en local, par `infrastructure/vps/create-env.mjs` sur le serveur) et ne doit apparaître
      nulle part ailleurs ; sans elle, le serveur refuse la notification (ADR-049).
   8. Play Console → Monétiser → Configuration de la monétisation → Notifications en temps réel
@@ -84,27 +135,31 @@
   Une notification ne fait que signaler un changement : le serveur relit toujours l'état de
   l'abonnement auprès de Google Play avant d'écrire.
 
-## Tâche 6 : Créer le compte AdMob
+## Tâche 6 : Configurer AdMob pour Keyzavia
+- **Qui** : Claude, dans ton Chrome. Ton compte AdMob existe déjà : c'est le 2e compte Google de
+  ton Chrome, celui de Journal de Langue. AdMob demande parfois ta date de naissance : tu la
+  saisis toi-même.
 - **Pourquoi** : publicités réelles (en développement, on utilise les identifiants de test de Google).
-- **Quand** : Inc-13.
+- **Quand** : avant la compilation du `.aab` (tâche 8), qui a besoin des identifiants.
 - **Étapes** :
-  1. Créer un compte sur https://admob.google.com.
+  1. Compte AdMob : déjà fait.
   2. Ajouter l'application Android, puis 4 blocs d'annonces : bannière, native, interstitiel,
      vidéo récompensée.
   3. Activer la vérification côté serveur (SSV) du bloc récompensé avec l'URL
-     `https://<ton serveur>/functions/v1/ad-reward` (ADR-046). Sur le serveur, laisser
+     `https://keyzavia-api.kelenix.com/functions/v1/ad-reward` (ADR-046). Sur le serveur, laisser
      `ADMOB_SSV_KEYS_URL` sur les clés de Google
      (`https://www.gstatic.com/admob/reward/verifier-keys.json`).
   4. Dans « Confidentialité et messages », créer le message de consentement RGPD (formulaire
      affiché par l'application, ADR-047).
-  5. Me donner l'identifiant de l'application (`ca-app-pub-…~…`) et ceux des 4 blocs : ils sont
-     passés au build de production (`ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_NATIVE_ID`,
+  5. Noter l'identifiant de l'application (`ca-app-pub-…~…`) et ceux des 4 blocs : ce ne sont
+     pas des secrets. Claude te les donne pour `env/prod.json` (tâche 8). Ils sont passés au
+     build de production (`ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_NATIVE_ID`,
      `ADMOB_INTERSTITIAL_ID`, `ADMOB_REWARDED_ID`). Sans eux, la version de production
      n'affiche aucune publicité.
 - **Coût** : gratuit (génère des revenus).
 - **Vérification** : une publicité réelle s'affiche sur un appareil de test déclaré.
 
-## Tâche 7 : Créer le client OAuth Google (connexion Google facultative)
+## Tâche 7 : Créer le client OAuth Google (connexion Google facultative) — ⏸️ plus tard
 - **Pourquoi** : permettre « Se connecter avec Google » pour le compte facultatif.
 - **Quand** : Inc-11 (sans lui, la connexion par code e-mail fonctionne seule).
 - **Étapes** : écran de consentement OAuth, client Android avec l'empreinte SHA-1 de signature,
@@ -113,15 +168,17 @@
 - **Coût** : gratuit.
 - **Vérification** : connexion Google réussie dans l'app de développement.
 
-## Tâche 8 : Créer la clé d'envoi et compiler le fichier .aab (sur ta machine personnelle)
+## Tâche 8 : Créer la clé d'envoi et compiler le fichier .aab — toi, sur ta machine personnelle
 - **Pourquoi** : Google Play n'accepte qu'un fichier `.aab` signé par ta clé d'envoi. Google
   signe ensuite l'app pour les téléphones (« signature d'application Play »). Perdre cette clé
   oblige à demander sa réinitialisation à Google : garde-la précieusement.
-- **Quand** : avant le premier envoi en test interne (checklist `docs/store/checklist.md`).
+- **Quand** : après la tâche 6 (identifiants AdMob), avant le premier envoi en test interne
+  (checklist `docs/store/checklist.md`, étape 5). Ensuite, envoie-le toi-même dans la Play
+  Console, ou copie-le sur ce PC pour que Claude l'envoie.
 - **Étapes** :
   1. Installer Flutter 3.41 (canal stable), Android Studio (il fournit Java 17 et le SDK
      Android), puis `flutter doctor` jusqu'à ce que la partie Android soit verte.
-  2. Récupérer le projet : `git clone https://github.com/TON-COMPTE/keyzavia.git`.
+  2. Récupérer le projet : `git clone https://github.com/Kelenix/Keyzavia.git`.
   3. Créer la clé, une seule fois pour toute la vie de l'app (`keytool` est fourni par
      Android Studio, dans `jbr\bin`) :
      ```powershell
@@ -168,6 +225,7 @@
   9. Au premier envoi, accepter la « signature d'application Play » proposée par la Play Console.
 - **Coût** : aucun.
 - **Vérification** : la Play Console accepte le fichier `.aab` en test interne.
+
 ## Tâche 9 : Choisir et créer l'hébergement de production (Q4) — ✅ faite le 2026-12-10
 - **Choix** : ton serveur Hostinger KVM 2 (`ocd-vps`), API à `https://keyzavia-api.kelenix.com`
   (ADR-060). L'ancien projet Supabase Cloud (ADR-045) a été supprimé le 2026-12-10.
@@ -177,31 +235,46 @@
 - **Vérification** : l'APK construit avec `env/kvm2.json` charge le catalogue sur un téléphone
   en Wi-Fi ou en 4G.
 
-## Tâche 10 : Fournir un service d'envoi d'e-mails (SMTP)
-- **Pourquoi** : codes de connexion et récupération du mot de passe administrateur en production.
-- **Quand** : Inc-13.
-- **Étapes** : créer un compte chez un fournisseur SMTP (offres gratuites disponibles), vérifier
-  ton domaine d'envoi, me transmettre les paramètres via le fichier `.env` de production. Le
-  modèle des e-mails de code (`web/public/email/code.html`) et leurs objets en trois langues
-  (`docker-compose.yml`, service `auth`) sont à reprendre tels quels en production (ADR-052).
-- **En attendant** : le serveur KVM 2 n'envoie aucun e-mail ; les codes de connexion ne partent pas
-  (ADR-060).
-- **Coût** : gratuit jusqu'à plusieurs centaines d'e-mails par jour selon le fournisseur.
-- **Vérification** : un code de connexion arrive dans une vraie boîte mail.
+## Tâche 10 : Brancher l'envoi d'e-mails (Resend)
+- **Qui** : Claude, dans ton Chrome (tableau de bord Resend), puis sur le serveur. **Toi** :
+  coller la clé d'envoi sur le serveur avec la commande qu'il te donnera.
+- **Pourquoi** : les codes de connexion, la suppression du compte depuis la page web et la
+  récupération du mot de passe du back-office envoient un e-mail. Sans e-mails, Google refuse
+  la page de suppression du compte : **la publication en dépend**.
+- **Quand** : maintenant.
+- **Étapes** :
+  1. Dans Resend, vérifier le domaine `kelenix.com`. Ses enregistrements DNS Resend existent
+     déjà chez Squarespace (`resend._domainkey`, sous-domaine `send`) : le domaine est
+     probablement déjà vérifié pour le site kelenix.com.
+  2. Créer une clé d'envoi limitée à ce domaine, nommée `keyzavia-kvm2`.
+  3. Sur le serveur, dans `/opt/keyzavia/.env` : `SMTP_HOST=smtp.resend.com`,
+     `SMTP_PORT=465`, `SMTP_USER=resend`, `SMTP_SENDER_EMAIL` (par exemple
+     `noreply@kelenix.com`) et `SMTP_PASS` = la clé, collée par toi. Puis redémarrer le
+     service `auth`.
+  4. Le modèle des e-mails de code (`web/public/email/code.html`) et leurs objets en trois
+     langues (`docker-compose.yml`, service `auth`) servent tels quels (ADR-052).
+- **En attendant** : le serveur KVM 2 n'envoie aucun e-mail ; les codes ne partent pas (ADR-060).
+- **Coût** : gratuit jusqu'à 3 000 e-mails par mois et 100 par jour (offre gratuite de Resend).
+- **Vérification** : un code de connexion arrive dans une vraie boîte mail, et la page
+  `https://keyzavia.kelenix.com/delete-account.html` envoie son code.
 
-## Tâche 11 : Fournir les informations légales (Q5)
-- **Pourquoi** : politique de confidentialité, RGPD, fiche Google Play, contact de l'écran Aide
-  de l'application.
-- **Quand** : avant l'Inc-11 — **réponses données** : Kelenix, sous-domaine de kelenix.com,
-  e-mail provisoire (ADR-051).
-- **Reste à faire** : remplacer l'adresse provisoire `privacy@kelenix.invalid` par une vraie
-  adresse de contact dans `web/public/privacy.html`, `web/public/delete-account.html` et l'écran
-  Aide de l'application, avant la publication.
-- **Coût** : aucun (un domaine coûte environ 10-15 €/an si tu en veux un).
-- **Vérification** : les pages de confidentialité et de suppression de compte sont accessibles
-  publiquement.
+## Tâche 11 : Choisir l'adresse de contact — ta décision
+- **Pourquoi** : la loi (RGPD) et Google exigent une adresse où les utilisateurs écrivent pour
+  leurs données. Elle s'affiche dans la politique de confidentialité et sur la fiche Google
+  Play.
+- **Déjà décidé** (Q5, ADR-051) : responsable Kelenix, pages sur `keyzavia.kelenix.com`.
+- **Reste à faire** :
+  1. **Toi** : choisir une adresse qui reçoit vraiment les e-mails. Par exemple une adresse
+     `@kelenix.com` dédiée, ou un alias de ta boîte Google Workspace, comme
+     `privacy@kelenix.com`.
+  2. **Claude** : remplacer `privacy@kelenix.invalid` dans `web/public/privacy.html` (3
+     langues) et dans le dossier `docs/store/`, puis remettre les pages en ligne.
+     L'application ne contient pas cette adresse : pas besoin de recompiler.
+- **Coût** : aucun avec ton domaine kelenix.com.
+- **Vérification** : un e-mail envoyé à l'adresse arrive dans ta boîte ; la politique en ligne
+  l'affiche.
 
-## Tâche 12 : Essayer le clavier sur un vrai téléphone
+## Tâche 12 : Essayer le clavier sur un vrai téléphone — toi, avec Claude
 - **Pourquoi** : l'émulateur est trop lent pour valider l'ouverture du clavier en moins de 300 ms
   (H17) ; un vrai téléphone, idéalement d'entrée de gamme, donne la mesure réelle.
 - **Quand** : quand tu veux, avant la publication (Inc-13). L'Inc-12 a été mesurée sur un
@@ -229,10 +302,13 @@
   défilement passe sous 16 ms ; un sticker part dans chacune des applications essayées ;
   la photo du thème créé apparaît droite et bien cadrée dans le clavier.
 
-## Tâche 13 : Créer ton compte dans le back-office en production
+## Tâche 13 : Créer ton compte dans le back-office en production — ✅ faite le 2026-12-10
+- **État** : compte super-administrateur créé ; connexion réussie le 2026-12-10.
+- **Reste à faire (toi)** : **changer ton mot de passe**. Il était visible en clair sur une
+  capture d'écran envoyée dans la discussion. Relance le script avec la même adresse (étape 4)
+  et choisis un mot de passe que tu n'utilises nulle part ailleurs.
 - **Pourquoi** : en production, il n'y a pas de compte de démonstration. Le premier
   administrateur est créé par toi, sans que son mot de passe passe par une discussion (ADR-040).
-- **Quand** : Inc-13, une fois `https://keyzavia-admin.kelenix.com` en ligne.
 - **Étapes** :
   1. Dans un terminal de ce PC :
      ```powershell
@@ -256,11 +332,14 @@
 - **Coût** : aucun.
 - **Vérification** : connexion réussie avec le code à 6 chiffres ; le journal d'audit du
   back-office montre ton nom sur ta première action.
+
 ## Tâche 14 : Créer dans la Play Console les produits vendus dans le back-office
+- **Qui** : Claude, dans ton Chrome.
 - **Pourquoi** : un thème « Achat » est relié dans le back-office à un identifiant de produit
   (`kz_...`). Google Play ne vendra que les produits qui existent aussi dans la Play Console, avec
   le même identifiant (ADR-041).
-- **Quand** : Inc-9 pour les tests d'achats, puis à chaque nouveau thème vendu.
+- **Quand** : la Play Console n'autorise les produits qu'après l'envoi d'un premier `.aab`
+  (tâche 8), puis à chaque nouveau thème vendu.
 - **Étapes** :
   1. Play Console → ton application → Monétiser → Produits intégrés → Créer un produit.
   2. Reprendre exactement l'identifiant affiché dans l'onglet Vente du thème, puis un nom et un
@@ -279,7 +358,11 @@
   En développement, les achats sont simulés sans Play Console (ADR-043) ; l'écran Keyzavia Plus
   y ajoute un panneau qui rejoue chaque événement de l'abonnement (ADR-049).
 
-## Tâche 15 : Mettre en ligne les pages publiques (keyzavia.kelenix.com)
+## Tâche 15 : Mettre en ligne les pages publiques (keyzavia.kelenix.com) — ✅ faite le 2026-12-10
+- **État** : `https://keyzavia.kelenix.com/privacy.html` et `/delete-account.html` sont en
+  ligne en HTTPS ; serveur à Paris (Hostinger). Reste : l'envoi du code de suppression attend
+  la tâche 10, et l'adresse de contact la tâche 11. Les adresses sont saisies dans la Play
+  Console par Claude (checklist, étape 4).
 - **Pourquoi** : Google Play exige une politique de confidentialité et une page de suppression de
   compte accessibles publiquement ; l'application ouvre la politique depuis Profil ›
   Confidentialité (ADR-051, ADR-054).

@@ -4,6 +4,11 @@
 > `1.0.0` (code de version 1). Coche chaque ligne quand elle est faite.
 > « Tâche N » renvoie à `docs/manual-tasks.md`.
 >
+> **Qui fait quoi** : Claude remplit la Play Console, AdMob, Resend et Google Cloud dans ton
+> Chrome. Toi : te connecter, payer, dire oui aux déclarations qu'il te montre, coller les clés
+> secrètes sur le serveur, créer la clé d'envoi et compiler le `.aab`. Tableau complet :
+> `docs/manual-tasks.md`, en tête.
+>
 > **Ordre réel de la Play Console** : les produits intégrés et l'abonnement ne peuvent être
 > créés qu'après l'envoi d'un premier `.aab` qui contient la permission de facturation. On
 > envoie donc d'abord une version en **test interne** (étape 5), puis on crée les produits
@@ -13,22 +18,23 @@
 
 - [ ] Remplacer l'adresse provisoire `privacy@kelenix.invalid` par une vraie adresse de contact
       dans `web/public/privacy.html` et `web/public/delete-account.html` — **tâche 11**.
-- [ ] Mettre en ligne en HTTPS `https://keyzavia.kelenix.com/privacy.html` et
+- [x] Mettre en ligne en HTTPS `https://keyzavia.kelenix.com/privacy.html` et
       `https://keyzavia.kelenix.com/delete-account.html`, et vérifier que l'hébergement des
-      données est bien dans l'Union européenne — **tâche 15** (étapes 1 à 3).
-- [ ] Brancher un service d'envoi d'e-mails (SMTP) en production — **tâche 10**. Sans lui, la
+      données est bien dans l'Union européenne (serveur à Paris) — **tâche 15**, faite le
+      2026-12-10.
+- [ ] Brancher l'envoi d'e-mails (Resend) en production — **tâche 10**, Claude. Sans lui, la
       page de suppression du compte ne peut envoyer aucun code : l'exigence de Google n'est pas
       remplie, et la création de compte ne marche pas.
 - [x] Corriger les incohérences de la politique de confidentialité listées dans
       `docs/store/securite-des-donnees.md` § 6 (fait le 2026-12-10, ADR-061). À chaque nouveau
       changement du texte : mettre à jour sa date et `privacyPolicyVersion` dans l'app.
 - [x] Back-office de production en ligne (`https://keyzavia-admin.kelenix.com`).
-- [ ] Créer ton compte administrateur (`ssh -t ocd-vps /opt/keyzavia/create-admin.sh`) —
-      **tâche 13**.
+- [x] Créer ton compte administrateur — **tâche 13**, fait et connexion réussie le
+      2026-12-10. Reste : changer le mot de passe, exposé sur une capture.
 - [x] Catalogue de lancement publié sur le serveur : le catalogue généré, plus marqué `is_demo`
       (ADR-061).
-- [ ] Créer le compte AdMob, l'app, les 4 blocs d'annonces, la vérification des récompenses
-      (SSV) et le message de consentement RGPD — **tâche 6**.
+- [ ] Dans ton compte AdMob existant : l'app, les 4 blocs d'annonces, la vérification des
+      récompenses (SSV) et le message de consentement RGPD — **tâche 6**, Claude.
 - [ ] Générer la clé d'envoi (upload key), la sauvegarder en deux endroits hors du dépôt, et
       écrire `mobile/android/key.properties` (`storeFile`, `storePassword`, `keyAlias`,
       `keyPassword`) — **tâche 8**. Ce fichier est ignoré par Git.
@@ -43,8 +49,8 @@
 
 ## Étape 1 — Compte développeur
 
-- [ ] Créer le compte Google Play Console, payer les 25 USD et finir la vérification
-      d'identité — **tâche 4**. Noter le type de compte : un compte **personnel** créé après le
+- [x] Compte Google Play Console : il existe déjà (tes autres apps) — **tâche 4**. Reste à
+      noter son type : un compte **personnel** créé après le
       13 novembre 2023 doit passer par le test fermé de l'étape 8.
 - [ ] Déclarer le statut de **commerçant** (règlement européen sur les services numériques) :
       Keyzavia gagne de l'argent (publicités, achats), donc les coordonnées vérifiées du compte
