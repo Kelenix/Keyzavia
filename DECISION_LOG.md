@@ -11,11 +11,15 @@
 
 - **Date** : 2026-12-10
 - **Statut** : Accepté
-- **Décideur** : l'utilisateur (création du projet et de son coût) ; Claude (configuration)
+- **Décideur** : l'utilisateur (création du projet, puis passage au plan gratuit) ; Claude
+  (configuration)
 - **Contexte** : l'utilisateur veut essayer l'application sur son téléphone avec une vraie base,
   sans câble ni serveur sur son PC. Q4 (hébergement) restait ouverte.
-- **Décision** : projet Supabase Cloud `Keyzavia` (`tpgnbsganxpvgphnnzxz`) dans l'organisation
-  « Application Mobile » (plan Pro), calcul Micro, région Paris (`eu-west-3`). Il reçoit les
+- **Décision** : projet Supabase Cloud `Keyzavia` (`tpgnbsganxpvgphnnzxz`), région Paris
+  (`eu-west-3`). Créé le 2026-12-10 dans l'organisation « Application Mobile » (plan Pro, calcul
+  Micro), il a été transféré le même jour, à la demande de l'utilisateur, dans l'organisation
+  gratuite « Kelenix's Org » (calcul Nano) : l'abonnement Pro ne doit rien coûter de plus.
+  L'adresse, la référence et les clés n'ont pas changé : l'APK déjà construit reste valable. Il reçoit les
   migrations et les fonctions des étapes terminées, les réglages et le catalogue de démonstration
   (thèmes, polices, stickers et leurs fichiers), mais ni faux utilisateurs, ni fausse activité, ni
   comptes administrateurs de test. Configuration versionnée dans `backend/supabase/config.toml`,
@@ -23,10 +27,14 @@
   6 chiffres valable 10 minutes, mots de passe de 12 caractères, TOTP, API limitée au schéma
   `public`. Les fonctions vérifient elles-mêmes leur appelant (`verify_jwt = false`).
 - **Alternatives écartées** : téléphone relié au PC par `adb reverse` (câble obligatoire, PC
-  allumé) ; VPS auto-hébergé (maintenance) ; projet gratuit (mis en pause après une semaine
-  sans activité, sans sauvegarde quotidienne).
+  allumé) ; VPS auto-hébergé (maintenance) ; rester dans l'organisation Pro (environ 10 USD/mois
+  de calcul en plus, le crédit de calcul inclus étant déjà pris par les autres projets).
 - **Conséquences** :
-  - coût d'environ 10 USD/mois de calcul, en plus de l'abonnement Pro de l'organisation ;
+  - aucun coût ; en contrepartie, limites du plan gratuit : pause automatique après une semaine
+    sans activité (le relancer avec « Restore » dans le tableau de bord), pas de sauvegarde
+    quotidienne, 500 Mo de base et 1 Go de fichiers. Il faudra repasser sur un plan payant avant
+    la publication (Inc-13) ;
+  - le compte Supabase est à sa limite de deux projets gratuits actifs (Keyzavia et Melodya) ;
   - les hooks de vérification du mot de passe et du code TOTP (blocage après 5 échecs,
     ADR-040) exigent le plan Team : le back-office ne doit pas viser ce projet avant une
     solution (plan Team ou blocage côté back-office) ;
@@ -34,7 +42,7 @@
     messages par heure : un SMTP (tâche 10) est nécessaire avant d'ouvrir les comptes à d'autres ;
   - le catalogue de démonstration (`is_demo`) sera remplacé par le vrai catalogue avant la
     publication (Inc-13).
-- **Impact** : financier (faible), technique (moyen).
+- **Impact** : financier (nul), technique (moyen).
 
 ---
 

@@ -107,7 +107,7 @@ flutter build appbundle --flavor prod -t lib/main_prod.dart
 
 ## Projet Supabase en ligne
 
-Le projet **Keyzavia** (organisation « Application Mobile », région Paris, référence
+Le projet **Keyzavia** (organisation gratuite « Kelenix's Org », région Paris, référence
 `tpgnbsganxpvgphnnzxz`) héberge la base, les fichiers et les fonctions qu'un vrai téléphone
 joint par Internet (ADR-045). `backend/supabase/config.toml` décrit sa configuration (API,
 authentification, fonctions). Le CLI Supabase connecté à ton compte (`supabase login`) suffit :

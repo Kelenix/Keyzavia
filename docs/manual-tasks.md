@@ -99,12 +99,14 @@
 - **Vérification** : `flutter build appbundle --flavor prod` produit un `.aab` signé.
 
 ## Tâche 9 : Choisir et créer l'hébergement de production (Q4) — ✅ faite le 2026-12-10
-- **Choix** : Supabase Cloud, projet `Keyzavia` dans l'organisation « Application Mobile »,
+- **Choix** : Supabase Cloud, projet `Keyzavia` dans l'organisation gratuite « Kelenix's Org »,
   région Paris (ADR-045). Le mot de passe de la base est à toi seul (gestionnaire de mots de
   passe) ; il se change dans Settings → Database s'il est perdu.
-- **Coût** : environ 10 USD/mois de calcul (Micro), en plus de l'abonnement Pro.
-- **Reste** : décider avant le back-office en ligne entre le plan Team (hooks de blocage) et un
-  blocage fait par le back-office lui-même.
+- **Coût** : aucun (plan gratuit). Le projet se met en pause après une semaine sans activité :
+  le relancer avec « Restore » dans le tableau de bord Supabase.
+- **Reste** : avant la publication (Inc-13), passer le projet sur un plan payant (sauvegardes,
+  pas de pause) ; avant le back-office en ligne, choisir entre le plan Team (hooks de blocage)
+  et un blocage fait par le back-office lui-même.
 - **Vérification** : l'APK construit avec `env/cloud.json` charge le catalogue sur un téléphone
   en Wi-Fi ou en 4G.
 
