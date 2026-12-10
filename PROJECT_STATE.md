@@ -5,24 +5,32 @@
 
 ## Snapshot
 
+- **Où on en est** : **étape 9 sur 13 terminée** (Publicités et achats), fusionnée dans `main`.
+  Prochaine : **étape 10 sur 13** (Abonnement Keyzavia Plus), à lancer avec « Oui, étape 10 ».
+- **Avancement global** : 9 étapes livrées sur 13 (environ 70 %).
 - **Phase courante** : 4 — Implémentation (mode AUTONOME)
 - **Dernière mise à jour** : 2026-12-10
-- **Santé** : 🟢 Inc-1 à Inc-8 livrés, vérifiés et fusionnés dans `main`
-- **Prochaine action** : Inc-9 (Publicités et achats) sur une branche `feat/inc-9-billing` partie de `main`. Démarrer le serveur local avec `npm run up` ; l'émulateur avec `-gpu swiftshader_indirect` (le mode `auto` donne des écrans blancs).
+- **Santé** : 🟢 tous les tests verts à la fin de l'étape 9
+- **Prochaine action** : construire l'étape 10. Démarrer le serveur local avec `npm run up` ;
+  l'émulateur avec `-gpu swiftshader_indirect` (le mode `auto` donne des écrans blancs).
 
 ## Avancement par phase
 
-| Phase | État | Notes |
-|-------|------|-------|
+Le projet avance par **étapes** (incréments, tableau suivant) : chaque étape repasse par la
+définition, la conception, le code, les tests et la documentation de ce qu'elle apporte. Ce
+tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
+
+| Phase | État | Où on en est |
+|-------|------|--------------|
 | 0 — Cadrage & intake        | ✅ fait | Plan validé le 2026-12-09 (AUTONOME) |
-| 1 — Définition produit      | ⬜ à faire | User stories écrites au début de chaque incrément |
-| 2 — Planification           | ⬜ à faire | Backlog = incréments ci-dessous |
-| 3 — Architecture & design   | ⬜ à faire | |
-| 4 — Implémentation          | 🔄 en cours | Incréments ci-dessous |
-| 5 — Qualité & performance   | ⬜ à faire | |
-| 6 — Publication (stores)    | ⬜ à faire | |
-| 7 — Documentation           | ⬜ à faire | |
-| 8 — Maintenance             | ⬜ à faire | |
+| 1 — Définition produit      | 🔄 9/13 | Besoins reformulés au début de chaque étape ; étapes 1 à 9 faites |
+| 2 — Planification           | ✅ fait | 13 étapes planifiées (`docs/plan-de-realisation.md`), ordre tenu |
+| 3 — Architecture & design   | 🔄 9/13 | Architecture d'ensemble faite ; 46 décisions (ADR) prises au fil des étapes |
+| 4 — Implémentation          | 🔄 9/13 | Étapes 1 à 9 livrées ; étape 10 à lancer |
+| 5 — Qualité & performance   | 🔄 9/13 | Tests à chaque étape (Flutter, clavier, base, back-office) ; campagne complète à l'étape 12 |
+| 6 — Publication (stores)    | ⬜ à faire | Étape 13 (préparation Google Play) |
+| 7 — Documentation           | 🔄 9/13 | Tenue à jour à chaque étape ; finalisée à l'étape 13 |
+| 8 — Maintenance             | ⬜ à faire | Après la publication |
 
 > États : ⬜ à faire · 🔄 en cours · ✅ fait · ⏸️ en attente (raison)
 
@@ -39,7 +47,7 @@
 | Inc-6 | Emojis, stickers, polices, sons | §10 | L | ✅ |
 | Inc-7 | Keyzavia Studio | §9 | L | ✅ |
 | Inc-8 | Back-office | §15 | L | ✅ |
-| Inc-9 | Publicités et achats | §12.2, §13, §14 | XL | ⬜ |
+| Inc-9 | Publicités et achats | §12.2, §13, §14 | XL | ✅ |
 | Inc-10 | Abonnement Keyzavia Plus | §12.3 | L | ⬜ |
 | Inc-11 | Sécurité, statistiques, compte, notifications | §5, §19, §23 | L | ⬜ |
 | Inc-12 | Tests et optimisation | §24, §25 | L | ⬜ |
@@ -66,6 +74,8 @@
 - voir `docs/manual-tasks.md`
 
 ## Journal de session (résumé court, le plus récent en haut)
+
+- 2026-12-10 — Inc-9 livré sur `feat/inc-9-billing` puis fusionné dans `main` : achats Google Play (thèmes, packs, polices, suppression des publicités) vérifiés et acquittés par le serveur (`purchase-verify`), restauration, écran Profil › Mes achats ; droits signés ES256 (`entitlements`) remis au clavier, qui vérifie lui-même signature et échéances hors ligne et revient au dernier thème gratuit (`license.json`, `fallback/`) ; vidéo récompensée vérifiée par SSV (`ad-reward`, 24 h, 3 par 24 h glissantes) avec retour au thème gratuit et message à l'échéance ; publicités Google (consentement UMP, bannière Explorer, native dans les stickers, interstitiel espacé de 4 min, publicités non personnalisées pour les mineurs, aucune après suppression ni pour Plus, jamais dans le clavier) ; simulations `mock-play` et `mock-admob` limitées au développement. Migration `billing`. Décisions ADR-043, ADR-044, ADR-047 et ADR-047. Vérifié : `flutter analyze` sans remarque, 88 tests Flutter (11 nouveaux), 86 tests du clavier (6 nouveaux, `PrivacyTest` compris), 97 tests pgTAP (17 nouveaux), 8 tests des fonctions (nouveaux, ajoutés à la CI) ; sur l'émulateur : critère d'acceptation atteint (Imperial Gold acheté en simulation → droit attribué → téléchargé, appliqué et affiché par le clavier en mode avion ; sans le jeton, le clavier reprend le thème gratuit ; après « Supprimer les publicités », plus de bannière et le SDK publicitaire n'est plus appelé) ; vidéo de test regardée → Black Marble débloqué jusqu'au lendemain via la vraie vérification SSV ; formulaire de consentement affiché et refus respecté. Défauts trouvés et corrigés : achat vérifié deux fois au démarrage, Mes achats pas rafraîchi après un achat, deux retours au thème gratuit simultanés, session d'un autre serveur réutilisée (l'app était refusée partout après être passée de la version hébergée à la version locale : une session par serveur désormais, l'ancienne session hébergée de l'émulateur n'est pas reprise). Reste : interstitiel non observé sur l'émulateur (règle d'intervalle couverte par les tests) ; achats et publicités réels avec les comptes Play et AdMob (tâches manuelles 5, 6 et 14) ; abonnement Plus et remboursements (RTDN) en Inc-10.
 
 - 2026-12-10 — Inc-8 livré sur `feat/inc-8-admin` puis fusionné dans `main` : back-office React (Vite, Mantine, TanStack Query) servi par nginx sans droits root dans Docker (http://localhost:3001, CSP stricte). Connexion e-mail + mot de passe puis code TOTP obligatoire, blocage par compte après 5 échecs en 15 minutes (crochets GoTrue), déconnexion après 30 minutes d'inactivité, récupération du mot de passe ; tableau de bord (10 indicateurs, 7/30/90/365 jours, graphiques) ; thèmes (éditeur avec aperçu du vrai rendu et de sa police, images faites dans le navigateur, versions, brouillon, programmation, publication, archivage, produit Google Play, statistiques), catégories, polices (licence et droit d'intégration lus dans le fichier), packs de stickers, achats et abonnements en lecture seule, configuration (`app_settings`, collections) et journal d'audit. Migration `back_office` : règles de publication dans la base, identifiant figé après publication, fonctions `admin_dashboard` et `admin_theme_stats`. Décisions ADR-040 à ADR-042. Vérifié : 80 tests pgTAP (18 nouveaux), 19 tests Vitest, 7 tests Playwright dans Edge (double authentification, compte non administrateur refusé, blocage, droits RLS, publication) ; critère d'acceptation atteint sur l'émulateur : thème créé et publié dans le back-office, trouvé par la recherche de l'application, téléchargé et appliqué au clavier sans nouvelle version ; images de démo inchangées après l'ajout des polices au moteur de rendu partagé. Défauts trouvés et corrigés : message « Ce compte n'a pas accès au back-office » effacé aussitôt par l'événement de déconnexion ; l'éditeur aurait pu retirer un thème des packs qui le contiennent. Reste : premier administrateur et produits Play en production (tâches manuelles 13 et 14) ; achats réels en Inc-9.
 - 2026-12-10 — Inc-7 livré sur `feat/inc-7-studio` puis fusionné dans `main` : Keyzavia Studio (onglet Créer) en 5 onglets (Fond, Couleurs, Touches, Police, Sons et vibrations) au-dessus de la vraie vue du clavier (`PlatformView`), qui montre chaque réglage et s'essaie ; photo choisie par le sélecteur d'Android sans permission, réduite, redressée, recadrée à la taille du clavier ; enregistrement dans `files/studio/<id>/` avec une image dessinée par le clavier ; application, modification, suppression ; « Mes créations » dans Mes thèmes ; limites gratuites lues dans `app_settings.free_limits` (badge Plus) ; `allowBackup="false"`. Décisions ADR-038 et ADR-039. Vérifié : `flutter analyze` sans remarque, 77 tests Flutter (17 nouveaux), 80 tests du clavier ; sur l'émulateur en français : critère d'acceptation atteint (thème créé depuis une photo, recadré, enregistré, appliqué et visible dans le champ d'essai ; aucun code réseau dans le Studio, photo seulement dans les fichiers privés). Défauts trouvés et corrigés : nouveau recadrage refusé par Android (cadre arrondi d'un pixel au-delà de la photo), nettoyage des brouillons interdit par Riverpod en quittant l'éditeur, accord du compteur en anglais ; ajout d'un avis quand une police ou un son choisi dans Polices ou Sons remplace celui du thème. Reste : essai du sélecteur de photos sur un vrai téléphone (tâche manuelle 12) ; Keyzavia Plus en Inc-10.

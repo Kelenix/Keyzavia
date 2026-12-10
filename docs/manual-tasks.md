@@ -59,12 +59,15 @@
 ## Tâche 5 : Configurer Google Cloud pour la vérification des achats
 - **Pourquoi** : le backend vérifie chaque achat et reçoit les événements d'abonnement (RTDN).
 - **Quand** : Inc-10 pour les tests réels, au plus tard Inc-13.
-- **Étapes** (le détail exact sera fourni à l'Inc-10) :
+- **Étapes** (le détail des notifications sera fourni à l'Inc-10) :
   1. Créer un projet Google Cloud et y activer « Google Play Android Developer API ».
   2. Créer un compte de service et sa clé JSON ; ne jamais la mettre dans le dépôt.
   3. Dans Play Console → Utilisateurs et autorisations, inviter ce compte de service avec les
      droits sur les commandes et abonnements.
-  4. Créer un sujet Pub/Sub, autoriser Google Play à y publier, le renseigner dans Play Console
+  4. Sur le serveur, encoder la clé en base64 et la mettre dans `GOOGLE_PLAY_SERVICE_ACCOUNT`
+     (fichier `.env` du serveur, jamais dans l'application) ; vérifier
+     `GOOGLE_PLAY_PACKAGE=com.keyzavia.app` (ADR-043).
+  5. Créer un sujet Pub/Sub, autoriser Google Play à y publier, le renseigner dans Play Console
      (notifications en temps réel pour les développeurs).
 - **Coût** : gratuit à ce volume.
 - **Vérification** : le bouton « Envoyer une notification de test » de Play Console fait
@@ -77,8 +80,16 @@
   1. Créer un compte sur https://admob.google.com.
   2. Ajouter l'application Android, puis 4 blocs d'annonces : bannière, native, interstitiel,
      vidéo récompensée.
-  3. Activer la vérification côté serveur (SSV) du bloc récompensé avec l'URL que je fournirai.
-  4. Dans « Confidentialité et messages », créer le message de consentement RGPD.
+  3. Activer la vérification côté serveur (SSV) du bloc récompensé avec l'URL
+     `https://<ton serveur>/functions/v1/ad-reward` (ADR-046). Sur le serveur, laisser
+     `ADMOB_SSV_KEYS_URL` sur les clés de Google
+     (`https://www.gstatic.com/admob/reward/verifier-keys.json`).
+  4. Dans « Confidentialité et messages », créer le message de consentement RGPD (formulaire
+     affiché par l'application, ADR-047).
+  5. Me donner l'identifiant de l'application (`ca-app-pub-…~…`) et ceux des 4 blocs : ils sont
+     passés au build de production (`ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_NATIVE_ID`,
+     `ADMOB_INTERSTITIAL_ID`, `ADMOB_REWARDED_ID`). Sans eux, la version de production
+     n'affiche aucune publicité.
 - **Coût** : gratuit (génère des revenus).
 - **Vérification** : une publicité réelle s'affiche sur un appareil de test déclaré.
 
@@ -185,5 +196,8 @@
      prix.
   3. Activer le produit.
 - **Coût** : aucun (Google prélève sa commission sur chaque vente).
-- **Vérification** : le produit apparaît « Actif » dans la Play Console ; l'achat test de
-  l'Inc-9 le reconnaît.
+- **Produits déjà définis dans la démo** : `kz_remove_ads` (suppression des publicités), un
+  produit `kz_theme_…` par thème premium, les packs `kz_pack_…` et `kz_stickers_…`.
+- **Vérification** : le produit apparaît « Actif » dans la Play Console ; un achat réel de test
+  (compte testeur de licence) passe par `purchase-verify` et apparaît dans « Mes achats ».
+  En développement, les achats sont simulés sans Play Console (ADR-043).

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/section_header.dart';
+import '../../ads/application/ads_providers.dart';
 import '../../keyboard/presentation/keyboard_status_card.dart';
 import 'privacy_widgets.dart';
 
@@ -26,6 +27,13 @@ class PrivacyScreen extends ConsumerWidget {
             padding: EdgeInsets.symmetric(horizontal: 16),
             child: StatisticsConsentTile(),
           ),
+          if (ref.watch(privacyOptionsRequiredProvider).value ?? false)
+            ListTile(
+              leading: const Icon(Icons.campaign_outlined),
+              title: Text(l10n.adChoices),
+              subtitle: Text(l10n.adChoicesSubtitle),
+              onTap: ref.read(adsReadyProvider.notifier).showChoices,
+            ),
           SectionHeader(l10n.learningSection),
           ListTile(
             leading: const Icon(Icons.delete_outline_rounded),

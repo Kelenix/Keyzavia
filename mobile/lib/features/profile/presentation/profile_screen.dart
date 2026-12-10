@@ -17,6 +17,12 @@ class ProfileScreen extends StatelessWidget {
         children: [
           for (final (icon, title, subtitle, route) in [
             (Icons.keyboard_rounded, l10n.keyboardTitle, l10n.keyboardSubtitle, Routes.keyboard),
+            (
+              Icons.shopping_bag_outlined,
+              l10n.purchasesTitle,
+              l10n.purchasesSubtitle,
+              Routes.purchases,
+            ),
             (Icons.shield_outlined, l10n.privacyScreenTitle, l10n.privacySubtitle, Routes.privacy),
             (Icons.help_outline_rounded, l10n.supportTitle, l10n.supportSubtitle, Routes.support),
             (Icons.info_outline_rounded, l10n.aboutTitle, l10n.aboutSubtitle, Routes.about),

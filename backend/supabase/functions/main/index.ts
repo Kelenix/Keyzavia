@@ -8,11 +8,13 @@ if (env === 'production' && Deno.env.get('ALLOW_MOCKS') === 'true') {
 }
 
 const FUNCTION_NAME = /^[a-z][a-z0-9-]{0,62}$/;
+const MOCKS_ALLOWED = env !== 'production' && Deno.env.get('ALLOW_MOCKS') === 'true';
 const envVars = Object.entries(Deno.env.toObject());
 
 Deno.serve(async (req) => {
   const name = new URL(req.url).pathname.split('/')[1] ?? '';
-  if (!FUNCTION_NAME.test(name) || name === 'main') {
+  // The simulations (mock-*) answer only where they are allowed (ADR-008).
+  if (!FUNCTION_NAME.test(name) || name === 'main' || (name.startsWith('mock-') && !MOCKS_ALLOWED)) {
     return Response.json({ error: 'not_found' }, { status: 404 });
   }
   try {

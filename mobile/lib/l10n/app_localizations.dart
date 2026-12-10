@@ -1737,6 +1737,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use the theme\'s sound'**
   String get studioUseThemeSound;
+
+  /// No description provided for @buyFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy · {price}'**
+  String buyFor(String price);
+
+  /// No description provided for @productPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {price}'**
+  String productPrice(String name, String price);
+
+  /// No description provided for @notForSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Not for sale right now.'**
+  String get notForSale;
+
+  /// No description provided for @simulatedPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated purchase: no real payment.'**
+  String get simulatedPurchase;
+
+  /// No description provided for @simulatePurchaseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate this purchase?'**
+  String get simulatePurchaseTitle;
+
+  /// No description provided for @simulateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate'**
+  String get simulateAction;
+
+  /// No description provided for @purchaseDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase confirmed. Enjoy!'**
+  String get purchaseDone;
+
+  /// No description provided for @purchasePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment pending: it unlocks as soon as Google Play confirms it.'**
+  String get purchasePending;
+
+  /// No description provided for @purchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchase could not be confirmed. Try again, or restore your purchases in My purchases.'**
+  String get purchaseFailed;
+
+  /// No description provided for @bought.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought'**
+  String get bought;
+
+  /// No description provided for @watchVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a video · free for 24 h'**
+  String get watchVideo;
+
+  /// No description provided for @videosLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No video left today} =1{1 video left today} other{{count} videos left today}}'**
+  String videosLeft(int count);
+
+  /// No description provided for @unlockedUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked until {time}'**
+  String unlockedUntil(String time);
+
+  /// No description provided for @rewardWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Video watched. The theme unlocks in a moment.'**
+  String get rewardWaiting;
+
+  /// No description provided for @rewardNotWatched.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the video to the end to unlock the theme.'**
+  String get rewardNotWatched;
+
+  /// No description provided for @rewardUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No video available right now. Try again later.'**
+  String get rewardUnavailable;
+
+  /// No description provided for @rewardEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your 24 h with “{theme}” are over: the keyboard is back to your last free theme.'**
+  String rewardEnded(String theme);
+
+  /// No description provided for @purchasesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My purchases'**
+  String get purchasesTitle;
+
+  /// No description provided for @purchasesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore purchases, remove ads'**
+  String get purchasesSubtitle;
+
+  /// No description provided for @purchasesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchase yet.'**
+  String get purchasesEmpty;
+
+  /// No description provided for @restorePurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore my purchases'**
+  String get restorePurchases;
+
+  /// No description provided for @restoreHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New phone or reinstall: your Google Play purchases come back.'**
+  String get restoreHint;
+
+  /// No description provided for @restoredCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No purchase to restore} =1{1 purchase restored} other{{count} purchases restored}}'**
+  String restoredCount(int count);
+
+  /// No description provided for @removeAdsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove ads for good'**
+  String get removeAdsTitle;
+
+  /// No description provided for @removeAdsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One purchase, no more ads in the app. Premium themes stay apart.'**
+  String get removeAdsHint;
+
+  /// No description provided for @adsRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads: thank you for your support!'**
+  String get adsRemoved;
+
+  /// No description provided for @rewardsActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked by a video'**
+  String get rewardsActive;
+
+  /// No description provided for @purchaseRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get purchaseRefunded;
+
+  /// No description provided for @purchaseCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get purchaseCancelled;
+
+  /// No description provided for @simulated.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated'**
+  String get simulated;
+
+  /// No description provided for @adLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad'**
+  String get adLabel;
+
+  /// No description provided for @adChoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertising choices'**
+  String get adChoices;
+
+  /// No description provided for @adChoicesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your consent to ads'**
+  String get adChoicesSubtitle;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -51,7 +51,8 @@ simulés (`is_demo`, `environment = mock`) : aucun paiement réel n'est possible
 | `npm run up` / `npm run down` | Démarrer / arrêter les services |
 | `npm run restart [service]` | Redémarrer |
 | `npm run logs [service]` | Suivre les journaux |
-| `npm run test:db` | Tests de la base (pgTAP : RLS, contraintes, démo) |
+| `npm run test:db` | Tests de la base (pgTAP : RLS, contraintes, démo, achats) |
+| `npm run test:functions` | Tests des briques des fonctions serveur (signatures, droits, Google Play, AdMob) |
 | `npm run reset` | Remettre les données de démonstration à leur état initial |
 | `npm run backup` | Sauvegarder base et fichiers dans `infrastructure/backups/<date>/` |
 | `npm run restore -- <dossier> --yes` | Restaurer une sauvegarde (remplace les données locales) |
@@ -99,11 +100,19 @@ publique. Sans ce fichier, l'application fonctionne avec ses 6 thèmes inclus et
 branché en USB, lancer `adb reverse tcp:8000 tcp:8000` et mettre `http://localhost:8000` dans
 `env/dev.json`.
 
+Achats et publicités en développement : les achats sont **simulés** (« Achat simulé : aucun
+paiement réel ») et les publicités sont les publicités de test de Google (ADR-043, ADR-044, ADR-047 et ADR-047).
+
 Version de production (sans aucun code de simulation) :
 
 ```powershell
-flutter build appbundle --flavor prod -t lib/main_prod.dart
+flutter build appbundle --flavor prod -t lib/main_prod.dart --dart-define-from-file=env/prod.json
 ```
+
+`env/prod.json` (jamais dans le dépôt) donne `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
+`RIGHTS_PUBLIC_KEY` (moitié publique de la clé de droits du serveur) et les identifiants AdMob
+`ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_NATIVE_ID`, `ADMOB_INTERSTITIAL_ID`,
+`ADMOB_REWARDED_ID` (tâche manuelle 6).
 
 ## Vérifications
 
@@ -111,7 +120,12 @@ flutter build appbundle --flavor prod -t lib/main_prod.dart
 cd mobile
 flutter analyze
 flutter test
+cd android
+./gradlew :keyboard:testDebugUnitTest
 ```
+
+Côté serveur (à la racine) : `npm run test:functions` puis, la pile Docker démarrée,
+`npm run test:db`.
 
 ## Régénérer le brand kit et les contenus de démo
 

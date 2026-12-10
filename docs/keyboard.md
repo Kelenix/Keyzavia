@@ -38,6 +38,9 @@ fichier.
 | `sounds/<id>.wav` | son de touche du thème, ou son choisi (`sound.id`) |
 | `favorites.json` | emojis et stickers favoris, choisis dans l'application |
 | `stickers/<slug>/` | pack de stickers téléchargé : `<sticker>.png`, `thumbnail.png`, `package.json` (écrit en dernier) ; `.staging` = téléchargement en cours, ignoré |
+| `theme/license.json` | seulement pour un thème qui demande un droit : `{"kind": "theme", "slug", "access": "premium" \| "purchase"}` (ADR-044) |
+| `fallback/` | le thème gratuit que ce thème a remplacé (mêmes fichiers que `theme/`), affiché quand le droit manque ou a expiré |
+| `rights.jwt` | droits de l'utilisateur signés par le serveur (ES256, 30 jours) ; le clavier vérifie la signature avec la clé publique du manifeste (`com.keyzavia.RIGHTS_PUBLIC_KEY`), l'échéance du jeton et celle du droit, sans réseau |
 
 ```json
 {
@@ -136,6 +139,8 @@ d'Android ».
 - Garanties vérifiées par `PrivacyTest` à chaque build : aucune API réseau, de journalisation, de
   presse-papiers ou de télémétrie dans le code du clavier ; aucune permission Internet dans son
   manifeste ; seules les dépendances `androidx.core` et `androidx.customview` sont autorisées.
+- Le clavier n'affiche jamais de publicité (ADR-047) et ne contacte pas le serveur pour vérifier
+  un droit : il lit le jeton signé `rights.jwt` (ADR-044).
 - **Limite honnête** : Android accorde les permissions par application, pas par processus.
   L'application Keyzavia ayant besoin d'Internet (catalogue, publicités), le processus du clavier
   pourrait techniquement y accéder. La garantie repose donc sur le code (vérifié par `PrivacyTest`
@@ -145,7 +150,7 @@ d'Android ».
 
 | Commande (dans `mobile/android`) | Ce qui est vérifié |
 |---|---|
-| `gradlew :keyboard:testDebugUnitTest` | 80 tests JVM : dispositions, profils de champ, majuscules, moteur de frappe (correction, annulation, double espace), suggestions sur les vrais dictionnaires, mots appris et récents (dont leur effacement par l'app), emojis (catégories, tons, recherche), texte stylisé, favoris, packs de stickers, les 44 thèmes du catalogue, réglages, géométrie, confidentialité |
+| `gradlew :keyboard:testDebugUnitTest` | 86 tests JVM : dispositions, profils de champ, majuscules, moteur de frappe (correction, annulation, double espace), suggestions sur les vrais dictionnaires, mots appris et récents (dont leur effacement par l'app), emojis (catégories, tons, recherche), texte stylisé, favoris, packs de stickers, les 44 thèmes du catalogue, réglages, géométrie, droits signés (signature, falsification, échéance), confidentialité |
 | `gradlew :keyboard:connectedDebugAndroidTest` | 3 tests sur émulateur ou téléphone, avec de vrais appuis sur les touches : correction dans un champ texte ; ni suggestion ni correction dans un champ mot de passe ; ouverture du clavier aussi rapide que le clavier du système |
 
 ## Performances mesurées (H17)

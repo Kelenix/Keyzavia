@@ -40,7 +40,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          # 24: runs the Edge Functions' TypeScript tests without a build step.
+          node-version: '24'
+      - run: npm run test:functions
       - run: npm run env
       - run: docker compose up -d --build --wait --wait-timeout 600 db auth rest storage kong functions
       - run: docker compose run --rm --no-deps migrate

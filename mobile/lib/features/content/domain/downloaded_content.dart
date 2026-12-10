@@ -15,6 +15,7 @@ class DownloadedContent {
     required this.files,
     required this.sizeBytes,
     required this.directory,
+    this.access = ContentAccess.free,
   });
 
   factory DownloadedContent.fromJson(Map<String, Object?> json, Directory directory) =>
@@ -31,6 +32,8 @@ class DownloadedContent {
         files: (json['files']! as List).cast<String>(),
         sizeBytes: json['sizeBytes']! as int,
         directory: directory,
+        // Copies made before Inc-9 were all free: premium items could not be downloaded yet.
+        access: ContentAccess.values.asNameMap()[json['access']] ?? ContentAccess.free,
       );
 
   /// Written last: a folder without it is an unfinished download.
@@ -49,6 +52,9 @@ class DownloadedContent {
   final int sizeBytes;
   final Directory directory;
 
+  /// Free, or needing a right that may end (a rewarded video): the keyboard checks it (ADR-044).
+  final ContentAccess access;
+
   File get thumbnail => File('${directory.path}/thumbnail.png');
 
   Map<String, Object?> toJson() => {
@@ -59,6 +65,7 @@ class DownloadedContent {
     'version': version,
     'files': files,
     'sizeBytes': sizeBytes,
+    'access': access.name,
   };
 }
 

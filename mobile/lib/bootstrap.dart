@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
@@ -9,7 +10,8 @@ import 'core/storage/preferences.dart';
 import 'features/about/licenses.dart';
 
 /// Loads what every screen reads synchronously, while Android still shows the splash screen.
-Future<void> bootstrap(AppConfig config) async {
+/// [overrides]: the `dev` flavor's simulations (ADR-008).
+Future<void> bootstrap(AppConfig config, {List<Override> overrides = const []}) async {
   WidgetsFlutterBinding.ensureInitialized();
   const bridge = KeyboardBridge();
   final (preferences, platform) = await (
@@ -23,6 +25,7 @@ Future<void> bootstrap(AppConfig config) async {
         appConfigProvider.overrideWithValue(config),
         preferencesProvider.overrideWithValue(preferences),
         platformInfoProvider.overrideWithValue(platform),
+        ...overrides,
       ],
       child: const KeyzaviaApp(),
     ),

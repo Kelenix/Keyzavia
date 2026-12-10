@@ -1,9 +1,10 @@
 {
   "name": "keyzavia",
   "private": true,
+  "type": "module",
   "description": "Commandes de l'environnement local Keyzavia (voir README).",
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   },
   "scripts": {
     "env": "node infrastructure/scripts/kz.mjs env",
@@ -12,6 +13,7 @@
     "logs": "node infrastructure/scripts/kz.mjs logs",
     "restart": "node infrastructure/scripts/kz.mjs restart",
     "test:db": "node infrastructure/scripts/kz.mjs test",
+    "test:functions": "node --test backend/supabase/functions/_shared/*.test.ts",
     "reset": "node infrastructure/scripts/kz.mjs reset",
     "wipe": "node infrastructure/scripts/kz.mjs wipe",
     "backup": "node infrastructure/scripts/kz.mjs backup",

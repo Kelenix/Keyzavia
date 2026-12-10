@@ -8,12 +8,9 @@
 // with the user's access token (anonymous too).
 // 200 {kind, slug, version, config, files: [{name, url, sha256, size}]}; `url` is relative to the
 // API; `config` is the theme's configuration (null for the other kinds).
+import { callerId, fail, rest, SERVICE_HEADERS, SLUG, SUPABASE_URL } from '../_shared/server.ts';
 
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
-const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 const URL_LIFETIME_SECONDS = 600;
-const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const BUNDLED_FONT = 'inter';
 
 type Kind = 'theme' | 'sticker_pack' | 'font' | 'sound';
@@ -55,28 +52,8 @@ const KINDS: Record<Kind, { table: string; select: string; files: (item: any) =>
   },
 };
 
-const fail = (status: number, error: string) => Response.json({ error }, { status });
-
 const file = (name: string, stored: StoredFile): PackageFile =>
   ({ name, path: stored.file_path, sha256: stored.sha256, size: stored.size_bytes });
-
-/** PostgREST as the service role (bypasses RLS: every check is done here). */
-async function rest<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-    ...init,
-    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json', ...init.headers },
-  });
-  if (!res.ok) throw new Error(`rest ${path.split('?')[0]} ${res.status}`);
-  return (res.status === 201 ? undefined : await res.json()) as T;
-}
-
-/** The user behind the access token, as the auth service sees it (expired or revoked: none). */
-async function callerId(req: Request): Promise<string | null> {
-  const authorization = req.headers.get('Authorization');
-  if (!authorization?.startsWith('Bearer ')) return null;
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: ANON_KEY, Authorization: authorization } });
-  return res.ok ? ((await res.json()).id ?? null) : null;
-}
 
 /** Free for everyone; premium with Keyzavia Plus or its own right; purchase with its own right (H4). */
 function isAllowed(kind: Kind, item: Item, rights: Right[]): boolean {
@@ -113,7 +90,7 @@ async function themeFiles(theme: Theme): Promise<PackageFile[]> {
 async function signedUrl(path: string): Promise<string> {
   const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/content/${path}`, {
     method: 'POST',
-    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' },
+    headers: { ...SERVICE_HEADERS, 'Content-Type': 'application/json' },
     body: JSON.stringify({ expiresIn: URL_LIFETIME_SECONDS }),
   });
   if (!res.ok) throw new Error(`sign ${res.status}`);

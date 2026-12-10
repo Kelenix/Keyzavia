@@ -22,12 +22,16 @@ bool isOffline(Object error) =>
     error is FunctionsFetchException ||
     error is ServerUnavailable;
 
-/// Where the session of this installation is kept: Android's encrypted storage (Keystore).
+/// Where the session of this installation is kept: Android's encrypted storage (Keystore), one
+/// per server, so that a build pointed at another server (local, hosted) never hands it a
+/// session it did not issue, which it would refuse.
 class SessionStore {
-  const SessionStore([this._storage = const FlutterSecureStorage()]);
+  const SessionStore(this.server, [this._storage = const FlutterSecureStorage()]);
 
-  static const _key = 'auth.session';
+  final String server;
   final FlutterSecureStorage _storage;
+
+  String get _key => 'auth.session@$server';
 
   Future<String?> read() => _storage.read(key: _key);
   Future<void> save(String session) => _storage.write(key: _key, value: session);
@@ -40,10 +44,10 @@ class Backend {
   Backend({
     required this.url,
     required String key,
-    SessionStore store = const SessionStore(),
+    SessionStore? store,
     http.Client? httpClient,
   }) : client = SupabaseClient(url, key, httpClient: httpClient),
-       _store = store;
+       _store = store ?? SessionStore(url);
 
   final String url;
   final SupabaseClient client;

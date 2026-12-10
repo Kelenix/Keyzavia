@@ -1,7 +1,7 @@
 // Creates the local .env (random secrets, signed API keys) and the app's dev configuration
 // mobile/env/dev.json. Existing values are kept, so it is safe to run again; --force regenerates.
 //   node infrastructure/scripts/env/init-env.mjs [--force]
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHmac, generateKeyPairSync, randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,19 +34,37 @@ if (!values.JWT_SECRET || !values.ANON_KEY || !values.SERVICE_ROLE_KEY) {
   values.SERVICE_ROLE_KEY = signJwt({ role: 'service_role', iss: 'keyzavia-local', iat, exp }, values.JWT_SECRET);
 }
 
+/** A new ECDSA P-256 key pair: private key as PKCS#8, public key as SPKI, both DER in base64. */
+function ecKeyPair() {
+  const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  return {
+    privateKey: privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64'),
+    publicKey: publicKey.export({ type: 'spki', format: 'der' }).toString('base64'),
+  };
+}
+if (!values.RIGHTS_SIGNING_KEY || !values.RIGHTS_PUBLIC_KEY) {
+  const pair = ecKeyPair();
+  values.RIGHTS_SIGNING_KEY = pair.privateKey;
+  values.RIGHTS_PUBLIC_KEY = pair.publicKey;
+}
+values.MOCK_SIGNING_KEY ||= ecKeyPair().privateKey;
+
 // Same layout and comments as .env.example, with the values filled in.
 const output = template.replace(/^([A-Z0-9_]+)=.*$/gm, (_, key) => `${key}=${values[key] ?? ''}`);
 writeFileSync(ENV_FILE, output);
 
 // App configuration for the dev flavor (--dart-define-from-file). The emulator reaches the
-// host through 10.0.2.2. Only public values: the anon key is designed to ship in clients.
+// host through 10.0.2.2. Only public values: the anon key is designed to ship in clients, the
+// rights key only checks signatures.
 const port = values.KONG_HTTP_PORT || '8000';
 const devJson = resolve(ROOT, 'mobile/env/dev.json');
 mkdirSync(dirname(devJson), { recursive: true });
-writeFileSync(
-  devJson,
-  `${JSON.stringify({ SUPABASE_URL: `http://10.0.2.2:${port}`, SUPABASE_ANON_KEY: values.ANON_KEY }, null, 2)}\n`,
-);
+const app = {
+  SUPABASE_URL: `http://10.0.2.2:${port}`,
+  SUPABASE_ANON_KEY: values.ANON_KEY,
+  RIGHTS_PUBLIC_KEY: values.RIGHTS_PUBLIC_KEY,
+};
+writeFileSync(devJson, `${JSON.stringify(app, null, 2)}\n`);
 
 console.log(`.env ${Object.keys(existing).length ? 'updated' : 'created'}, mobile/env/dev.json written.`);
 console.log(`Admin test accounts: admin@keyzavia.test / editor@keyzavia.test (password: ADMIN_SEED_PASSWORD in .env)`);
