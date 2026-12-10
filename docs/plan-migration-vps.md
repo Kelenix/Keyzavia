@@ -5,7 +5,7 @@
 
 ## Objectif
 
-Héberger le backend de tes apps sur ton VPS Hostinger et ne plus payer Supabase Cloud.
+Héberger le backend de tes apps sur ton VPS Hostinger KVM 2 et ne plus payer Supabase Cloud.
 Aujourd'hui, Supabase coûte environ 45 USD par mois : l'abonnement Pro, plus le calcul de
 3 projets presque inutilisés. Le logiciel Supabase (PostgreSQL, Auth, API, Storage, fonctions)
 est libre : on le garde, installé sur le VPS. Les apps ne changent donc que leur adresse et leur
@@ -13,7 +13,21 @@ clé.
 
 ## État relevé le 2026-12-10
 
-### Le VPS (alias SSH `kelenix-vps`)
+### Le serveur cible : ton KVM 2 (alias SSH `ocd-vps`)
+
+- **Système :** Ubuntu 26.04.
+- **Capacité :** 2 vCPU, 7,7 Go de mémoire, 96 Go de disque.
+- **Il héberge déjà :** liveocd.com, foliorive.com, cv30secondes.com, sysitravel.com et, depuis
+  le 10 décembre, **kelenix.com** (déménagé depuis l'ancien VPS).
+- **Avec kelenix.com, il reste de la marge :** environ 3,8 Go de mémoire disponible, charge
+  moyenne sous 1 sur 2 processeurs, disque rempli à 21 %.
+- **Ses conventions :**
+  - chaque app tourne dans Docker, avec des ports ouverts seulement sur la boucle locale ;
+  - un fichier nginx par app, avec un certificat Let's Encrypt (certbot) ;
+  - une sauvegarde chaque nuit dans `/opt/backups/<app>`, gardée 14 jours. Elle reste sur le
+    même disque, comme sur l'ancien VPS.
+
+### L'ancien VPS (alias SSH `kelenix-vps`)
 
 - **Système :** Ubuntu 24.04.
 - **Capacité :** **1 vCPU, 3,8 Go de mémoire, 48 Go de disque** : ce sont les caractéristiques
@@ -78,10 +92,8 @@ confidentialité sur le Play Store et l'expéditeur de ses e-mails : `keyzavia.c
 
 ## Étape 0 : préparer le VPS (avant toute migration)
 
-1. **Passer au KVM 2** (2 vCPU, 8 Go, 100 Go) depuis hPanel : VPS → Mettre à niveau.
-   - Coût : environ 3 € par mois de plus au renouvellement (11,99 € → 14,99 €).
-   - Vérifie sur la page de mise à niveau que l'adresse IP et les données sont conservées.
-   - Sur le serveur actuel, 4 apps de plus ne tiennent pas : il en faut environ 1,2 Go.
+1. **Installer les apps sur le KVM 2**, pas sur l'ancien VPS. L'ancien est saturé : 4 apps de
+   plus demandent environ 1,2 Go. Le KVM 2 en a 3,8 de libres. Rien à acheter.
 2. **Sauvegardes hors du serveur.** Créer un espace de stockage objet : Cloudflare R2 (offre
    gratuite) ou Backblaze B2 (quelques centimes par mois). Une copie quotidienne y envoie les
    sauvegardes de **toutes** les apps, y compris celles déjà en place. On teste une
@@ -93,7 +105,7 @@ confidentialité sur le Play Store et l'expéditeur de ses e-mails : `keyzavia.c
 
 ## Migration d'une app (même méthode pour chacune)
 
-1. **Pile sur le VPS.** Dans `/opt/<app>/`, sur le modèle de Melodya : `postgres`, `gotrue`,
+1. **Pile sur le VPS.** Dans `/opt/<app>/`, sur le modèle de Foliorive, déjà en place sur le KVM 2 : `postgres`, `gotrue`,
    `postgrest`, `storage-api` (si l'app stocke des fichiers), `edge-runtime` (fonctions), une
    passerelle nginx et un conteneur de sauvegarde quotidienne. Chaque service a une limite de
    mémoire, et les ports restent liés à `127.0.0.1`.
@@ -123,7 +135,7 @@ confidentialité sur le Play Store et l'expéditeur de ses e-mails : `keyzavia.c
 
 ## Ordre proposé
 
-1. **Étape 0** : KVM 2, sauvegardes hors serveur, surveillance.
+1. **Étape 0** : sauvegardes hors serveur, surveillance, SMTP.
 2. **Journal de Langue, puis Flirt Coach, puis Histoires du Soir.** Chaque projet supprimé du
    Cloud économise environ 10 USD par mois.
 3. **Résilier le plan Pro** (repasser l'organisation « Application Mobile » en Free) dès qu'elle
@@ -138,7 +150,7 @@ confidentialité sur le Play Store et l'expéditeur de ses e-mails : `keyzavia.c
 
 | Poste | Coût |
 |---|---|
-| VPS KVM 2 | environ 7,79 €/mois (offre 24 mois), 14,99 €/mois au renouvellement |
+| VPS KVM 2 | déjà payé : aucun coût en plus |
 | Sauvegardes hors serveur | 0 à 1 €/mois |
 | Domaine | aucun (kelenix.com déjà à toi) |
 | SMTP | 0 € (offre gratuite) |
@@ -148,12 +160,10 @@ Au lieu d'environ 45 USD par mois.
 
 ## Ce que tu dois faire toi-même
 
-1. **Mettre le VPS au KVM 2** dans hPanel. Si tu as déjà un KVM 2 ailleurs, dis-moi lequel : le
-   serveur `kelenix-vps` est un KVM 1.
-2. **Créer les enregistrements A** chez Squarespace, ou me laisser le faire dans ton Chrome.
-3. **Ouvrir le compte de sauvegarde** (R2 ou B2) et **le compte SMTP** (Brevo). Tu écris toi-même
+1. **Créer les enregistrements A** chez Squarespace, ou me laisser le faire dans ton Chrome.
+2. **Ouvrir le compte de sauvegarde** (R2 ou B2) et **le compte SMTP** (Brevo). Tu écris toi-même
    leurs clés dans le `.env` du VPS.
-4. **Mettre le dépôt d'Histoires du Soir sur ce PC**, ou me dire où il est.
-5. **Réunir les secrets des fonctions** (Anthropic, RevenueCat, AdMob) et les identifiants
+3. **Mettre le dépôt d'Histoires du Soir sur ce PC**, ou me dire où il est.
+4. **Réunir les secrets des fonctions** (Anthropic, RevenueCat, AdMob) et les identifiants
    Google et Apple de Journal de Langue.
-6. **Valider chaque suppression** de projet Supabase Cloud.
+5. **Valider chaque suppression** de projet Supabase Cloud.
