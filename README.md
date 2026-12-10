@@ -56,6 +56,7 @@ simulés (`is_demo`, `environment = mock`) : aucun paiement réel n'est possible
 | `npm run test:functions` | Tests des briques des fonctions serveur (signatures, droits, Google Play, AdMob) |
 | `npm run test:accounts` | Compte facultatif de bout en bout, pile démarrée : ajout d'un e-mail par code (lu dans Mailpit), reconnexion, synchronisation, statistiques consenties, suppression depuis la page web |
 | `npm run test:subscriptions` | Cycle de vie de Keyzavia Plus de bout en bout, pile démarrée : achat, renouvellement, résiliation, expiration, paiement en attente ou refusé, grâce, suspension, remboursement, révocation, restauration, notifications |
+| `npm run perf` | Mesures de performance sur le téléphone ou l'émulateur branché (efface les données de l'app) : démarrage, fluidité, mémoire, frappe, ouverture du clavier, taille de l'APK ([`docs/performance.md`](docs/performance.md)) |
 | `npm run reset` | Remettre les données de démonstration à leur état initial |
 | `npm run backup` | Sauvegarder base et fichiers dans `infrastructure/backups/<date>/` |
 | `npm run restore -- <dossier> --yes` | Restaurer une sauvegarde (remplace les données locales) |
@@ -128,8 +129,19 @@ cd android
 ```
 
 Côté serveur (à la racine) : `npm run test:functions` puis, la pile Docker démarrée,
-`npm run test:db`, `npm run test:subscriptions` et `npm run test:accounts`. Revue de sécurité :
-[`docs/security-review.md`](docs/security-review.md).
+`npm run test:db`, `npm run test:subscriptions` et `npm run test:accounts`.
+
+Parcours de bout en bout de la vraie app sur un émulateur ou un téléphone de test (ses données
+d'application sont effacées), pile Docker démarrée :
+
+```powershell
+cd mobile
+flutter test integration_test --flavor dev --dart-define-from-file=env/dev.json
+```
+
+Plan de tests du §25 : [`docs/qa/test-plan.md`](docs/qa/test-plan.md). Revue de sécurité :
+[`docs/security-review.md`](docs/security-review.md). Performances :
+[`docs/performance.md`](docs/performance.md).
 
 ## Régénérer le brand kit et les contenus de démo
 

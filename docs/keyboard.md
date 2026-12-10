@@ -153,9 +153,12 @@ d'Android ».
 | Commande (dans `mobile/android`) | Ce qui est vérifié |
 |---|---|
 | `gradlew :keyboard:testDebugUnitTest` | 87 tests JVM : dispositions, profils de champ, majuscules, moteur de frappe (correction, annulation, double espace), suggestions sur les vrais dictionnaires, mots appris et récents (dont leur effacement par l'app), emojis (catégories, tons, recherche), texte stylisé, favoris, packs de stickers (dont leur accès premium), les 44 thèmes du catalogue, réglages, géométrie, droits signés (signature, falsification, échéance), confidentialité |
-| `gradlew :keyboard:connectedDebugAndroidTest` | 3 tests sur émulateur ou téléphone, avec de vrais appuis sur les touches : correction dans un champ texte ; ni suggestion ni correction dans un champ mot de passe ; ouverture du clavier aussi rapide que le clavier du système |
+| `gradlew :keyboard:connectedDebugAndroidTest` | 4 tests sur émulateur ou téléphone, avec de vrais appuis sur les touches : correction dans un champ texte ; ni suggestion ni correction dans un champ mot de passe ; ouverture du clavier aussi rapide que le clavier du système ; un appui (suggestions et dessin compris) sous 16 ms avec le thème le plus lourd |
 
 ## Performances mesurées (H17)
+
+Mesures à jour, méthode (`npm run perf`) et profil d'entrée de gamme : [`docs/performance.md`](performance.md).
+Le tableau ci-dessous date de l'Inc-3.
 
 Émulateur Pixel, Android 13, x86_64, le 2026-12-09. Le clavier Google (Gboard) sert de référence
 sur le même appareil.

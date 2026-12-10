@@ -154,7 +154,9 @@
 ## Tâche 12 : Essayer le clavier sur un vrai téléphone
 - **Pourquoi** : l'émulateur est trop lent pour valider l'ouverture du clavier en moins de 300 ms
   (H17) ; un vrai téléphone, idéalement d'entrée de gamme, donne la mesure réelle.
-- **Quand** : quand tu veux, au plus tard avant l'Inc-12 (tests et optimisation).
+- **Quand** : quand tu veux, avant la publication (Inc-13). L'Inc-12 a été mesurée sur un
+  émulateur d'entrée de gamme (ADR-057) ; un vrai téléphone confirme le rendu graphique et
+  l'ouverture du clavier.
 - **Étapes** :
   1. Activer le mode développeur et le débogage USB du téléphone, puis le brancher au PC.
   2. Me le dire : j'installe l'application et je lance les tests du clavier dessus.
@@ -168,9 +170,13 @@
   6. Dans Créer : faire un thème avec une vraie photo prise par le téléphone (grande, en portrait),
      la recadrer, l'enregistrer et l'appliquer (ADR-038). Le sélecteur de photos change selon la
      version d'Android et la marque.
+  7. Me laisser lancer `npm run perf` (efface les données de l'application de développement) et
+     les vérifications sur appareil de `docs/qa/test-plan.md` : mode avion, serveur arrêté,
+     fermeture forcée pendant un téléchargement, redémarrage, mise à jour, rotation.
 - **Coût** : aucun.
 - **Vérification** : le test `opensAsFastAsTheSystemKeyboard` passe sur le téléphone avec une
-  ouverture médiane inférieure à 300 ms ; un sticker part dans chacune des applications essayées ;
+  ouverture médiane inférieure à 300 ms ; dans `docs/performance.md`, le rendu des images au
+  défilement passe sous 16 ms ; un sticker part dans chacune des applications essayées ;
   la photo du thème créé apparaît droite et bien cadrée dans le clavier.
 
 ## Tâche 13 : Ouvrir le back-office en production

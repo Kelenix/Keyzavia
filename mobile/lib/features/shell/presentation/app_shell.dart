@@ -57,6 +57,53 @@ class _AppShellState extends ConsumerState<AppShell> {
       })
       ..listen(rightsProvider, (_, _) => _enforceRights())
       ..watch(interstitialProvider);
+    final destinations = [
+      (icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: l10n.navHome),
+      (
+        icon: Icons.explore_outlined,
+        selectedIcon: Icons.explore_rounded,
+        label: l10n.navExplore,
+      ),
+      (icon: Icons.add_rounded, selectedIcon: Icons.add_rounded, label: l10n.navCreate),
+      (
+        icon: Icons.keyboard_outlined,
+        selectedIcon: Icons.keyboard_rounded,
+        label: l10n.navMyThemes,
+      ),
+      (
+        icon: Icons.person_outline_rounded,
+        selectedIcon: Icons.person_rounded,
+        label: l10n.navProfile,
+      ),
+    ];
+    void select(int index) => shell.goBranch(index, initialLocation: index == shell.currentIndex);
+
+    // A phone held sideways is too short for a bar under the screen: the sections go to its side.
+    if (MediaQuery.sizeOf(context).height < 480) {
+      return Scaffold(
+        body: Row(
+          children: [
+            SafeArea(
+              right: false,
+              child: NavigationRail(
+                selectedIndex: shell.currentIndex,
+                onDestinationSelected: select,
+                labelType: NavigationRailLabelType.selected,
+                destinations: [
+                  for (final d in destinations)
+                    NavigationRailDestination(
+                      icon: Icon(d.icon),
+                      selectedIcon: Icon(d.selectedIcon),
+                      label: Text(d.label),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(child: shell),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       // The sections scroll beneath the floating bar, to the edge of the screen; the bar's height
       // reaches them as bottom padding (ADR-058), and as view padding so that their floating
@@ -75,26 +122,8 @@ class _AppShellState extends ConsumerState<AppShell> {
       ),
       bottomNavigationBar: FloatingNavBar(
         selectedIndex: shell.currentIndex,
-        onSelected: (index) => shell.goBranch(index, initialLocation: index == shell.currentIndex),
-        destinations: [
-          (icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: l10n.navHome),
-          (
-            icon: Icons.explore_outlined,
-            selectedIcon: Icons.explore_rounded,
-            label: l10n.navExplore,
-          ),
-          (icon: Icons.add_rounded, selectedIcon: Icons.add_rounded, label: l10n.navCreate),
-          (
-            icon: Icons.keyboard_outlined,
-            selectedIcon: Icons.keyboard_rounded,
-            label: l10n.navMyThemes,
-          ),
-          (
-            icon: Icons.person_outline_rounded,
-            selectedIcon: Icons.person_rounded,
-            label: l10n.navProfile,
-          ),
-        ],
+        onSelected: select,
+        destinations: destinations,
       ),
     );
   }

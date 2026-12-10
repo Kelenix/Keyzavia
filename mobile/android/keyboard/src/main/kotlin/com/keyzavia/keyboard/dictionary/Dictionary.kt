@@ -67,12 +67,17 @@ class Dictionary private constructor(
         val result = ArrayList<Int>(2)
         var i = table[hash(chars, 0, chars.size) and (table.size - 1)]
         while (i >= 0) {
-            if (foldedLength(i) == chars.size && (chars.indices).all { folded[foldStart[i] + it] == chars[it] }) {
+            if (foldedLength(i) == chars.size && sameFold(i, chars)) {
                 result.add(i)
             }
             i = next[i]
         }
         return result
+    }
+
+    private fun sameFold(i: Int, chars: CharArray): Boolean {
+        for (k in chars.indices) if (folded[foldStart[i] + k] != chars[k]) return false
+        return true
     }
 
     private fun hash(chars: CharArray, start: Int, length: Int): Int {

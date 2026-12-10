@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:supabase/supabase.dart';
 
 import '../../../core/backend/backend.dart';
+import '../../../core/backend/patient_client.dart';
 import '../../../core/storage/files.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/domain/catalog.dart';
@@ -24,7 +25,7 @@ class ContentDownloader {
     required this.images,
     required this.freeSpace,
     http.Client? client,
-  }) : _http = client ?? http.Client();
+  }) : _http = client ?? PatientClient();
 
   final Backend? backend;
 

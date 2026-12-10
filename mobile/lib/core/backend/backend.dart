@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:supabase/supabase.dart';
 
 import '../config/app_config.dart';
+import 'patient_client.dart';
 
 /// No server in this build (see [AppConfig.hasServer]).
 class ServerUnavailable implements Exception {
@@ -49,7 +50,7 @@ class Backend {
   }) : client = SupabaseClient(
          url,
          key,
-         httpClient: httpClient,
+         httpClient: httpClient ?? PatientClient(),
          // E-mail codes only (ADR-052): no link opens the app, so no PKCE verifier to keep.
          authOptions: const AuthClientOptions(authFlowType: AuthFlowType.implicit),
        ),

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../../../core/backend/backend.dart';
+import '../../../core/backend/patient_client.dart';
 import '../../../core/storage/files.dart';
 import '../domain/catalog.dart';
 
@@ -95,7 +96,7 @@ class CatalogRepository {
 /// carry the theme version, so a saved picture never goes out of date.
 class CatalogImages {
   CatalogImages({required this.backend, required this.directory, http.Client? client})
-    : _http = client ?? http.Client();
+    : _http = client ?? PatientClient();
 
   final Backend? backend;
   final Directory directory;
