@@ -28,10 +28,14 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: dart format --output=none --set-exit-if-changed lib test integration_test test_driver
       - run: flutter analyze
       - run: flutter test
       - run: flutter build apk --debug --flavor dev
+      # Keyboard (Kotlin): typing, suggestions, themes, rights and KeyboardPrivacyTest (H15). The
+      # build above writes the Gradle wrapper and local.properties.
+      - run: ./gradlew :keyboard:testDebugUnitTest
+        working-directory: mobile/android
 
   backend:
     name: Backend (Docker + tests pgTAP)
@@ -44,7 +48,7 @@ jobs:
           node-version: '24'
       - run: npm run test:functions
       - run: npm run env
-      - run: docker compose up -d --build --wait --wait-timeout 600 db auth rest storage kong functions
+      - run: docker compose up -d --build --wait --wait-timeout 600 db auth rest storage kong functions mailpit web
       - run: docker compose run --rm --no-deps migrate
       - run: docker compose run --rm --no-deps seed-assets
       - run: npm run test:db
@@ -52,6 +56,8 @@ jobs:
         run: curl --fail --silent http://localhost:8000/functions/v1/health
       # Each case of a Keyzavia Plus subscription's life, with the Google Play simulation (ADR-049).
       - run: npm run test:subscriptions
+      # Optional account by e-mail code (read in Mailpit), sync, statistics, deletion (ADR-052 to 055).
+      - run: npm run test:accounts
       - if: failure()
         run: docker compose logs --tail 200
 

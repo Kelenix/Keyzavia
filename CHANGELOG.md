@@ -5,6 +5,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 ## [Non publié]
 
 ### Ajouté
+- Plan de tests du §25 (`docs/qa/test-plan.md`) et mesures de performance reproductibles
+  (`npm run perf`, `docs/performance.md`) sur un profil d'entrée de gamme (2 cœurs, 2 Go).
+- Parcours de bout en bout de la vraie application (`mobile/integration_test/`) : thème gratuit
+  trouvé dans Explorer puis appliqué, thème acheté puis appliqué, fluidité du défilement.
+- Tests du téléphone tenu à l'horizontale (accueil et 21 écrans) et test de vitesse du clavier
+  (`KeyboardPerformanceTest`).
+- Intégration continue : tests du clavier et parcours des comptes.
 - Compte facultatif (Profil › Compte) : ajout d'un e-mail par code à 6 chiffres, sans mot de
   passe ; la session anonyme garde ses achats, droits et favoris. Connexion à un compte existant
   sur un autre téléphone, favoris réunis et réglages du clavier repris ; déconnexion.
@@ -109,6 +116,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 - Intégration continue GitHub Actions (format, analyse, tests, build).
 
 ### Corrigé
+- Suggestions du clavier 3 à 4 fois plus rapides (mêmes résultats) : un appui de touche reste
+  sous 16 ms, et le dictionnaire se charge 5 fois plus vite.
+- Un serveur qui ne répond plus ne bloque plus l'application : au bout de 30 s, elle se comporte
+  comme hors connexion, et un téléchargement coupé reprend à la tentative suivante.
+- L'écran Créer vide débordait quand le téléphone est tenu à l'horizontale.
+- Téléphone tenu à l'horizontale : les cinq sections passent sur le côté de l'écran, ce qui
+  double la place laissée au contenu (la barre du bas et la bannière en prenaient les deux tiers).
 - Une session ouverte sur un autre serveur (version locale puis hébergée, ou l'inverse) n'est
   plus réutilisée : chaque serveur garde la sienne, l'application ne se retrouve plus refusée
   partout.

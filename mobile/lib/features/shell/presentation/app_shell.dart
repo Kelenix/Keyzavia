@@ -8,7 +8,7 @@ import '../../billing/application/billing_providers.dart';
 import '../../content/application/keyboard_content.dart';
 import '../../themes/application/theme_providers.dart';
 
-/// Bottom navigation with the five main sections (INTAKE §11 « Navigation principale »). Past the
+/// Navigation between the five main sections (INTAKE §11 « Navigation principale »). Past the
 /// onboarding, it also completes interrupted purchases, keeps an interstitial ready, and tells
 /// the user when a theme, font or sound is no longer included: a video's day or Keyzavia Plus
 /// over (§12.3, §13, §14).
@@ -56,38 +56,53 @@ class _AppShellState extends ConsumerState<AppShell> {
       })
       ..listen(rightsProvider, (_, _) => _enforceRights())
       ..watch(interstitialProvider);
+    final sections = [
+      (Icons.home_outlined, Icons.home_rounded, l10n.navHome),
+      (Icons.explore_outlined, Icons.explore_rounded, l10n.navExplore),
+      (Icons.add_circle_outline_rounded, Icons.add_circle_rounded, l10n.navCreate),
+      (Icons.keyboard_outlined, Icons.keyboard_rounded, l10n.navMyThemes),
+      (Icons.person_outline_rounded, Icons.person_rounded, l10n.navProfile),
+    ];
+    void select(int index) => shell.goBranch(index, initialLocation: index == shell.currentIndex);
+
+    // A phone held sideways is too short for a bar under the screen: the sections go to its side.
+    if (MediaQuery.sizeOf(context).height < 480) {
+      return Scaffold(
+        body: Row(
+          children: [
+            SafeArea(
+              right: false,
+              child: NavigationRail(
+                selectedIndex: shell.currentIndex,
+                onDestinationSelected: select,
+                labelType: NavigationRailLabelType.selected,
+                destinations: [
+                  for (final (icon, selectedIcon, label) in sections)
+                    NavigationRailDestination(
+                      icon: Icon(icon),
+                      selectedIcon: Icon(selectedIcon),
+                      label: Text(label),
+                    ),
+                ],
+              ),
+            ),
+            Expanded(child: shell),
+          ],
+        ),
+      );
+    }
     return Scaffold(
       body: shell,
       bottomNavigationBar: NavigationBar(
         selectedIndex: shell.currentIndex,
-        onDestinationSelected: (index) =>
-            shell.goBranch(index, initialLocation: index == shell.currentIndex),
+        onDestinationSelected: select,
         destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home_rounded),
-            label: l10n.navHome,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.explore_outlined),
-            selectedIcon: const Icon(Icons.explore_rounded),
-            label: l10n.navExplore,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.add_circle_outline_rounded),
-            selectedIcon: const Icon(Icons.add_circle_rounded),
-            label: l10n.navCreate,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.keyboard_outlined),
-            selectedIcon: const Icon(Icons.keyboard_rounded),
-            label: l10n.navMyThemes,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.person_outline_rounded),
-            selectedIcon: const Icon(Icons.person_rounded),
-            label: l10n.navProfile,
-          ),
+          for (final (icon, selectedIcon, label) in sections)
+            NavigationDestination(
+              icon: Icon(icon),
+              selectedIcon: Icon(selectedIcon),
+              label: label,
+            ),
         ],
       ),
     );

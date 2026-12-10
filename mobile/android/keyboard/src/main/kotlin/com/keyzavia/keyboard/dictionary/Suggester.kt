@@ -4,11 +4,21 @@ import com.keyzavia.keyboard.engine.KeyboardPage
 import kotlin.math.abs
 import kotlin.math.min
 
-/** Neighbouring letters on the layout: hitting a neighbour is the most common typo. */
-class Proximity private constructor(private val neighbours: Map<Char, Set<Char>>) {
-    fun near(a: Char, b: Char): Boolean = neighbours[a]?.contains(b) == true
+/**
+ * Neighbouring letters on the layout: hitting a neighbour is the most common typo. Asked for every
+ * letter compared by [Suggester], so kept in a flat table (layout letters are ASCII).
+ */
+class Proximity private constructor(neighbours: Map<Char, Set<Char>>) {
+    private val table = BooleanArray(ASCII * ASCII).also { table ->
+        for ((a, others) in neighbours) for (b in others) {
+            if (a.code < ASCII && b.code < ASCII) table[a.code * ASCII + b.code] = true
+        }
+    }
+
+    fun near(a: Char, b: Char): Boolean = a.code < ASCII && b.code < ASCII && table[a.code * ASCII + b.code]
 
     companion object {
+        private const val ASCII = 128
         val NONE = Proximity(emptyMap())
 
         fun of(letters: KeyboardPage): Proximity {
@@ -140,7 +150,8 @@ class Suggester(
 
     private fun startsWith(i: Int, prefix: String): Boolean {
         val start = dictionary.foldStart[i]
-        return prefix.indices.all { dictionary.folded[start + it] == prefix[it] }
+        for (k in prefix.indices) if (dictionary.folded[start + k] != prefix[k]) return false
+        return true
     }
 
     /** Typos rarely touch the first letter: it must match, be a neighbour, or be swapped with the second. */
@@ -151,21 +162,30 @@ class Suggester(
             (dictionary.foldedLength(i) > 1 && first == typed[1] && dictionary.folded[start + 1] == typed[0])
     }
 
-    /** Weighted Damerau-Levenshtein distance, abandoned as soon as it exceeds [maxCost]. */
+    /**
+     * Weighted Damerau-Levenshtein distance, abandoned as soon as it exceeds [maxCost]. Only the
+     * band of cells within maxCost / ONE_EDIT of the diagonal can stay under [maxCost] (each step
+     * off it costs ONE_EDIT): the others count as [FAR], which leaves every result up to [maxCost]
+     * unchanged.
+     */
     private fun distance(a: String, i: Int, maxCost: Int, rows: Array<IntArray>): Int {
         val b = dictionary.folded
         val bStart = dictionary.foldStart[i]
         val bLength = dictionary.foldedLength(i)
-        if (bLength >= rows[0].size) return Int.MAX_VALUE
+        if (bLength >= rows[0].size - 1) return Int.MAX_VALUE
+        val band = maxCost / ONE_EDIT
         var before = rows[0]
         var previous = rows[1]
         var current = rows[2]
         for (y in 0..bLength) previous[y] = y * ONE_EDIT
         for (x in 1..a.length) {
-            current[0] = x * ONE_EDIT
-            var rowMin = current[0]
+            val first = maxOf(1, x - band)
+            val last = minOf(bLength, x + band)
+            current[first - 1] = if (first == 1) x * ONE_EDIT else FAR
+            current[last + 1] = FAR // read as the cell above by the next row
+            var rowMin = current[first - 1]
             val ac = a[x - 1]
-            for (y in 1..bLength) {
+            for (y in first..last) {
                 val bc = b[bStart + y - 1]
                 val substitution = when {
                     ac == bc -> 0
@@ -205,5 +225,6 @@ class Suggester(
         const val LEARNED_SCORE = 135
         const val MAX_FREQUENCY = 255
         const val RARE_FORM_MARGIN = 40
+        const val FAR = Int.MAX_VALUE / 2
     }
 }

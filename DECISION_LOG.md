@@ -7,6 +7,59 @@
 
 ---
 
+## ADR-058 — Délai maximal des appels réseau de l'application (§25, résilience)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôles : mobile-architect, qa-engineer)
+- **Contexte** : l'application n'avait aucun délai maximal. Un serveur qui accepte la connexion
+  mais ne répond plus (surcharge, réseau mobile très faible) laissait un écran en attente sans
+  fin, et un téléchargement dont le contenu s'arrête restait bloqué. L'INTAKE §25 demande de
+  tester « serveur indisponible » et « téléchargement interrompu ».
+- **Décision** : un client HTTP unique, `PatientClient` (`mobile/lib/core/backend/`), sert à
+  toutes les requêtes de l'application : Supabase, téléchargements et images du catalogue. Il
+  abandonne si la réponse ne commence pas dans les 30 s, ou si elle s'interrompt plus de 30 s.
+  L'échec est une `ClientException`, que l'application traite déjà comme une absence de réseau :
+  catalogue enregistré affiché, bouton Réessayer, téléchargement repris là où il s'est arrêté.
+- **Alternatives écartées** : un délai par appel (oublis faciles, code répété) ; un délai total
+  par requête (couperait un gros téléchargement lent mais régulier) ; 10 s (trop court sur un
+  réseau 2G/3G de pays émergent pour un fichier de thème).
+- **Conséquences** : aucune attente infinie ; aucun changement pour le clavier, qui ne fait aucun
+  appel réseau (H15). Tests : `patient_client_test.dart`.
+
+---
+
+## ADR-057 — Mesures de performance reproductibles sur un profil d'entrée de gamme (§24, H17)
+
+- **Date** : 2026-12-10
+- **Statut** : Accepté
+- **Décideur** : Claude (rôles : performance-engineer, qa-engineer)
+- **Contexte** : §24 exige des mesures reproductibles et documentées ; H17 fixe un appui < 16 ms,
+  une ouverture du clavier < 300 ms sur un téléphone d'entrée de gamme (2 Go), un clavier sous
+  60 Mo et aucune saccade. Aucun téléphone physique n'est branché à ce stade.
+- **Décision** :
+  - **Profil de référence** : émulateur `Keyzavia_Entree` — 2 cœurs, 2 Go de mémoire, écran
+    720 × 1600 à 320 dpi, Android 13, carte graphique simulée par le processeur. Il reproduit les
+    contraintes de mémoire et de processeur d'un téléphone d'entrée de gamme.
+  - **Une commande** : `npm run perf` mesure sur l'appareil branché le démarrage à froid
+    (médiane de 5), la fluidité du défilement en mode profil (`flutter drive`), la mémoire de
+    l'app et du clavier, la durée d'un appui et des suggestions (`KeyboardPerformanceTest`),
+    l'ouverture du clavier comparée au clavier du système et la taille de l'APK. Elle écrit
+    `mobile/build/perf/report.json` et le tableau de `docs/performance.md`.
+  - **Seuils vérifiés par les tests** : `KeyboardPerformanceTest` échoue si l'appui dépasse 16 ms
+    au 95e centile ; `opensAsFastAsTheSystemKeyboard` échoue si le clavier s'ouvre plus de 20 %
+    plus lentement que celui du système.
+  - **Limite assumée** : le temps de rendu graphique mesuré sur l'émulateur, sans vraie carte
+    graphique, n'est pas représentatif ; seul le temps de construction des images compte ici. Le
+    rendu et l'ouverture en moins de 300 ms se confirment sur un vrai téléphone (tâche
+    manuelle 12), avec la même commande.
+- **Alternatives écartées** : service de téléphones dans le nuage (Firebase Test Lab : compte et
+  coût, données envoyées à un tiers) ; mesures à la main (non reproductibles).
+- **Conséquences** : chaque régression de vitesse de frappe fait échouer un test ; les chiffres
+  se comparent d'une version à l'autre avec le même appareil.
+
+---
+
 ## ADR-056 — Notifications : boîte de réception, vérification en arrière-plan, rédaction dans le back-office (§11, §15, §17)
 
 - **Date** : 2026-12-10
