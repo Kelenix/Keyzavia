@@ -11,6 +11,10 @@ export interface RenderOptions {
   /** URL or data URI of the background image, when `background.type` is `image`. */
   backgroundHref?: string;
   layout?: 'qwerty' | 'azerty';
+  /** Font family of the labels, for fonts missing from FONT_FAMILIES (fonts added in the admin). */
+  fontFamily?: string;
+  /** CSS put in the SVG (@font-face rules), so that the SVG draws its fonts once turned into an image. */
+  fontCss?: string;
 }
 
 const DP_PER_WIDTH = 400; // the preview stands for a 400 dp wide phone keyboard
@@ -43,13 +47,14 @@ export function renderKeyboardSvg(theme: ThemeConfig, options: RenderOptions = {
   const layout = options.layout ?? 'qwerty';
   const rows: Key[][] = buildRows(layout, unit, pad);
   const parts: string[] = [];
-  const defs: string[] = [];
+  const defs: string[] = options.fontCss ? [`<style>${options.fontCss}</style>`] : [];
+  const family = options.fontFamily ?? FONT_FAMILIES[theme.text.font ?? 'inter'] ?? 'Inter';
 
   parts.push(background(theme, width, height, options.backgroundHref, defs));
-  parts.push(toolbar(theme, width, toolbarH, dp, LANGUAGE[layout]));
+  parts.push(toolbar(theme, width, toolbarH, dp, LANGUAGE[layout], family));
   rows.forEach((row, i) => {
     const y = toolbarH + pad + i * rowH;
-    for (const key of row) parts.push(renderKey(theme, key, y, rowH, gapX, gapY, dp));
+    for (const key of row) parts.push(renderKey(theme, key, y, rowH, gapX, gapY, dp, family));
   });
 
   return (
@@ -108,13 +113,12 @@ function background(theme: ThemeConfig, w: number, h: number, href: string | und
 }
 
 /** As in the keyboard: emoji, sticker, « Aa » (styled text), themes, language, settings. */
-function toolbar(theme: ThemeConfig, w: number, h: number, dp: number, language: string): string {
+function toolbar(theme: ThemeConfig, w: number, h: number, dp: number, language: string, family: string): string {
   const bar = theme.toolbar?.background ? `<rect width="${w}" height="${h}" fill="${color(theme.toolbar.background)}"/>` : '';
   const ink = color(theme.toolbar?.iconColor ?? theme.text.color);
   const s = 22 * dp;
   const cy = h / 2;
   const line = (width: number) => `fill="none" stroke="${ink}" stroke-width="${width * dp}" stroke-linejoin="round"`;
-  const family = FONT_FAMILIES[theme.text.font ?? 'inter'] ?? 'Inter';
   const bold = (size: number, cx: number, value: string) =>
     `<text x="${cx}" y="${cy}" dy="0.35em" text-anchor="middle" font-family="${family}" font-weight="bold" font-size="${size * dp}" fill="${ink}">${value}</text>`;
   const dot = (cx: number, dx: number, dy: number) => `<circle cx="${cx + dx * s}" cy="${cy + dy * s}" r="${s * 0.09}" fill="${ink}"/>`;
@@ -133,7 +137,9 @@ function toolbar(theme: ThemeConfig, w: number, h: number, dp: number, language:
   return bar + `<g opacity="0.9">${icons.map((icon, i) => icon(16 * dp + s / 2 + i * step)).join('')}</g>`;
 }
 
-function renderKey(theme: ThemeConfig, key: Key, rowY: number, rowH: number, gapX: number, gapY: number, dp: number): string {
+function renderKey(
+  theme: ThemeConfig, key: Key, rowY: number, rowH: number, gapX: number, gapY: number, dp: number, family: string,
+): string {
   const k = theme.keys;
   const x = key.x + gapX / 2;
   const y = rowY + gapY / 2;
@@ -172,7 +178,6 @@ function renderKey(theme: ThemeConfig, key: Key, rowY: number, rowH: number, gap
   } else if (key.label && key.label !== ' ') {
     const small = key.label.length > 1;
     const size = (small ? 15 : 21) * dp * (theme.text.size ?? 1);
-    const family = FONT_FAMILIES[theme.text.font ?? 'inter'] ?? 'Inter';
     content = `<text x="${cx}" y="${cy}" dy="0.35em" text-anchor="middle" font-family="${family}" font-size="${size}" fill="${ink}">${key.label}</text>`;
   }
   return shadow + body + content;

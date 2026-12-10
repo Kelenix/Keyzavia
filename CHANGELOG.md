@@ -5,6 +5,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 ## [Non publié]
 
 ### Ajouté
+- Back-office web (http://localhost:3001) : connexion avec code d'authentification à 6 chiffres
+  obligatoire, blocage après 5 erreurs, récupération du mot de passe ; tableau de bord ; thèmes
+  avec aperçu en direct, brouillon, publication immédiate ou programmée, archivage et
+  statistiques ; catégories, polices, packs de stickers ; achats et abonnements en lecture seule ;
+  configuration de l'application et journal d'audit. Un thème publié arrive dans l'application
+  sans nouvelle version.
 - Keyzavia Studio (onglet Créer) : thème personnel à partir d'une photo, d'une couleur ou d'un
   dégradé ; recadrage, luminosité, couleurs, forme et transparence des touches, bordure, ombre,
   effet à l'appui, police, son et vibration. Le vrai clavier montre chaque réglage en direct et

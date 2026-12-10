@@ -21,7 +21,7 @@ avec un backend centralisé et un back-office d'administration privé.
 | Java | 17 |
 | Android SDK | API 36, émulateur ou téléphone Android 7.0+ |
 | Docker Desktop | 29 (prévoir ~3 Go de mémoire pour la pile locale) |
-| Node.js | 20+ (scripts de génération) |
+| Node.js | 24 (scripts de génération et back-office) |
 
 ## Lancer le backend local (Docker)
 
@@ -36,6 +36,7 @@ puis `seed-assets` envoie les fichiers de démo (16 Mo) dans le stockage.
 
 | Service | Adresse |
 |---|---|
+| Back-office | http://localhost:3001 |
 | API (Kong : auth, REST, stockage, fonctions) | http://localhost:8000 (émulateur : http://10.0.2.2:8000) |
 | E-mails de test (Mailpit) | http://localhost:8025 |
 | PostgreSQL | localhost:5433 |
@@ -57,6 +58,32 @@ simulés (`is_demo`, `environment = mock`) : aucun paiement réel n'est possible
 | `npm run wipe -- --yes` | Tout effacer (base et fichiers) |
 
 Modèle de données : [`docs/data-model.md`](docs/data-model.md).
+
+## Back-office
+
+Ouvrir http://localhost:3001 et se connecter avec un compte administrateur. À la première
+connexion, scanner le QR code avec une application d'authentification (Google Authenticator,
+Microsoft Authenticator, Aegis…) : son code à 6 chiffres est ensuite demandé à chaque connexion.
+Cinq erreurs en 15 minutes bloquent le compte pendant 15 minutes ; la session se ferme après
+30 minutes d'inactivité. Un e-mail de récupération du mot de passe arrive dans Mailpit en local.
+
+Thèmes, catégories, polices et packs de stickers s'y créent en brouillon, avec un aperçu du vrai
+clavier, puis se publient tout de suite ou à une date : l'application les reçoit sans nouvelle
+version. Achats et abonnements sont en lecture seule. Décisions : ADR-040 à ADR-042.
+
+Développement et tests (dans `admin/`) :
+
+```powershell
+npm install
+npm run dev    # http://localhost:3001 avec rechargement (arrêter d'abord le conteneur admin)
+npm run check  # types TypeScript
+npm test       # tests unitaires (Vitest)
+npm run e2e    # tests de bout en bout (Playwright, avec le Microsoft Edge installé)
+```
+
+Les tests de bout en bout tournent contre la pile Docker démarrée (`docker compose up -d`) :
+ils créent des comptes jetables (adresse et mot de passe aléatoires) et les suppriment à la fin,
+sans jamais utiliser les comptes de démonstration.
 
 ## Lancer l'application
 

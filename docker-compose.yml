@@ -67,6 +67,11 @@ services:
       # Administrators must confirm with a TOTP code (aal2) before writing (§15.1).
       GOTRUE_MFA_TOTP_ENROLL_ENABLED: 'true'
       GOTRUE_MFA_TOTP_VERIFY_ENABLED: 'true'
+      # Five failed passwords or codes lock that step of the account for 15 minutes (ADR-040).
+      GOTRUE_HOOK_PASSWORD_VERIFICATION_ATTEMPT_ENABLED: 'true'
+      GOTRUE_HOOK_PASSWORD_VERIFICATION_ATTEMPT_URI: pg-functions://postgres/private/password_attempt_hook
+      GOTRUE_HOOK_MFA_VERIFICATION_ATTEMPT_ENABLED: 'true'
+      GOTRUE_HOOK_MFA_VERIFICATION_ATTEMPT_URI: pg-functions://postgres/private/totp_attempt_hook
       GOTRUE_PASSWORD_MIN_LENGTH: 12
       GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: 'true'
     healthcheck:
@@ -200,6 +205,26 @@ services:
     restart: unless-stopped
     ports:
       - 127.0.0.1:${MAILPIT_PORT:-8025}:8025
+
+  # Back-office (INTAKE §15, ADR-004): the React build served by nginx (unprivileged). The API
+  # address and its public key are set at start-up, so the same image serves every environment.
+  admin:
+    build:
+      context: .
+      dockerfile: admin/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      kong: { condition: service_healthy }
+    environment:
+      SUPABASE_URL: ${PUBLIC_URL:-http://localhost:8000}
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+    ports:
+      - 127.0.0.1:${ADMIN_PORT:-3001}:8080
+    healthcheck:
+      test: wget --no-verbose --tries=1 --spider http://127.0.0.1:8080/
+      interval: 10s
+      timeout: 5s
+      retries: 10
 
   # Optional database tools: docker compose --profile tools up -d
   meta:
