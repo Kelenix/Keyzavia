@@ -40,7 +40,8 @@
   - fait le 2026-12-11 (fin) : classification du contenu enregistrée (classe la plus basse partout,
     14 ans au Brésil, mention « Achats intégrés ») ; « Sécurité des données » enregistrée (elle était
     restée en brouillon). Il reste une seule déclaration : le statut de commerçant ;
-  - utilisateur : statut de commerçant ; compiler le `.aab` depuis `main` (tâche 8) ;
+  - utilisateur : statut de commerçant ; `.aab` compilé et envoyé (tâche 8 faite) ; l'app et le
+    clavier sont utilisés sur son téléphone (tâche 12 faite) ;
   - tags enregistrés le 2026-12-11 : Tastiera, Tema, Emoji, Emoticon, Personalizzazione ;
   - `.aab` envoyé par l'utilisateur le 2026-12-11 ; produits créés et actifs le même jour
     (tâche 14) : 15 produits à paiement unique (option d'achat `buy`) et l'abonnement `kz_plus`

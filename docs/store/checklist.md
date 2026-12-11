@@ -35,17 +35,17 @@
       (ADR-061).
 - [x] Dans ton compte AdMob existant : l'app, les 4 blocs d'annonces, la vérification des
       récompenses (SSV) et le message de consentement RGPD — **tâche 6**, fait le 2026-12-11.
-- [ ] Générer la clé d'envoi (upload key), la sauvegarder en deux endroits hors du dépôt, et
+- [x] Générer la clé d'envoi (upload key), la sauvegarder en deux endroits hors du dépôt, et
       écrire `mobile/android/key.properties` (`storeFile`, `storePassword`, `keyAlias`,
       `keyPassword`) — **tâche 8**. Ce fichier est ignoré par Git.
-- [ ] Créer `mobile/env/prod.json` (ignoré par Git, `mobile/env/*.json`) avec :
+- [x] Créer `mobile/env/prod.json` (ignoré par Git, `mobile/env/*.json`) avec :
       `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `RIGHTS_PUBLIC_KEY` (mêmes valeurs que
       `env/kvm2.json`), `WEB_URL` (facultatif, `https://keyzavia.kelenix.com` par défaut),
       `ADMOB_APP_ID`, `ADMOB_BANNER_ID`, `ADMOB_NATIVE_ID`, `ADMOB_INTERSTITIAL_ID`,
       `ADMOB_REWARDED_ID` (tâche 6). **Sans `ADMOB_APP_ID`, la version de production garde
       l'identifiant AdMob de test de Google et n'affiche aucune publicité**
       (`android/app/build.gradle.kts`).
-- [ ] Essayer l'app et le clavier sur un vrai téléphone (conseillé) — **tâche 12**.
+- [x] Essayer l'app et le clavier sur un vrai téléphone (conseillé) — **tâche 12**.
 
 ## Étape 1 — Compte développeur
 
@@ -110,9 +110,9 @@
 
 ## Étape 5 — Compiler et envoyer le premier `.aab` en test interne
 
-- [ ] Vérifier le numéro de version dans `mobile/pubspec.yaml` (`version: 1.0.0+1`). Chaque
+- [x] Vérifier le numéro de version dans `mobile/pubspec.yaml` (`version: 1.0.0+1`). Chaque
       nouvel envoi doit avoir un nombre après le `+` plus grand que le précédent.
-- [ ] **Compiler le `.aab` signé sur la machine personnelle de l'utilisateur**, celle où se
+- [x] **Compiler le `.aab` signé sur la machine personnelle de l'utilisateur**, celle où se
       trouvent la clé d'envoi et `key.properties` (signature décrite dans la **tâche 8**). Dans
       `mobile/` :
 
@@ -122,9 +122,9 @@
 
       Fichier produit : `mobile/build/app/outputs/bundle/prodRelease/app-prod-release.aab`.
       Sans `key.properties`, le build est signé avec la clé de débogage et Google le refuse.
-- [ ] Tests › Test interne › Créer une version : accepter la **signature d'application Play**
+- [x] Tests › Test interne › Créer une version : accepter la **signature d'application Play**
       (Google garde la clé de signature, tu gardes la clé d'envoi) — tâche 8.
-- [ ] Envoyer le `.aab`, écrire les notes de version (FR, EN, IT), publier la version de test
+- [x] Envoyer le `.aab`, écrire les notes de version (FR, EN, IT), publier la version de test
       interne.
 - [ ] Ajouter les testeurs (liste d'adresses e-mail, 100 au plus) et leur envoyer le lien
       d'inscription.

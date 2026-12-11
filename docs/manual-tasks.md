@@ -23,36 +23,29 @@
 | 1 | Valider le plan | ✅ fait | — |
 | 2 | Dépôt GitHub | ✅ fait (`Kelenix/Keyzavia`) | — |
 | 3 | Téléphone en débogage USB | ⬜ facultatif | Toi, seulement pour les mesures de la tâche 12 |
-| 4 | Compte Google Play Console | ✅ décidé le 2026-12-11 : compte développeur **Kelenix Tech** (celui de tes autres apps, compte **personnel**, `/u/2/` dans Chrome). L'application `com.keyzavia.app` y est créée ; fiche en brouillon (fr, en, it), visuels envoyés, catégorie et politique de confidentialité enregistrées ; formulaires annonces, identifiant publicitaire, gouvernement, finance, santé et sécurité des données enregistrés | Accès à l'application et public cible enregistrés le 2026-12-11. Toi : dire si les visuels sont faits avec l'IA, statut de commerçant, donner l'adresse de contact (tâche 11) |
-| 5 | Google Cloud (vérification des achats) | ⬜ à faire | Claude, puis toi : une commande pour la clé |
-| 6 | AdMob (app, 4 blocs, consentement) | ✅ fait le 2026-12-11 (identifiants dans la tâche) | Toi : les copier dans `env/prod.json` (tâche 8) |
+| 4 | Compte Google Play Console | ✅ décidé le 2026-12-11 : compte développeur **Kelenix Tech** (celui de tes autres apps, compte **personnel**, `/u/2/` dans Chrome). L'application `com.keyzavia.app` y est créée ; fiche en brouillon (fr, en, it), visuels envoyés, catégorie et politique de confidentialité enregistrées ; formulaires annonces, identifiant publicitaire, gouvernement, finance, santé et sécurité des données enregistrés | Toi : statut de commerçant |
+| 5 | Google Cloud (vérification des achats) | ✅ fait le 2026-12-11 : clé sur le serveur, notification de test reçue | — |
+| 6 | AdMob (app, 4 blocs, consentement) | ✅ fait le 2026-12-11 (identifiants dans la tâche, copiés dans `env/prod.json`) | — |
 | 7 | Connexion avec Google | ⏸️ plus tard, facultatif | — |
-| 8 | Clé d'envoi et `.aab` signé | ⬜ à faire | **Toi**, sur ta machine personnelle, après la tâche 6 |
+| 8 | Clé d'envoi et `.aab` signé | ✅ fait le 2026-12-11 : `.aab` compilé sur ta machine et envoyé dans la Play Console | Chaque nouvel envoi : augmenter le nombre après le `+` de la version |
 | 9 | Hébergement de production | ✅ fait (KVM 2) | — |
 | 10 | E-mails (Resend) | ✅ fait le 2026-12-11, code de connexion livré à l'adresse d'essai de Resend | Conseillé : un essai dans une vraie boîte (tâche 12) |
 | 11 | Adresse de contact | ✅ fait le 2026-12-11 : `lionelkelenix@gmail.com`, dans la politique en ligne et sur la fiche | — |
-| 12 | Essai sur un vrai téléphone | ⬜ conseillé | Toi, avec Claude |
+| 12 | Essai sur un vrai téléphone | ✅ fait : tu utilises l'app et le clavier sur ton téléphone | Les achats restent à essayer en test interne |
 | 13 | Ton compte du back-office | ✅ fait, connexion réussie | — |
-| 14 | Produits et abonnement dans la Play Console | ⬜ après le 1er `.aab` envoyé | Claude |
-| 15 | Pages publiques en ligne | ✅ fait (HTTPS) | Le code de suppression attend la tâche 10 |
+| 14 | Produits et abonnement dans la Play Console | ✅ fait le 2026-12-11 : 15 produits et `kz_plus` actifs | — |
+| 15 | Pages publiques en ligne | ✅ fait (HTTPS) | — |
 | 16 | Compte des examinateurs de Google Play | ✅ fait le 2026-12-11 : code créé, identifiants collés et enregistrés dans la Play Console | Changer le code : relancer la commande, puis mettre la Play Console à jour |
 
 ### Ordre de la suite
 
-1. **Toi** : choisir l'adresse de contact (tâche 11) et changer le mot de passe du back-office
-   (tâche 13).
-2. **Claude** : brancher Resend (tâche 10), puis créer l'app et les blocs dans AdMob
-   (tâche 6). Il te donne les identifiants AdMob pour `env/prod.json`.
-3. **Claude** : créer l'application dans la Play Console, remplir la fiche et les formulaires
-   (`docs/store/checklist.md`, étapes 2 à 4). Il te demande ton accord avant chaque
-   déclaration.
-4. **Toi** : créer la clé d'envoi, puis compiler le `.aab` sur ta machine (tâche 8).
-5. **Toi ou Claude** : envoyer le `.aab` en test interne. Pour que Claude s'en charge, copie le
-   fichier sur ce PC.
-6. **Claude** : créer les produits et l'abonnement (tâche 14), puis brancher Google Cloud
-   (tâche 5).
-7. **Ensemble** : essais en test interne sur ton téléphone. Ensuite, le test fermé si ton
-   compte est personnel (12 testeurs pendant 14 jours), puis la production.
+1. **Claude** : ajouter les testeurs de licence dans la Play Console (comptes Gmail qui
+   achètent sans être débités).
+2. **Ensemble** : essais d'achat en test interne sur ton téléphone (un thème, Keyzavia Plus,
+   « Supprimer les publicités »).
+3. **Toi** : statut de commerçant dans la Play Console.
+4. **Ensemble** : test fermé (compte personnel : 12 testeurs pendant 14 jours), puis la
+   production.
 
 ---
 
@@ -193,7 +186,7 @@
 - **Coût** : gratuit.
 - **Vérification** : connexion Google réussie dans l'app de développement.
 
-## Tâche 8 : Créer la clé d'envoi et compiler le fichier .aab — toi, sur ta machine personnelle
+## Tâche 8 : Créer la clé d'envoi et compiler le fichier .aab — toi, sur ta machine personnelle ✅ (2026-12-11)
 - **Pourquoi** : Google Play n'accepte qu'un fichier `.aab` signé par ta clé d'envoi. Google
   signe ensuite l'app pour les téléphones (« signature d'application Play »). Perdre cette clé
   oblige à demander sa réinitialisation à Google : garde-la précieusement.
@@ -307,7 +300,7 @@
 - **Vérification** : un e-mail envoyé à l'adresse arrive dans ta boîte ; la politique en ligne
   l'affiche.
 
-## Tâche 12 : Essayer le clavier sur un vrai téléphone — toi, avec Claude
+## Tâche 12 : Essayer le clavier sur un vrai téléphone — toi, avec Claude ✅
 - **Pourquoi** : l'émulateur est trop lent pour valider l'ouverture du clavier en moins de 300 ms
   (H17) ; un vrai téléphone, idéalement d'entrée de gamme, donne la mesure réelle.
 - **Quand** : quand tu veux, avant la publication (Inc-13). L'Inc-12 a été mesurée sur un
