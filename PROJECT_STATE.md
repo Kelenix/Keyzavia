@@ -25,7 +25,7 @@
     brouillon en fr-FR, en-US et it-IT, icône, image de présentation et 4 captures ;
   - fait aussi le 2026-12-11, formulaires « Contenu de l'application » : annonces, identifiant
     publicitaire, application gouvernementale, finance, santé, sécurité des données (11 types) ;
-  - fait le 2026-12-11, dans le code et sur le serveur (ADR-062, branche `feat/acces-examinateur`, commit 64abb0a, non fusionnée ni poussée) : compte
+  - fait le 2026-12-11, dans le code et sur le serveur (ADR-062, commit 64abb0a, fusionné dans `main` et poussé) : compte
     des examinateurs de Google Play. Google refuse « Accès à l'application » sans identifiants
     qui ouvrent tout le contenu payant. Tests verts : app (118), fonctions (12), base (9
     fichiers), bout en bout du compte (9) ;
