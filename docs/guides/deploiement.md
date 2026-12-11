@@ -42,9 +42,9 @@ dossier de travail en cours.
 
    ```powershell
    git archive --format=tar -o "$env:TEMP\kz-depot.tar" main backend/supabase infrastructure/docker assets admin shared/theme-schema/src mobile/assets/fonts web
-   git archive --format=tar -o "$env:TEMP\kz-compose.tar" main:infrastructure/vps docker-compose.yml Caddyfile create-admin.sh reset-mfa.sh
+   git archive --format=tar -o "$env:TEMP\kz-compose.tar" main:infrastructure/vps docker-compose.yml Caddyfile create-admin.sh reset-mfa.sh set-smtp-key.sh set-review-access.sh
    scp "$env:TEMP\kz-depot.tar" "$env:TEMP\kz-compose.tar" ocd-vps:/tmp/
-   ssh ocd-vps "cd /opt/keyzavia && tar xf /tmp/kz-depot.tar && tar xf /tmp/kz-compose.tar && chmod 700 create-admin.sh reset-mfa.sh && rm /tmp/kz-depot.tar /tmp/kz-compose.tar"
+   ssh ocd-vps "cd /opt/keyzavia && tar xf /tmp/kz-depot.tar && tar xf /tmp/kz-compose.tar && chmod 700 create-admin.sh reset-mfa.sh set-smtp-key.sh set-review-access.sh && rm /tmp/kz-depot.tar /tmp/kz-compose.tar"
    ```
 
 3. Appliquer :

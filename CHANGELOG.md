@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) · versionnage
 ## [Non publié]
 
 ### Ajouté
+- Compte des examinateurs de Google Play (ADR-062) : une adresse et un code fixe, réglés sur le
+  serveur seulement, ouvrent un compte qui a Keyzavia Plus et tous les produits en achats de
+  test ; fonction `review-access`, script `set-review-access.sh`.
 - Back-office et pages publiques en ligne sur le serveur : `https://keyzavia-admin.kelenix.com`
   et `https://keyzavia.kelenix.com` (confidentialité, suppression de compte), en HTTPS ; scripts
   `create-admin.sh` (rôle `admin` ou `super_admin`) et `reset-mfa.sh` pour les administrateurs

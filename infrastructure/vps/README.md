@@ -28,6 +28,14 @@ par défaut (`seed/00_settings.sql`) ; `--build` reconstruit le back-office et l
 Les deux scripts ([`create-admin.sh`](create-admin.sh), [`reset-mfa.sh`](reset-mfa.sh)) sont copiés
 dans `/opt/keyzavia` avec les droits 700.
 
+## Compte des examinateurs de Google Play
+
+    ssh -t ocd-vps /opt/keyzavia/set-review-access.sh   # ouvre le compte ou change son code
+
+Le script ([`set-review-access.sh`](set-review-access.sh)) demande l'adresse, tire un code de
+12 chiffres, écrit `REVIEW_ACCESS_EMAIL` et `REVIEW_ACCESS_CODE` dans `.env` et redémarre les
+fonctions (ADR-062). Sans ces deux réglages, l'accès est éteint.
+
 ## Catalogue
 
 Le catalogue généré par code est le catalogue de lancement (ADR-061) : il a été chargé une fois,

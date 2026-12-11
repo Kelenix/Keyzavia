@@ -7,6 +7,53 @@
 
 ---
 
+## ADR-062 — Accès des examinateurs de Google Play : un compte à code fixe, tout le contenu payant en achats de test (§19)
+
+- **Date** : 2026-12-11
+- **Statut** : Accepté
+- **Décideur** : l'utilisateur (« Oui, construis-le », après le refus de la Play Console) ;
+  Claude (rôles backend-engineer, mobile-engineer, security-reviewer) pour la conception
+- **Contexte** : le formulaire « Accès à l'application » de la Play Console a changé. Répondre
+  « Non » ne vaut plus que si aucun contenu ne demande de paiement. Répondre « Oui » exige de
+  déclarer que les identifiants fournis ouvrent **tout**, contenus payants compris, et Google
+  refuse d'enregistrer sans cette déclaration. Or ses examinateurs ne peuvent ni payer, ni créer
+  de compte, ni lire le code envoyé par e-mail. L'ancienne réponse (`classification.md` § 7) ne
+  tenait donc plus.
+- **Décision** :
+  - **Un seul compte examinateur**, dont l'adresse et le code fixe sont deux réglages du serveur
+    (`REVIEW_ACCESS_EMAIL`, `REVIEW_ACCESS_CODE`). Rien n'est dans le binaire ni dans le dépôt.
+    Sans ces réglages, l'accès est éteint.
+  - **Dans l'app, rien de visible** : l'examinateur passe par l'écran du compte, comme tout le
+    monde. Quand le code saisi est refusé par le service d'authentification, l'app le présente à
+    la fonction `review-access`. Si c'est le code du compte examinateur, la fonction répond par
+    une connexion à usage unique ; sinon l'utilisateur voit « code incorrect », comme avant.
+  - **Code de 12 chiffres au moins**, tiré au hasard sur le serveur par `set-review-access.sh`,
+    que l'utilisateur lance lui-même. La fonction refuse un code plus court : un code fixe de
+    6 chiffres se trouverait en essayant tout. Relancer le script change le code.
+  - **Contenu payant** : à chaque connexion, `review_access_grant` donne au compte Keyzavia Plus
+    pour un an et tous les produits en vente, par les fonctions d'achat existantes, dans
+    l'environnement `test`. Ces lignes ne sont donc jamais des ventes. Un produit ajouté plus
+    tard est couvert à la connexion suivante.
+  - Si l'examinateur supprime le compte, il est recréé à la connexion suivante.
+- **Alternatives écartées** :
+  - cocher la déclaration sans accès réel : fausse déclaration à Google ;
+  - un code ou un compte codé dans l'app : secret dans le binaire, impossible à changer sans
+    nouvelle version ;
+  - écrire le code à la main dans les tables du service d'authentification : dépend de son
+    fonctionnement interne, et le code expire au bout de 10 minutes ;
+  - des codes promotionnels Google Play : l'examinateur ne les utilise pas.
+- **Conséquences** :
+  - qui connaît l'adresse et le code a tout le contenu payant gratuitement, sur ce seul compte,
+    sans aucun droit d'administration ; le code se change en une commande ;
+  - un code refusé coûte une requête de plus au serveur ;
+  - l'adresse doit être une vraie boîte : la demande de code lui envoie quand même un e-mail ;
+  - le back-office montre ces achats avec l'étiquette « test » ;
+  - le `.aab` doit contenir ce changement : à compiler après lui (tâche 8).
+- **Impact** : métier (moyen : débloque la publication), financier (nul), sécurité (faible,
+  borné à un compte).
+
+---
+
 ## ADR-061 — Publication : catalogue de lancement, back-office et pages publiques en ligne, .aab compilé par l'utilisateur (§19, §29)
 
 - **Date** : 2026-12-10

@@ -19,10 +19,23 @@
   Play Console), dans le Chrome de l'utilisateur. L'utilisateur se connecte, paie, accepte les
   déclarations, colle les clés secrètes sur le serveur, crée la clé de signature et compile le
   `.aab` sur sa machine personnelle. Détail et ordre : `docs/manual-tasks.md`, en tête.
-- **Prochaine action** :
-  - utilisateur : choisir l'adresse de contact (tâche 11) et changer le mot de passe du
-    back-office (tâche 13) ;
-  - Claude : brancher Resend (tâche 10), puis AdMob (tâche 6), puis la fiche dans la Play Console.
+- **Prochaine action** (AdMob et Resend faits le 2026-12-11) :
+  - fait le 2026-12-11 dans la Play Console (compte Kelenix Tech, personnel) : application
+    `com.keyzavia.app` créée, politique de confidentialité, catégorie Personnalisation, fiche en
+    brouillon en fr-FR, en-US et it-IT, icône, image de présentation et 4 captures ;
+  - fait aussi le 2026-12-11, formulaires « Contenu de l'application » : annonces, identifiant
+    publicitaire, application gouvernementale, finance, santé, sécurité des données (11 types) ;
+  - fait le 2026-12-11, dans le code (ADR-062, non commité, pas encore sur le serveur) : compte
+    des examinateurs de Google Play. Google refuse « Accès à l'application » sans identifiants
+    qui ouvrent tout le contenu payant. Tests verts : app (118), fonctions (12), base (9
+    fichiers), bout en bout du compte (9) ;
+  - Claude ensuite, avec l'accord de l'utilisateur : commit, puis mise à jour du serveur ;
+  - utilisateur : tâche 16 (une commande, puis coller le code dans la Play Console) ; dire si les
+    visuels sont faits avec l'IA ; choisir l'adresse de contact (tâche 11) ; statut de
+    commerçant ; changer le mot de passe du back-office (tâche 13) ; compiler le `.aab` après
+    ce changement (tâche 8) ;
+  - Claude ensuite : accès à l'application, public cible, questionnaire IARC, coordonnées, tags.
+  - À savoir : compte personnel, donc test fermé obligatoire avant la production.
 - Démarrer le serveur local avec `npm run up` ; l'émulateur avec `-gpu swiftshader_indirect`
   (le mode `auto` donne des écrans blancs).
 
@@ -79,9 +92,8 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 
 ## Blocages
 
-- Publication : bloquée tant que les e-mails (tâche 10) et l'adresse de contact (tâche 11)
-  manquent. Google exige qu'on puisse supprimer son compte depuis la page web, et cette page
-  envoie un code par e-mail.
+- Publication : bloquée tant que le compte Google Play (tâche 4) et l'adresse de contact
+  (tâche 11) ne sont pas décidés. Les e-mails partent depuis le 2026-12-11 (tâche 10).
 - Développement : aucun. (Docker Desktop réinstallé le 2026-12-09 : 8,4 Go de mémoire pour la VM, conteneurs
   Kelenix supprimés à la demande de l'utilisateur, ses 3 volumes de données gardés.)
 - Outils présents : Flutter 3.41.7, Docker 29.10.1, Java 17, Node 24, Supabase CLI 2.121,
@@ -92,6 +104,8 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 - voir `docs/manual-tasks.md`
 
 ## Journal de session (résumé court, le plus récent en haut)
+
+- 2026-12-11 — Publication, dans le Chrome de l'utilisateur avec `lionelkelenix@gmail.com` (seul compte à utiliser, consigne de l'utilisateur). AdMob : application Keyzavia et 4 blocs créés (bannière, natif, interstitiel, récompensé), adresse SSV `ad-reward` validée par AdMob, message de consentement européen publié ; identifiants dans `docs/manual-tasks.md`, tâche 6. Resend : domaine `kelenix.com` déjà vérifié, clé `keyzavia-kvm2` créée et collée par l'utilisateur avec le nouveau script `infrastructure/vps/set-smtp-key.sh`, code de connexion livré à l'adresse d'essai de Resend. Bloqué : Play Console (ce compte Google n'a pas de compte développeur, les autres apps sont sous un autre compte : décision de l'utilisateur).
 
 - 2026-12-10 — CI : le job Back-office échouait sur « Rate exceeded » (limite du registre public d'Amazon, qui sert les images Supabase, partagée par les machines de GitHub). Les deux jobs Docker téléchargent maintenant les images une à une avec 5 essais (`infrastructure/scripts/ci-pull-images.sh`). Essayé en local ; à confirmer sur GitHub au prochain envoi.
 

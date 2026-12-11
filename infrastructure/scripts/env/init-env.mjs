@@ -49,6 +49,9 @@ if (!values.RIGHTS_SIGNING_KEY || !values.RIGHTS_PUBLIC_KEY) {
 }
 values.MOCK_SIGNING_KEY ||= ecKeyPair().privateKey;
 values.PLAY_NOTIFICATIONS_TOKEN ||= randomBytes(32).toString('hex');
+// The store reviewers' account (ADR-062), open locally so that its sign-in can be tried.
+values.REVIEW_ACCESS_EMAIL ||= 'review@keyzavia.test';
+values.REVIEW_ACCESS_CODE ||= String(randomBytes(6).readUIntBE(0, 6) % 1e12).padStart(12, '0');
 
 // Same layout and comments as .env.example, with the values filled in.
 const output = template.replace(/^([A-Z0-9_]+)=.*$/gm, (_, key) => `${key}=${values[key] ?? ''}`);

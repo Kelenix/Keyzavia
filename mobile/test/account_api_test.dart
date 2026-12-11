@@ -26,8 +26,8 @@ class MemorySessionStore extends SessionStore {
 http.Response json(int status, Object body) =>
     http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
 
-/// A new anonymous user, as the auth server opens one.
-http.Response signUp() {
+/// A new anonymous user, as the auth server opens one; with [email], the session of an account.
+http.Response signUp({String? email}) {
   String part(Object value) => base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
   final expiry = DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch ~/ 1000;
   return json(200, {
@@ -41,7 +41,8 @@ http.Response signUp() {
       'app_metadata': <String, Object>{},
       'user_metadata': <String, Object>{},
       'created_at': '2026-12-09T00:00:00Z',
-      'is_anonymous': true,
+      'is_anonymous': email == null,
+      'email': ?email,
     },
   });
 }
@@ -52,10 +53,14 @@ void main() {
   late List<http.Request> sent;
   late Map<String, http.Response> answers;
 
+  /// Answers before [answers] when it gives one: for a path asked twice.
+  http.Response? Function(http.Request request)? reply;
+
   AccountApi connect() {
     final client = MockClient((request) async {
       if (request.url.path == '/auth/v1/signup') return signUp();
       sent.add(request);
+      if (reply?.call(request) case final answer?) return answer;
       return answers[request.url.path] ?? json(200, <String, Object>{});
     });
     return AccountApi(
@@ -74,6 +79,7 @@ void main() {
   setUp(() {
     sent = [];
     answers = {};
+    reply = null;
   });
 
   test('a new address is added to the anonymous user, with no PKCE verifier needed', () async {
@@ -116,8 +122,41 @@ void main() {
       throwsA(isA<AccountException>().having((e) => e.failure, 'failure', AccountFailure.tooSoon)),
     );
     answers['/auth/v1/verify'] = error(403, 'otp_expired');
+    answers['/functions/v1/review-access'] = json(403, {'error': 'wrong_code'});
     await expectLater(
       api.verify('soon@keyzavia.test', '000000', CodePurpose.link),
+      throwsA(
+        isA<AccountException>().having((e) => e.failure, 'failure', AccountFailure.wrongCode),
+      ),
+    );
+  });
+
+  test('the store reviewers\' fixed code signs in without the e-mail (ADR-062)', () async {
+    final api = connect();
+    reply = (request) => switch (request.url.path) {
+      '/auth/v1/verify' when request.body.contains('token_hash') => signUp(
+        email: 'review@keyzavia.test',
+      ),
+      '/auth/v1/verify' => error(403, 'otp_expired'),
+      '/functions/v1/review-access' => json(200, {'tokenHash': 'hash-1'}),
+      _ => null,
+    };
+
+    expect(
+      await api.verify('review@keyzavia.test', '123456789012', CodePurpose.link),
+      CodePurpose.signIn,
+    );
+    final asked = sent.firstWhere((request) => request.url.path.endsWith('review-access'));
+    expect(jsonDecode(asked.body), {'email': 'review@keyzavia.test', 'code': '123456789012'});
+    expect(api.email, 'review@keyzavia.test');
+  });
+
+  test('any other wrong code stays a wrong code', () async {
+    answers['/auth/v1/verify'] = error(403, 'otp_expired');
+    answers['/functions/v1/review-access'] = json(403, {'error': 'wrong_code'});
+
+    await expectLater(
+      connect().verify('someone@keyzavia.test', '000000', CodePurpose.signIn),
       throwsA(
         isA<AccountException>().having((e) => e.failure, 'failure', AccountFailure.wrongCode),
       ),

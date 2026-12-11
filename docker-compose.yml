@@ -179,6 +179,9 @@ services:
       GOOGLE_PLAY_PACKAGE: ${GOOGLE_PLAY_PACKAGE:-com.keyzavia.app}
       GOOGLE_PLAY_SERVICE_ACCOUNT: ${GOOGLE_PLAY_SERVICE_ACCOUNT:-}
       PLAY_NOTIFICATIONS_TOKEN: ${PLAY_NOTIFICATIONS_TOKEN:-}
+      # Store reviewers' account (ADR-062): off while either is empty.
+      REVIEW_ACCESS_EMAIL: ${REVIEW_ACCESS_EMAIL:-}
+      REVIEW_ACCESS_CODE: ${REVIEW_ACCESS_CODE:-}
       ADMOB_SSV_KEYS_URL: ${ADMOB_SSV_KEYS_URL:-https://www.gstatic.com/admob/reward/verifier-keys.json}
     volumes:
       - ./backend/supabase/functions:/home/deno/functions:ro

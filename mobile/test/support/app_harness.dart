@@ -441,7 +441,7 @@ class FakeAccountApi extends AccountApi {
   }
 
   @override
-  Future<void> verify(String address, String code, CodePurpose purpose) async {
+  Future<CodePurpose> verify(String address, String code, CodePurpose purpose) async {
     _online();
     if (code != '123456') throw const AccountException(AccountFailure.wrongCode);
     if (existing[address] case final account? when purpose == CodePurpose.signIn) {
@@ -451,6 +451,7 @@ class FakeAccountApi extends AccountApi {
     }
     _email = address;
     _changes.add(null);
+    return purpose;
   }
 
   @override

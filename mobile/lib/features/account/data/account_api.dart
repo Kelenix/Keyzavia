@@ -57,16 +57,43 @@ class AccountApi {
     }
   }
 
-  Future<void> verify(String address, String code, CodePurpose purpose) async {
+  /// Checks the code and says what it did: [purpose], or a sign-in when the code was the one of
+  /// the store reviewers' account.
+  Future<CodePurpose> verify(String address, String code, CodePurpose purpose) async {
+    final client = await _client();
     try {
-      await (await _client()).auth.verifyOTP(
+      await client.auth.verifyOTP(
         email: address,
         token: code,
         type: purpose == CodePurpose.link ? OtpType.emailChange : OtpType.email,
       );
+      return purpose;
     } on AuthException catch (error) {
-      throw _failure(error);
+      final failure = _failure(error);
+      if (failure case AccountException(failure: AccountFailure.wrongCode)) {
+        if (await _reviewSignIn(client, address, code)) return CodePurpose.signIn;
+      }
+      throw failure;
     }
+  }
+
+  /// Store reviewers cannot read the e-mail: their account has a fixed code, known to the server
+  /// alone, which answers it with a one-time sign-in (ADR-062). False for any other code.
+  Future<bool> _reviewSignIn(SupabaseClient client, String address, String code) async {
+    final FunctionResponse answer;
+    try {
+      answer = await client.functions.invoke(
+        'review-access',
+        body: {'email': address, 'code': code},
+      );
+    } on FunctionException {
+      return false;
+    }
+    await client.auth.verifyOTP(
+      tokenHash: (answer.data as Map<String, Object?>)['tokenHash']! as String,
+      type: OtpType.magiclink,
+    );
+    return true;
   }
 
   /// Leaves the session; the next request opens a new anonymous user. Offline, the session is

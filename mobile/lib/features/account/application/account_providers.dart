@@ -33,9 +33,9 @@ class AccountNotifier extends Notifier<String?> {
   /// Checks the code. Signing in to an existing account brings its favorites and settings
   /// together with this phone's (ADR-055).
   Future<void> verify(String address, String code, CodePurpose purpose) async {
-    await _api.verify(address.trim(), code.trim(), purpose);
+    final done = await _api.verify(address.trim(), code.trim(), purpose);
     state = _api.email;
-    if (purpose == CodePurpose.signIn) await ref.read(accountSyncProvider).joined();
+    if (done == CodePurpose.signIn) await ref.read(accountSyncProvider).joined();
   }
 
   Future<void> signOut() async {

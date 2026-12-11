@@ -233,6 +233,9 @@ services:
       # Vérification des achats : compte de service Google Play (base64), pas encore créé.
       GOOGLE_PLAY_SERVICE_ACCOUNT: ${GOOGLE_PLAY_SERVICE_ACCOUNT:-}
       PLAY_NOTIFICATIONS_TOKEN: ${PLAY_NOTIFICATIONS_TOKEN:?}
+      # Compte des examinateurs de Google Play (ADR-062) : éteint tant que l'un des deux est vide.
+      REVIEW_ACCESS_EMAIL: ${REVIEW_ACCESS_EMAIL:-}
+      REVIEW_ACCESS_CODE: ${REVIEW_ACCESS_CODE:-}
       ADMOB_SSV_KEYS_URL: https://www.gstatic.com/admob/reward/verifier-keys.json
     volumes:
       - ./backend/supabase/functions:/home/deno/functions:ro

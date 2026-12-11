@@ -13,25 +13,29 @@
 > - créer la clé de signature et compiler le `.aab`, sur ta machine personnelle ;
 > - essayer l'application sur ton téléphone.
 
-## Où on en est (mis à jour le 2026-12-10)
+> **Un seul compte Google** pour tous les services : `lionelkelenix@gmail.com` (dans Chrome,
+> le 4e compte, `authuser=3`). Claude n'en utilise aucun autre sans te le dire.
+
+## Où on en est (mis à jour le 2026-12-11)
 
 | Tâche | Sujet | État | Qui fait la suite |
 |-------|-------|------|-------------------|
 | 1 | Valider le plan | ✅ fait | — |
 | 2 | Dépôt GitHub | ✅ fait (`Kelenix/Keyzavia`) | — |
 | 3 | Téléphone en débogage USB | ⬜ facultatif | Toi, seulement pour les mesures de la tâche 12 |
-| 4 | Compte Google Play Console | ✅ existe déjà (tes autres apps) | Toi : me dire si c'est un compte personnel ou d'organisation |
+| 4 | Compte Google Play Console | ✅ décidé le 2026-12-11 : compte développeur **Kelenix Tech** (celui de tes autres apps, compte **personnel**, `/u/2/` dans Chrome). L'application `com.keyzavia.app` y est créée ; fiche en brouillon (fr, en, it), visuels envoyés, catégorie et politique de confidentialité enregistrées ; formulaires annonces, identifiant publicitaire, gouvernement, finance, santé et sécurité des données enregistrés | Toi : tâche 16 pour « Accès à l'application », dire si les visuels sont faits avec l'IA, statut de commerçant, donner l'adresse de contact (tâche 11) |
 | 5 | Google Cloud (vérification des achats) | ⬜ à faire | Claude, puis toi : une commande pour la clé |
-| 6 | AdMob (app, 4 blocs, consentement) | ⬜ à faire, compte existant | Claude |
+| 6 | AdMob (app, 4 blocs, consentement) | ✅ fait le 2026-12-11 (identifiants dans la tâche) | Toi : les copier dans `env/prod.json` (tâche 8) |
 | 7 | Connexion avec Google | ⏸️ plus tard, facultatif | — |
 | 8 | Clé d'envoi et `.aab` signé | ⬜ à faire | **Toi**, sur ta machine personnelle, après la tâche 6 |
 | 9 | Hébergement de production | ✅ fait (KVM 2) | — |
-| 10 | E-mails (Resend) | ⬜ à faire, **bloque la publication** | Claude, puis toi : une commande pour la clé |
+| 10 | E-mails (Resend) | ✅ fait le 2026-12-11, code de connexion livré à l'adresse d'essai de Resend | Conseillé : un essai dans une vraie boîte (tâche 12) |
 | 11 | Adresse de contact | ⬜ **ta décision**, bloque la publication | Toi : choisir l'adresse ; Claude la met en ligne |
 | 12 | Essai sur un vrai téléphone | ⬜ conseillé | Toi, avec Claude |
 | 13 | Ton compte du back-office | ✅ fait, connexion réussie | Toi : changer le mot de passe (voir la tâche) |
 | 14 | Produits et abonnement dans la Play Console | ⬜ après le 1er `.aab` envoyé | Claude |
 | 15 | Pages publiques en ligne | ✅ fait (HTTPS) | Le code de suppression attend la tâche 10 |
+| 16 | Compte des examinateurs de Google Play | ⬜ à faire, bloque « Accès à l'application » | Claude : mise à jour du serveur ; **toi** : une commande, puis coller le code dans la Play Console |
 
 ### Ordre de la suite
 
@@ -135,10 +139,21 @@
   Une notification ne fait que signaler un changement : le serveur relit toujours l'état de
   l'abonnement auprès de Google Play avant d'écrire.
 
-## Tâche 6 : Configurer AdMob pour Keyzavia
-- **Qui** : Claude, dans ton Chrome. Ton compte AdMob existe déjà : c'est le 2e compte Google de
-  ton Chrome, celui de Journal de Langue. AdMob demande parfois ta date de naissance : tu la
-  saisis toi-même.
+## Tâche 6 : Configurer AdMob pour Keyzavia — ✅ faite le 2026-12-11
+- **Fait** : application « Keyzavia » (Android) et 4 blocs créés dans le compte AdMob de
+  `lionelkelenix@gmail.com` ; AdMob a validé l'adresse de vérification du serveur (SSV) ; le
+  message de consentement européen de Keyzavia est publié (créé par AdMob, anglais et 31 autres
+  langues). Identifiants pour `env/prod.json` (ce ne sont pas des secrets) :
+  ```json
+  "ADMOB_APP_ID": "ca-app-pub-9632132563049560~6263781043",
+  "ADMOB_BANNER_ID": "ca-app-pub-9632132563049560/2324536034",
+  "ADMOB_NATIVE_ID": "ca-app-pub-9632132563049560/9893256053",
+  "ADMOB_INTERSTITIAL_ID": "ca-app-pub-9632132563049560/6072209358",
+  "ADMOB_REWARDED_ID": "ca-app-pub-9632132563049560/2683628685"
+  ```
+- **Reste** : le compte AdMob est encore en cours de validation par Google ; les annonces sont
+  limitées tant que l'app n'est pas reliée à sa fiche Google Play (à faire après la publication).
+- **Qui** : Claude, dans ton Chrome, avec `lionelkelenix@gmail.com`.
 - **Pourquoi** : publicités réelles (en développement, on utilise les identifiants de test de Google).
 - **Quand** : avant la compilation du `.aab` (tâche 8), qui a besoin des identifiants.
 - **Étapes** :
@@ -253,7 +268,15 @@
      service `auth`.
   4. Le modèle des e-mails de code (`web/public/email/code.html`) et leurs objets en trois
      langues (`docker-compose.yml`, service `auth`) servent tels quels (ADR-052).
-- **En attendant** : le serveur KVM 2 n'envoie aucun e-mail ; les codes ne partent pas (ADR-060).
+- **Fait le 2026-12-11** : `kelenix.com` vérifié dans Resend ; clé `keyzavia-kvm2` (envoi
+  seulement, domaine `kelenix.com`) créée et collée par toi avec
+  `ssh -t ocd-vps /opt/keyzavia/set-smtp-key.sh` (expéditeur `noreply@kelenix.com`, ancien
+  fichier gardé dans `.env.avant-smtp`). Essai : un code de connexion demandé pour
+  `delivered@resend.dev` est marqué « Delivered » dans Resend, avec l'objet « Your Keyzavia
+  code » ; le compte d'essai a été effacé. Pour changer la clé : relancer le script.
+- **Reste** : recevoir un code dans une vraie boîte et essayer la page de suppression avec un
+  vrai compte (avec l'application, tâche 12).
+- **Avant le 2026-12-11** : le serveur KVM 2 n'envoyait aucun e-mail ; les codes ne partent pas (ADR-060).
 - **Coût** : gratuit jusqu'à 3 000 e-mails par mois et 100 par jour (offre gratuite de Resend).
 - **Vérification** : un code de connexion arrive dans une vraie boîte mail, et la page
   `https://keyzavia.kelenix.com/delete-account.html` envoie son code.
@@ -379,3 +402,31 @@
 - **Coût** : aucun avec l'hébergement déjà prévu.
 - **Vérification** : les deux adresses s'ouvrent en HTTPS ; un code de suppression arrive par
   e-mail pour un compte de test.
+
+## Tâche 16 : Ouvrir le compte des examinateurs de Google Play — toi, une commande
+
+- **Pourquoi** : Google veut des identifiants qui ouvrent tout le contenu payant, et ses
+  examinateurs ne peuvent ni payer ni lire un e-mail (ADR-062). Le code fixe est un secret : il
+  est tiré sur le serveur et ne passe par aucune discussion.
+- **Avant** : le serveur doit avoir reçu cette version (migration `review_access`, fonction
+  `review-access`, script). Claude s'en charge après ton accord, selon
+  [le guide de déploiement](guides/deploiement.md#2-mettre-le-serveur-à-jour).
+- **Étapes** :
+  1. Choisis une adresse e-mail à toi, qui existe (elle reçoit un e-mail à chaque connexion de
+     l'examinateur). Ce n'est pas forcément l'adresse de contact de la tâche 11.
+  2. Dans un terminal de ce PC :
+
+     ```powershell
+     ssh -t ocd-vps /opt/keyzavia/set-review-access.sh
+     ```
+
+  3. Le script affiche l'adresse et un code de 12 chiffres. Dans la Play Console, « Contenu de
+     l'application » › « Accès à l'application » › « Ajouter des détails d'accès » : Claude
+     remplit le nom et les instructions (`docs/store/classification.md` § 7) ; **toi**, tu
+     colles l'adresse et le code, puis tu confirmes la déclaration.
+  4. Ferme le terminal. Ne colle le code nulle part ailleurs.
+- **Changer le code** : relance la même commande, puis mets la Play Console à jour.
+- **Coût** : aucun.
+- **Vérification** : dans l'app (version qui contient ce changement), Profil › Compte, l'adresse,
+  « Recevoir un code », puis le code de 12 chiffres : le compte s'ouvre avec Keyzavia Plus et les
+  thèmes payants débloqués.

@@ -22,7 +22,7 @@
       `https://keyzavia.kelenix.com/delete-account.html`, et vérifier que l'hébergement des
       données est bien dans l'Union européenne (serveur à Paris) — **tâche 15**, faite le
       2026-12-10.
-- [ ] Brancher l'envoi d'e-mails (Resend) en production — **tâche 10**, Claude. Sans lui, la
+- [x] Brancher l'envoi d'e-mails (Resend) en production — **tâche 10**, fait le 2026-12-11. Sans lui, la
       page de suppression du compte ne peut envoyer aucun code : l'exigence de Google n'est pas
       remplie, et la création de compte ne marche pas.
 - [x] Corriger les incohérences de la politique de confidentialité listées dans
@@ -33,8 +33,8 @@
       2026-12-10. Reste : changer le mot de passe, exposé sur une capture.
 - [x] Catalogue de lancement publié sur le serveur : le catalogue généré, plus marqué `is_demo`
       (ADR-061).
-- [ ] Dans ton compte AdMob existant : l'app, les 4 blocs d'annonces, la vérification des
-      récompenses (SSV) et le message de consentement RGPD — **tâche 6**, Claude.
+- [x] Dans ton compte AdMob existant : l'app, les 4 blocs d'annonces, la vérification des
+      récompenses (SSV) et le message de consentement RGPD — **tâche 6**, fait le 2026-12-11.
 - [ ] Générer la clé d'envoi (upload key), la sauvegarder en deux endroits hors du dépôt, et
       écrire `mobile/android/key.properties` (`storeFile`, `storePassword`, `keyAlias`,
       `keyPassword`) — **tâche 8**. Ce fichier est ignoré par Git.
@@ -49,9 +49,9 @@
 
 ## Étape 1 — Compte développeur
 
-- [x] Compte Google Play Console : il existe déjà (tes autres apps) — **tâche 4**. Reste à
-      noter son type : un compte **personnel** créé après le
-      13 novembre 2023 doit passer par le test fermé de l'étape 8.
+- [x] Compte Google Play Console : il existe déjà (tes autres apps) — **tâche 4**. C'est le
+      compte **Kelenix Tech**, de type **personnel** : la Play Console demande le test fermé de
+      l'étape 8 avant la production.
 - [ ] Déclarer le statut de **commerçant** (règlement européen sur les services numériques) :
       Keyzavia gagne de l'argent (publicités, achats), donc les coordonnées vérifiées du compte
       (adresse, téléphone, e-mail) seront affichées aux utilisateurs de l'Union européenne.
@@ -60,7 +60,7 @@
 
 ## Étape 2 — Créer l'application
 
-- [ ] Toutes les applications › Créer une application :
+- [x] Toutes les applications › Créer une application (fait le 2026-12-11) :
   - nom : `Keyzavia : clavier et thèmes` (`docs/store/fiche.md` § 2) ;
   - langue par défaut : Français (France) – `fr-FR` ;
   - type : **Application** ; prix : **Gratuite** (ce choix ne peut plus être changé ensuite) ;
@@ -69,32 +69,47 @@
 
 ## Étape 3 — Fiche et paramètres de la fiche
 
-- [ ] Paramètres de la fiche : catégorie **Personnalisation**, tags, coordonnées (e-mail réel,
-      site `https://keyzavia.kelenix.com`) — `fiche.md` § 4.
-- [ ] Fiche principale (`fr-FR`) : nom, description courte, description complète — `fiche.md`
-      § 2 et § 3.
-- [ ] Visuels : `docs/store/visuels/icone-512.png`,
+- [ ] Paramètres de la fiche : catégorie **Personnalisation** (faite le 2026-12-11) ; restent
+      les tags et les coordonnées (e-mail réel, tâche 11 ; site
+      `https://keyzavia.kelenix.com`) — `fiche.md` § 4.
+- [x] Fiche principale (`fr-FR`) : nom, description courte, description complète — `fiche.md`
+      § 2 et § 3. En brouillon ; reste la déclaration « visuels créés avec l'IA ou non » à
+      l'étape de relecture de la fiche (accord de l'utilisateur).
+- [x] Visuels : `docs/store/visuels/icone-512.png`,
       `docs/store/visuels/presentation-1024x500.png`, captures de
       `docs/store/visuels/captures/` (au moins 2, en 9:16) — `fiche.md` § 5.
-- [ ] Traductions `en-US` et `it-IT` : textes et captures traduits — `fiche.md` § 3.2 et § 3.3.
+- [ ] Traductions `en-US` et `it-IT` : textes faits le 2026-12-11 ; les captures traduites
+      n'existent pas encore (les captures françaises servent pour toutes les langues) —
+      `fiche.md` § 3.2 et § 3.3.
 - [ ] **Retirer de la fiche toute mention de fonctions absentes** : relire les trois textes
       avec la liste de `fiche.md` § 6 et les trois phrases à vérifier de `fiche.md` § 3.4
       (compte par e-mail, durée de la vidéo récompensée, vrai catalogue).
 
 ## Étape 4 — Formulaires (Règles et programmes › Contenu de l'application)
 
-- [ ] Politique de confidentialité : `https://keyzavia.kelenix.com/privacy.html` — tâche 15.
+- [x] Politique de confidentialité : `https://keyzavia.kelenix.com/privacy.html` — tâche 15.
 - [ ] Accès à l'application : « toutes les fonctionnalités sans restriction » —
-      `classification.md` § 7.
-- [ ] Annonces : **Oui** — `classification.md` § 3.
-- [ ] Classification du contenu (questionnaire IARC) — `classification.md` § 1.
+      `classification.md` § 7. **En attente (2026-12-11)** : Google a changé le libellé ;
+      « Non » ne vaut plus que si aucun contenu ne demande de paiement, et « Oui » couvre les
+      achats, l'abonnement et la connexion par e-mail. Réponse retenue : « Oui », avec les
+      identifiants du compte examinateur (ADR-062, construit le 2026-12-11). À remplir après la
+      tâche 16 (code créé sur le serveur) et l'envoi d'un `.aab` qui contient ce changement.
+- [x] Annonces : **Oui** — `classification.md` § 3. Enregistré le 2026-12-11.
+- [ ] Classification du contenu (questionnaire IARC) — `classification.md` § 1. Demande
+      l'adresse de contact (tâche 11).
 - [ ] Public cible et contenu : 13-15, 16-17, 18 ans et plus — `classification.md` § 2.
-- [ ] Sécurité des données, avec l'URL de suppression du compte
+      Bloqué par Google tant que « Accès à l'application » n'est pas rempli.
+- [x] Sécurité des données, avec l'URL de suppression du compte
       `https://keyzavia.kelenix.com/delete-account.html` — `securite-des-donnees.md` ;
-      tâches 10 et 15.
-- [ ] Identifiant publicitaire : **Oui**, trois finalités — `classification.md` § 4.
-- [ ] Actualités, application gouvernementale, fonctionnalités financières, santé : **Non** —
-      `classification.md` § 8.
+      tâches 10 et 15. Enregistré le 2026-12-11 (11 types de données) ; reste dans « à
+      traiter » côté Google tant que le public cible n'est pas déclaré.
+- [x] Identifiant publicitaire : **Oui**, trois finalités — `classification.md` § 4.
+      Enregistré le 2026-12-11.
+- [x] Application gouvernementale, fonctionnalités financières, santé : **Non** —
+      `classification.md` § 8. Enregistré le 2026-12-11. Pas de déclaration « actualités »
+      dans la liste de cette application.
+- [ ] Statut de commerçant et conditions d'utilisation (déclaration demandée par Google) :
+      à faire par l'utilisateur.
 
 ## Étape 5 — Compiler et envoyer le premier `.aab` en test interne
 

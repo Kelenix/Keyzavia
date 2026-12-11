@@ -193,6 +193,30 @@ test('an administrator account cannot be deleted from the app', async () => {
   assert.deepEqual([refused.status, refused.json], [403, { error: 'administrator_account' }]);
 });
 
+test('a store reviewer signs in with the fixed code and holds every paid content (ADR-062)', async () => {
+  const phone = await newUser();
+  const access = (code) =>
+    call('/functions/v1/review-access', { token: phone.token, body: { email: env.REVIEW_ACCESS_EMAIL, code } });
+  assert.equal((await call('/functions/v1/review-access', { body: {} })).status, 401);
+  assert.deepEqual((await access('000000')).json, { error: 'wrong_code' });
+
+  const { status, json } = await access(env.REVIEW_ACCESS_CODE);
+  assert.equal(status, 200);
+  const session = await call('/auth/v1/verify', { body: { type: 'magiclink', token_hash: json.tokenHash } });
+  assert.equal(session.status, 200);
+  assert.equal(session.json.user.email, env.REVIEW_ACCESS_EMAIL);
+  users.push(session.json.user.id);
+
+  const { json: held } = await call('/functions/v1/entitlements', { token: session.json.access_token, body: {} });
+  const scopes = new Set(held.rights.map((right) => right.scope));
+  assert.deepEqual([...scopes].sort(), ['content', 'plus', 'remove_ads']);
+  const { json: sales } = await call(
+    `/rest/v1/purchases?user_id=eq.${session.json.user.id}&environment=neq.test&select=id`,
+    { method: 'GET', headers: SERVICE },
+  );
+  assert.deepEqual(sales, []);
+});
+
 test('the privacy policy and the deletion page are public', async () => {
   assert.equal((await fetch(`${WEB}/`)).status, 200);
   const privacy = await fetch(`${WEB}/privacy.html`);

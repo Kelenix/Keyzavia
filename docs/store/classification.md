@@ -181,22 +181,33 @@ textes `privacyAndroidWarning`, `faqWarningA`, `faqPrivacyA` de l'app ; écran C
 
 | Question | Réponse |
 |---|---|
-| Accès à l'application | **Toutes les fonctionnalités de mon application sont disponibles sans restriction d'accès** |
+| Certaines parties de l'application sont-elles soumises à des restrictions ? | **Oui**, avec les identifiants du compte examinateur (ADR-062) |
 
-Pourquoi :
+Pourquoi « Oui » (libellé changé par Google, constaté le 2026-12-11) : « Non » ne vaut plus que
+si aucun contenu ne demande de paiement, et Keyzavia vend des thèmes et un abonnement. Google
+demande alors des identifiants qui ouvrent tout, contenus payants compris, et refuse
+d'enregistrer sans la déclaration qui le confirme.
 
-- aucun compte n'est demandé : l'app ouvre seule une session anonyme (ADR-006, ADR-023) ;
-  l'accueil de première utilisation se termine sans compte, sans paiement et sans publicité
-  (INTAKE §7) ;
-- le compte facultatif se crée avec n'importe quelle adresse e-mail et un code reçu, si l'envoi
-  d'e-mails marche en production (tâche manuelle 10) ;
-- les contenus payants ne sont pas un « accès restreint » : l'examinateur les voit, verrouillés,
-  avec leur prix lu chez Google Play.
+À saisir dans « Ajouter des détails d'accès » :
 
-Ce que l'examinateur doit savoir (l'accueil de l'app le guide déjà, étapes 3 et 4) : pour taper
-avec Keyzavia, il faut l'activer dans les réglages d'Android, accepter l'avertissement
-d'Android, puis le choisir comme clavier. La Play Console ne prévoit un champ d'instructions que
-pour un accès restreint ; rien d'autre n'est donc à saisir.
+| Champ | Valeur |
+|---|---|
+| Nom | `Reviewer account - full access` |
+| Nom d'utilisateur | l'adresse du compte examinateur (tâche manuelle 16) |
+| Mot de passe | le code fixe de 12 chiffres (tâche manuelle 16), saisi par l'utilisateur |
+| Autres informations | le texte ci-dessous |
+| Déclaration « accès complet, contenus payants compris » | cochée, après l'accord de l'utilisateur |
+
+```text
+The app works without an account. To see all paid content: open Profile > Account, enter the
+email above, tap "Get a code", then type the password above as the code (no email needs to be
+read). This account has Keyzavia Plus and every paid theme unlocked. To type with Keyzavia:
+follow the in-app onboarding, enable Keyzavia in the Android keyboard settings, then select it
+as the input method.
+```
+
+Le chemin exact dans l'app (« Profile > Account », « Get a code ») est à relire sur le `.aab`
+envoyé avant d'enregistrer.
 
 ## 8. Autres déclarations de la même page
 
