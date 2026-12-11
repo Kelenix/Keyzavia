@@ -34,10 +34,14 @@
     n'est pas faite ;
   - fait le 2026-12-11 : tâche 16 (code créé par l'utilisateur), « Accès à l'application » et
     « Public cible » (13-15, 16-17, 18+) enregistrés dans la Play Console ;
-  - utilisateur : dire si les visuels sont faits avec l'IA ; choisir l'adresse de contact (tâche 11) ; statut de
-    commerçant ; changer le mot de passe du back-office (tâche 13) ; compiler le `.aab` après
-    ce changement (tâche 8) ;
-  - Claude ensuite : questionnaire IARC et coordonnées (attendent l'adresse de contact), tags.
+  - fait le 2026-12-11 (suite) : adresse de contact `lionelkelenix@gmail.com` en ligne dans la
+    politique et sur la fiche (avec le site web) ; six nouvelles captures dans la fiche, étiquetées
+    « modifiées avec l'IA » ;
+  - fait le 2026-12-11 (fin) : classification du contenu enregistrée (classe la plus basse partout,
+    14 ans au Brésil, mention « Achats intégrés ») ; « Sécurité des données » enregistrée (elle était
+    restée en brouillon). Il reste une seule déclaration : le statut de commerçant ;
+  - utilisateur : statut de commerçant ; compiler le `.aab` depuis `main` (tâche 8) ;
+  - Claude ensuite : tags de la fiche, puis tâche 14 (produits) et tâche 5 (Google Cloud).
   - À savoir : compte personnel, donc test fermé obligatoire avant la production.
 - Démarrer le serveur local avec `npm run up` ; l'émulateur avec `-gpu swiftshader_indirect`
   (le mode `auto` donne des écrans blancs).

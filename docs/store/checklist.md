@@ -92,7 +92,7 @@
       `classification.md` § 7. Enregistré le 2026-12-11 ; l'adresse et le code ont été collés par
       l'utilisateur. Le `.aab` envoyé doit contenir ce changement (compilé depuis `main`).
 - [x] Annonces : **Oui** — `classification.md` § 3. Enregistré le 2026-12-11.
-- [ ] Classification du contenu (questionnaire IARC) — `classification.md` § 1. Demande
+- [x] Classification du contenu (questionnaire IARC), enregistrée le 2026-12-11 — `classification.md` § 1. Demande
       l'adresse de contact (tâche 11).
 - [x] Public cible et contenu : 13-15, 16-17, 18 ans et plus — `classification.md` § 2.
       Enregistré le 2026-12-11 ; Google n'a posé aucune autre question (pas de tranche enfant).

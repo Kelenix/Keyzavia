@@ -32,6 +32,16 @@
 | Contenu généré par les utilisateurs et visible par d'autres ? | **Non** | Les thèmes du Studio restent sur le téléphone (ADR-038) |
 | Symboles haineux ou extrémistes | **Non** | — |
 
+**Questionnaire rempli le 2026-12-11.** Google pose en plus une question absente du tableau :
+« l'app présente-t-elle des contenus qui ne sont pas dans le téléchargement initial ? ». Réponse
+**Oui** (catalogue de thèmes et stickers servis par le serveur), puis **Non** aux questions sur ce
+contenu (violence, sexualité, langage, substances), **Non** aux achats aléatoires (boîtes à butin),
+aux prix en argent, et à « produit d'actualités ou éducatif ».
+
+**Résultat obtenu** : ESRB « Everyone », PEGI 3, USK 0, IARC 3+, Russie 3+, Corée du Sud 3+,
+**Brésil 14 ans** (règle du Brésil pour les apps avec du contenu en ligne), mention « Achats
+intégrés » partout.
+
 **Résultat attendu (indicatif, c'est l'IARC qui décide)** : la classe la plus basse (PEGI 3,
 USK 0, ESRB « Everyone », IARC 3+), avec la mention « Achats intégrés ». Google affiche en plus
 « Contient des annonces » d'après la déclaration du § 3.
