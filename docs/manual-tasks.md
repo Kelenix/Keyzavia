@@ -35,7 +35,7 @@
 | 13 | Ton compte du back-office | ✅ fait, connexion réussie | Toi : changer le mot de passe (voir la tâche) |
 | 14 | Produits et abonnement dans la Play Console | ⬜ après le 1er `.aab` envoyé | Claude |
 | 15 | Pages publiques en ligne | ✅ fait (HTTPS) | Le code de suppression attend la tâche 10 |
-| 16 | Compte des examinateurs de Google Play | ⬜ à faire, bloque « Accès à l'application » | Claude : mise à jour du serveur ; **toi** : une commande, puis coller le code dans la Play Console |
+| 16 | Compte des examinateurs de Google Play | ⬜ à faire, bloque « Accès à l'application » ; serveur prêt le 2026-12-11 | **Toi** : une commande, puis coller le code dans la Play Console |
 
 ### Ordre de la suite
 
@@ -408,9 +408,8 @@
 - **Pourquoi** : Google veut des identifiants qui ouvrent tout le contenu payant, et ses
   examinateurs ne peuvent ni payer ni lire un e-mail (ADR-062). Le code fixe est un secret : il
   est tiré sur le serveur et ne passe par aucune discussion.
-- **Avant** : le serveur doit avoir reçu cette version (migration `review_access`, fonction
-  `review-access`, script). Claude s'en charge après ton accord, selon
-  [le guide de déploiement](guides/deploiement.md#2-mettre-le-serveur-à-jour).
+- **Avant** : rien. Le serveur a reçu cette version le 2026-12-11 (migration `review_access`,
+  fonction `review-access`, script).
 - **Étapes** :
   1. Choisis une adresse e-mail à toi, qui existe (elle reçoit un e-mail à chaque connexion de
      l'examinateur). Ce n'est pas forcément l'adresse de contact de la tâche 11.

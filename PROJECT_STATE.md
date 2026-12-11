@@ -25,11 +25,13 @@
     brouillon en fr-FR, en-US et it-IT, icône, image de présentation et 4 captures ;
   - fait aussi le 2026-12-11, formulaires « Contenu de l'application » : annonces, identifiant
     publicitaire, application gouvernementale, finance, santé, sécurité des données (11 types) ;
-  - fait le 2026-12-11, dans le code (ADR-062, non commité, pas encore sur le serveur) : compte
+  - fait le 2026-12-11, dans le code et sur le serveur (ADR-062, branche `feat/acces-examinateur`, commit 64abb0a, non fusionnée ni poussée) : compte
     des examinateurs de Google Play. Google refuse « Accès à l'application » sans identifiants
     qui ouvrent tout le contenu payant. Tests verts : app (118), fonctions (12), base (9
     fichiers), bout en bout du compte (9) ;
-  - Claude ensuite, avec l'accord de l'utilisateur : commit, puis mise à jour du serveur ;
+  - serveur mis à jour le 2026-12-11 depuis cette branche, après sauvegarde : migration
+    `review_access` appliquée, API en bonne santé, accès examinateur éteint tant que la tâche 16
+    n'est pas faite ;
   - utilisateur : tâche 16 (une commande, puis coller le code dans la Play Console) ; dire si les
     visuels sont faits avec l'IA ; choisir l'adresse de contact (tâche 11) ; statut de
     commerçant ; changer le mot de passe du back-office (tâche 13) ; compiler le `.aab` après
