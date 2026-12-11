@@ -108,12 +108,22 @@
 - **Coût** : 25 USD, une seule fois.
 - **Vérification** : tu peux créer une application vide dans la console.
 
-## Tâche 5 : Configurer Google Cloud pour la vérification des achats
+## Tâche 5 : Configurer Google Cloud pour la vérification des achats ✅ (2026-12-11)
 - **Qui** : Claude, dans ton Chrome. **Toi** : envoyer la clé JSON sur le serveur avec la
   commande qu'il te donnera, pour qu'elle ne passe pas par la discussion.
 - **Pourquoi** : le backend vérifie chaque achat et reçoit les événements d'abonnement (RTDN).
   Sans elle, un achat réel est refusé : le serveur répond « service indisponible » (503).
 - **Quand** : après la création des produits (tâche 14), avant les essais d'achat.
+- **État au 2026-12-11** : fait par Claude, dans Brave, avec `lionelkelenix@gmail.com` côté
+  Google Cloud : projet `keyzavia`, API Google Play Android Developer et Pub/Sub activées, compte
+  de service `keyzavia-play@keyzavia.iam.gserviceaccount.com` invité dans la Play Console (app
+  Keyzavia seulement : données financières, commandes et abonnements), sujet
+  `projects/keyzavia/topics/play-notifications` avec le rôle « Diffuseur Pub/Sub » pour Google
+  Play, notifications en temps réel enregistrées dans la Play Console (abonnements et achats
+  annulés, ce que le serveur traite), abonnement Push `play-notifications-push` sans expiration,
+  clé JSON (`keyzavia-2461b86e4cd0`) encodée dans le `.env` du serveur par l'utilisateur.
+  Vérifié : la notification de test de la Play Console donne
+  `play-notifications: test notification received` dans les journaux du serveur.
 - **Étapes** :
   1. Créer un projet Google Cloud et y activer « Google Play Android Developer API ».
   2. Créer un compte de service et sa clé JSON ; ne jamais la mettre dans le dépôt.
@@ -356,7 +366,7 @@
 - **Vérification** : connexion réussie avec le code à 6 chiffres ; le journal d'audit du
   back-office montre ton nom sur ta première action.
 
-## Tâche 14 : Créer dans la Play Console les produits vendus dans le back-office
+## Tâche 14 : Créer dans la Play Console les produits vendus dans le back-office ✅ (2026-12-11)
 - **Qui** : Claude, dans ton Chrome.
 - **Pourquoi** : un thème « Achat » est relié dans le back-office à un identifiant de produit
   (`kz_...`). Google Play ne vendra que les produits qui existent aussi dans la Play Console, avec
@@ -373,6 +383,17 @@
      locaux). Garder la période de grâce et la suspension de compte activées : l'application les
      gère et invite l'utilisateur à corriger son moyen de paiement (ADR-048). Activer l'offre.
 - **Coût** : aucun (Google prélève sa commission sur chaque vente).
+- **Fait le 2026-12-11**, après l'envoi du premier `.aab` (avant, la Play Console refuse la
+  création). Les 16 produits du serveur de production sont actifs, mêmes identifiants et noms
+  français : `kz_plus` (abonnement, offre `monthly`, 2,99 USD), `kz_remove_ads` (5,99 USD),
+  10 thèmes `kz_theme_…` (1,49 USD), `kz_pack_electric` et `kz_pack_holidays` (2,99 USD),
+  `kz_pack_luxe` (1,99 USD), `kz_stickers_hello_words` (0,99 USD).
+- **Comment ils sont réglés** : prix de référence en USD appliqués à tous les pays (Google
+  calcule les prix locaux, par exemple 6,49 € pour 5,99 USD en France) ; option d'achat `buy`,
+  compatible avec les anciennes versions (le serveur vérifie par `purchases/products`) ;
+  abonnement avec 4 avantages affichés, 7 jours de grâce et suspension de compte automatique.
+  Attention : le champ de prix lit la virgule comme séparateur décimal (« 5.99 » donne 599).
+- **Pour un nouveau thème vendu** : même procédure, avec l'identifiant de l'onglet Vente.
 - **Produits déjà définis dans la démo** : l'abonnement `kz_plus`, `kz_remove_ads` (suppression
   des publicités), un produit `kz_theme_…` par thème premium, les packs `kz_pack_…` et
   `kz_stickers_…`.

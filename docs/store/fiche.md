@@ -216,8 +216,9 @@ est vérifiable dans le code (`PrivacyTest`), et la **création à partir de ses
 
 - Type : **Application** (pas un jeu).
 - Catégorie : **Personnalisation**.
-- Tags : jusqu'à 5, à choisir dans la liste proposée par la Play Console (Paramètres de la
-  fiche) parmi ceux qui décrivent un clavier, des thèmes et la personnalisation.
+- Tags (enregistrés le 2026-12-11) : **Tastiera, Tema, Emoji, Emoticon, Personalizzazione**
+  (noms italiens de la Play Console : clavier, thème, emoji, émoticône, personnalisation). La
+  liste de Google n'a pas de tag « Sticker ».
 
 ### 4.3 Coordonnées (Paramètres de la fiche › Coordonnées)
 

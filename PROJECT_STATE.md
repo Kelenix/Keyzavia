@@ -41,7 +41,13 @@
     14 ans au Brésil, mention « Achats intégrés ») ; « Sécurité des données » enregistrée (elle était
     restée en brouillon). Il reste une seule déclaration : le statut de commerçant ;
   - utilisateur : statut de commerçant ; compiler le `.aab` depuis `main` (tâche 8) ;
-  - Claude ensuite : tags de la fiche, puis tâche 14 (produits) et tâche 5 (Google Cloud).
+  - tags enregistrés le 2026-12-11 : Tastiera, Tema, Emoji, Emoticon, Personalizzazione ;
+  - `.aab` envoyé par l'utilisateur le 2026-12-11 ; produits créés et actifs le même jour
+    (tâche 14) : 15 produits à paiement unique (option d'achat `buy`) et l'abonnement `kz_plus`
+    (offre `monthly`, 2,99 USD, 7 jours de grâce, suspension de compte automatique) ;
+  - tâche 5 faite le 2026-12-11 : projet Google Cloud `keyzavia`, compte de service invité dans
+    la Play Console, clé sur le serveur, notifications en temps réel vérifiées par un test ;
+  - ensuite : testeurs de licence, puis essais d'achat en test interne.
   - À savoir : compte personnel, donc test fermé obligatoire avant la production.
 - Démarrer le serveur local avec `npm run up` ; l'émulateur avec `-gpu swiftshader_indirect`
   (le mode `auto` donne des écrans blancs).

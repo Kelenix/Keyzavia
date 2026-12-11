@@ -137,15 +137,15 @@
 
 - [ ] Paramètres › Test des licences : ajouter les comptes Gmail des testeurs, pour acheter sans
       être débité.
-- [ ] Monétiser › Produits intégrés : créer chaque produit avec **exactement** l'identifiant
+- [x] Monétiser › Produits intégrés : créer chaque produit avec **exactement** l'identifiant
       affiché dans l'onglet Vente du back-office (`kz_remove_ads`, `kz_theme_…`, `kz_pack_…`,
-      `kz_stickers_…`), un nom, un prix, puis l'activer — **tâche 14**.
-- [ ] Monétiser › Abonnements : créer `kz_plus`, offre de base mensuelle à renouvellement
-      automatique, période de grâce et suspension activées, puis activer l'offre — **tâche 14**.
-- [ ] Google Cloud : compte de service invité dans Utilisateurs et autorisations, sa clé dans le
+      `kz_stickers_…`), un nom, un prix, puis l'activer — **tâche 14** (fait le 2026-12-11, 15 produits).
+- [x] Monétiser › Abonnements : créer `kz_plus`, offre de base mensuelle à renouvellement
+      automatique, période de grâce et suspension activées, puis activer l'offre — **tâche 14** (fait le 2026-12-11).
+- [x] Google Cloud : compte de service invité dans Utilisateurs et autorisations, sa clé dans le
       `.env` du serveur, notifications en temps réel (Pub/Sub) branchées sur
       `https://keyzavia-api.kelenix.com/functions/v1/play-notifications` — **tâche 5**.
-- [ ] Envoyer une notification de test depuis la Play Console et la voir dans les journaux du
+- [x] Envoyer une notification de test depuis la Play Console et la voir dans les journaux du
       serveur — **tâche 5**.
 
 ## Étape 7 — Essais en test interne
