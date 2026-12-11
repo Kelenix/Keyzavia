@@ -16,7 +16,7 @@
 
 ## Étape 0 — Avant d'ouvrir la Play Console
 
-- [ ] Remplacer l'adresse provisoire `privacy@kelenix.invalid` par une vraie adresse de contact
+- [x] Adresse de contact `lionelkelenix@gmail.com` (2026-12-11), à la place de l'adresse provisoire
       dans `web/public/privacy.html` et `web/public/delete-account.html` — **tâche 11**.
 - [x] Mettre en ligne en HTTPS `https://keyzavia.kelenix.com/privacy.html` et
       `https://keyzavia.kelenix.com/delete-account.html`, et vérifier que l'hébergement des
@@ -88,17 +88,14 @@
 ## Étape 4 — Formulaires (Règles et programmes › Contenu de l'application)
 
 - [x] Politique de confidentialité : `https://keyzavia.kelenix.com/privacy.html` — tâche 15.
-- [ ] Accès à l'application : « toutes les fonctionnalités sans restriction » —
-      `classification.md` § 7. **En attente (2026-12-11)** : Google a changé le libellé ;
-      « Non » ne vaut plus que si aucun contenu ne demande de paiement, et « Oui » couvre les
-      achats, l'abonnement et la connexion par e-mail. Réponse retenue : « Oui », avec les
-      identifiants du compte examinateur (ADR-062, construit le 2026-12-11). À remplir après la
-      tâche 16 (code créé sur le serveur) et l'envoi d'un `.aab` qui contient ce changement.
+- [x] Accès à l'application : **Oui**, avec les identifiants du compte examinateur (ADR-062) —
+      `classification.md` § 7. Enregistré le 2026-12-11 ; l'adresse et le code ont été collés par
+      l'utilisateur. Le `.aab` envoyé doit contenir ce changement (compilé depuis `main`).
 - [x] Annonces : **Oui** — `classification.md` § 3. Enregistré le 2026-12-11.
 - [ ] Classification du contenu (questionnaire IARC) — `classification.md` § 1. Demande
       l'adresse de contact (tâche 11).
-- [ ] Public cible et contenu : 13-15, 16-17, 18 ans et plus — `classification.md` § 2.
-      Bloqué par Google tant que « Accès à l'application » n'est pas rempli.
+- [x] Public cible et contenu : 13-15, 16-17, 18 ans et plus — `classification.md` § 2.
+      Enregistré le 2026-12-11 ; Google n'a posé aucune autre question (pas de tranche enfant).
 - [x] Sécurité des données, avec l'URL de suppression du compte
       `https://keyzavia.kelenix.com/delete-account.html` — `securite-des-donnees.md` ;
       tâches 10 et 15. Enregistré le 2026-12-11 (11 types de données) ; reste dans « à

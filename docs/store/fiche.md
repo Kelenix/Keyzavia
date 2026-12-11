@@ -223,7 +223,7 @@ est vérifiable dans le code (`PrivacyTest`), et la **création à partir de ses
 
 | Champ | Valeur |
 |---|---|
-| Adresse e-mail | **à remplacer** : l'adresse provisoire de `web/public/privacy.html` est `privacy@kelenix.invalid`. Le domaine `.invalid` ne reçoit aucun e-mail (ADR-051), et Google exige une adresse qui fonctionne (tâche manuelle 11). |
+| Adresse e-mail | `lionelkelenix@gmail.com` (choisie par l'utilisateur le 2026-12-11, tâche manuelle 11) ; la même que dans `web/public/privacy.html` |
 | Site web | `https://keyzavia.kelenix.com` (page d'accueil `web/public/index.html`) |
 | Téléphone | facultatif ; voir la déclaration de commerçant dans `checklist.md` |
 | Politique de confidentialité | `https://keyzavia.kelenix.com/privacy.html` (fichier `web/public/privacy.html`) |
@@ -248,20 +248,23 @@ Les captures peuvent changer selon la langue : un sous-dossier par langue.
 
 ### 5.1 Captures proposées
 
-**Déjà faites en français** (1080 × 1920, dans `visuels/captures/fr/`) : `01-clavier-theme.png`,
-`02-catalogue.png`, `04-fiche-theme.png` et `05-emojis-stickers.png`. Elles suffisent pour
-envoyer la fiche. `03` et `06`, puis les versions anglaise et italienne, sont à ajouter de la
-même façon : l'app se met dans une langue avec
-`adb shell cmd locale set-app-locales com.keyzavia.app --locales en-US`.
+**Captures en français** (900 × 1 600, JPEG, dans `visuels/captures/fr/`), fournies par
+l'utilisateur le 2026-12-11 : ce sont des captures de l'app, mises en forme et améliorées avec
+l'IA (titre, cadre de téléphone, fond). La Play Console le déclare donc (« visuels créés ou
+modifiés avec l'IA »). Elles servent pour les trois langues tant qu'il n'y a pas de version
+anglaise et italienne.
 
-| Fichier (dans `captures/fr/`, `captures/en/`, `captures/it/`) | Ce qu'on voit |
-|---|---|
-| `01-clavier-theme.png` | Le clavier ouvert avec un thème du catalogue, dans le champ d'essai de l'app |
-| `02-catalogue.png` | Accueil ou Explorer : catégories et thèmes |
-| `03-studio-photo.png` | Keyzavia Studio : une photo en fond et l'aperçu du vrai clavier |
-| `04-fiche-theme.png` | La fiche d'un thème avec son aperçu et l'essai du clavier |
-| `05-emojis-stickers.png` | Le panneau emojis ou stickers du clavier |
-| `06-vie-privee.png` | L'écran « Ta vie privée d'abord » de l'accueil de première utilisation |
+| Fichier (dans `captures/fr/`) | Titre | Ce qu'on voit |
+|---|---|---|
+| `01-explorer.jpg` | Explore les thèmes | Explorer : recherche, filtres et thèmes du catalogue |
+| `02-mes-themes.jpg` | Retrouve tes thèmes | Mes thèmes : les thèmes inclus |
+| `03-fond.jpg` | Choisis ton fond | Studio, onglet Fond : photo, couleur ou dégradé |
+| `04-touches.jpg` | Personnalise tes touches | Studio, onglet Touches : forme, transparence, bordure, ombre |
+| `05-police.jpg` | Choisis ta police | Studio, onglet Police |
+| `06-reglages.jpg` | Gère tes réglages | Profil : Keyzavia Plus, compte, clavier, achats, confidentialité |
+
+À corriger à la prochaine version des visuels : dans `05-police.jpg`, l'onglet est écrit
+« Policé » au lieu de « Police » (défaut de la retouche).
 
 ### 5.2 Règles pour les captures
 

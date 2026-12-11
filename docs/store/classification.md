@@ -8,8 +8,8 @@
 
 ### 1.1 Avant de commencer
 
-- **Adresse e-mail** demandée par l'IARC : l'adresse de contact réelle (pas
-  `privacy@kelenix.invalid`, voir tâche manuelle 11). Le certificat de classification y arrive.
+- **Adresse e-mail** demandée par l'IARC : l'adresse de contact,
+  `lionelkelenix@gmail.com` (tâche manuelle 11). Le certificat de classification y arrive.
 - **Catégorie** : « Utilitaire, productivité, communication ou autre » (en anglais : *Utility,
   Productivity, Communication, or Other*). Keyzavia n'est ni un jeu, ni un réseau social, ni un
   service de contenus en streaming.

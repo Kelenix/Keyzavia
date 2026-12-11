@@ -204,9 +204,8 @@ qui attendent l'adresse de contact (tâche 11) et le service d'envoi d'e-mails (
 
 ### Bloquantes avant l'envoi
 
-1. **Adresse de contact invalide.** `privacy.html` et `delete-account.html` donnent
-   `privacy@kelenix.invalid`, qui ne peut recevoir aucun e-mail (ADR-051). La Play Console
-   exige une adresse valide. L'écran Aide de l'app n'affiche aucune adresse de contact
+1. **Adresse de contact** : réglé le 2026-12-11, `privacy.html` donne
+   `lionelkelenix@gmail.com` (avant : une adresse provisoire qui ne recevait rien, ADR-051). L'écran Aide de l'app n'affiche aucune adresse de contact
    (`support_screen.dart`). → Tâche manuelle 11.
 2. **Page de suppression sans e-mail.** `delete-account.html` envoie un code par e-mail. Sans
    service d'envoi en production (tâche manuelle 10, ADR-060 : « les codes e-mail ne partent

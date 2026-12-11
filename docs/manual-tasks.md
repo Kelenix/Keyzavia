@@ -23,19 +23,19 @@
 | 1 | Valider le plan | ✅ fait | — |
 | 2 | Dépôt GitHub | ✅ fait (`Kelenix/Keyzavia`) | — |
 | 3 | Téléphone en débogage USB | ⬜ facultatif | Toi, seulement pour les mesures de la tâche 12 |
-| 4 | Compte Google Play Console | ✅ décidé le 2026-12-11 : compte développeur **Kelenix Tech** (celui de tes autres apps, compte **personnel**, `/u/2/` dans Chrome). L'application `com.keyzavia.app` y est créée ; fiche en brouillon (fr, en, it), visuels envoyés, catégorie et politique de confidentialité enregistrées ; formulaires annonces, identifiant publicitaire, gouvernement, finance, santé et sécurité des données enregistrés | Toi : tâche 16 pour « Accès à l'application », dire si les visuels sont faits avec l'IA, statut de commerçant, donner l'adresse de contact (tâche 11) |
+| 4 | Compte Google Play Console | ✅ décidé le 2026-12-11 : compte développeur **Kelenix Tech** (celui de tes autres apps, compte **personnel**, `/u/2/` dans Chrome). L'application `com.keyzavia.app` y est créée ; fiche en brouillon (fr, en, it), visuels envoyés, catégorie et politique de confidentialité enregistrées ; formulaires annonces, identifiant publicitaire, gouvernement, finance, santé et sécurité des données enregistrés | Accès à l'application et public cible enregistrés le 2026-12-11. Toi : dire si les visuels sont faits avec l'IA, statut de commerçant, donner l'adresse de contact (tâche 11) |
 | 5 | Google Cloud (vérification des achats) | ⬜ à faire | Claude, puis toi : une commande pour la clé |
 | 6 | AdMob (app, 4 blocs, consentement) | ✅ fait le 2026-12-11 (identifiants dans la tâche) | Toi : les copier dans `env/prod.json` (tâche 8) |
 | 7 | Connexion avec Google | ⏸️ plus tard, facultatif | — |
 | 8 | Clé d'envoi et `.aab` signé | ⬜ à faire | **Toi**, sur ta machine personnelle, après la tâche 6 |
 | 9 | Hébergement de production | ✅ fait (KVM 2) | — |
 | 10 | E-mails (Resend) | ✅ fait le 2026-12-11, code de connexion livré à l'adresse d'essai de Resend | Conseillé : un essai dans une vraie boîte (tâche 12) |
-| 11 | Adresse de contact | ⬜ **ta décision**, bloque la publication | Toi : choisir l'adresse ; Claude la met en ligne |
+| 11 | Adresse de contact | ✅ fait le 2026-12-11 : `lionelkelenix@gmail.com`, dans la politique en ligne et sur la fiche | — |
 | 12 | Essai sur un vrai téléphone | ⬜ conseillé | Toi, avec Claude |
-| 13 | Ton compte du back-office | ✅ fait, connexion réussie | Toi : changer le mot de passe (voir la tâche) |
+| 13 | Ton compte du back-office | ✅ fait, connexion réussie | — |
 | 14 | Produits et abonnement dans la Play Console | ⬜ après le 1er `.aab` envoyé | Claude |
 | 15 | Pages publiques en ligne | ✅ fait (HTTPS) | Le code de suppression attend la tâche 10 |
-| 16 | Compte des examinateurs de Google Play | ⬜ à faire, bloque « Accès à l'application » ; serveur prêt le 2026-12-11 | **Toi** : une commande, puis coller le code dans la Play Console |
+| 16 | Compte des examinateurs de Google Play | ✅ fait le 2026-12-11 : code créé, identifiants collés et enregistrés dans la Play Console | Changer le code : relancer la commande, puis mettre la Play Console à jour |
 
 ### Ordre de la suite
 
@@ -281,7 +281,7 @@
 - **Vérification** : un code de connexion arrive dans une vraie boîte mail, et la page
   `https://keyzavia.kelenix.com/delete-account.html` envoie son code.
 
-## Tâche 11 : Choisir l'adresse de contact — ta décision
+## Tâche 11 : Choisir l'adresse de contact — ✅ faite le 2026-12-11 (`lionelkelenix@gmail.com`)
 - **Pourquoi** : la loi (RGPD) et Google exigent une adresse où les utilisateurs écrivent pour
   leurs données. Elle s'affiche dans la politique de confidentialité et sur la fiche Google
   Play.

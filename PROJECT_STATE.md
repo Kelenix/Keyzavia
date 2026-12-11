@@ -32,11 +32,12 @@
   - serveur mis à jour le 2026-12-11 depuis cette branche, après sauvegarde : migration
     `review_access` appliquée, API en bonne santé, accès examinateur éteint tant que la tâche 16
     n'est pas faite ;
-  - utilisateur : tâche 16 (une commande, puis coller le code dans la Play Console) ; dire si les
-    visuels sont faits avec l'IA ; choisir l'adresse de contact (tâche 11) ; statut de
+  - fait le 2026-12-11 : tâche 16 (code créé par l'utilisateur), « Accès à l'application » et
+    « Public cible » (13-15, 16-17, 18+) enregistrés dans la Play Console ;
+  - utilisateur : dire si les visuels sont faits avec l'IA ; choisir l'adresse de contact (tâche 11) ; statut de
     commerçant ; changer le mot de passe du back-office (tâche 13) ; compiler le `.aab` après
     ce changement (tâche 8) ;
-  - Claude ensuite : accès à l'application, public cible, questionnaire IARC, coordonnées, tags.
+  - Claude ensuite : questionnaire IARC et coordonnées (attendent l'adresse de contact), tags.
   - À savoir : compte personnel, donc test fermé obligatoire avant la production.
 - Démarrer le serveur local avec `npm run up` ; l'émulateur avec `-gpu swiftshader_indirect`
   (le mode `auto` donne des écrans blancs).
@@ -88,7 +89,7 @@ tableau dit donc où en est chaque phase **sur l'ensemble du projet**.
 - [x] Q3 — Public 13+ avec tranche d'âge à l'onboarding (ADR-015)
 - [x] Q4 — Hébergement de production : serveur KVM 2, sous-domaines de kelenix.com (ADR-060, ADR-061)
 - [x] Q5 — Kelenix, e-mail provisoire, sous-domaine `keyzavia.kelenix.com` (ADR-051)
-- [ ] Adresse de contact définitive, qui remplace `privacy@kelenix.invalid` (tâche 11)
+- [x] Adresse de contact définitive : `lionelkelenix@gmail.com` (tâche 11, 2026-12-11)
 - [ ] Compte Google Play personnel ou d'organisation (tâche 4) : un compte personnel impose le
       test fermé de 14 jours avec 12 testeurs
 
