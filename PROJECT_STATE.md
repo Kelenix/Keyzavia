@@ -39,8 +39,8 @@
     « modifiées avec l'IA » ;
   - fait le 2026-12-11 (fin) : classification du contenu enregistrée (classe la plus basse partout,
     14 ans au Brésil, mention « Achats intégrés ») ; « Sécurité des données » enregistrée (elle était
-    restée en brouillon). Il reste une seule déclaration : le statut de commerçant ;
-  - utilisateur : statut de commerçant ; `.aab` compilé et envoyé (tâche 8 faite) ; l'app et le
+    restée en brouillon). Le statut de commerçant a été déclaré par l'utilisateur ;
+  - utilisateur : statut de commerçant déclaré ; `.aab` compilé et envoyé (tâche 8 faite) ; l'app et le
     clavier sont utilisés sur son téléphone (tâche 12 faite) ;
   - tags enregistrés le 2026-12-11 : Tastiera, Tema, Emoji, Emoticon, Personalizzazione ;
   - `.aab` envoyé par l'utilisateur le 2026-12-11 ; produits créés et actifs le même jour
@@ -48,7 +48,8 @@
     (offre `monthly`, 2,99 USD, 7 jours de grâce, suspension de compte automatique) ;
   - tâche 5 faite le 2026-12-11 : projet Google Cloud `keyzavia`, compte de service invité dans
     la Play Console, clé sur le serveur, notifications en temps réel vérifiées par un test ;
-  - ensuite : testeurs de licence, puis essais d'achat en test interne.
+  - testeur de licence ajouté le 2026-12-11 (`djouakalionel4@gmail.com`) ;
+  - ensuite : essais d'achat en test interne, puis test fermé et production.
   - À savoir : compte personnel, donc test fermé obligatoire avant la production.
 - Démarrer le serveur local avec `npm run up` ; l'émulateur avec `-gpu swiftshader_indirect`
   (le mode `auto` donne des écrans blancs).

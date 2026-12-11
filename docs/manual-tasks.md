@@ -23,7 +23,7 @@
 | 1 | Valider le plan | ✅ fait | — |
 | 2 | Dépôt GitHub | ✅ fait (`Kelenix/Keyzavia`) | — |
 | 3 | Téléphone en débogage USB | ⬜ facultatif | Toi, seulement pour les mesures de la tâche 12 |
-| 4 | Compte Google Play Console | ✅ décidé le 2026-12-11 : compte développeur **Kelenix Tech** (celui de tes autres apps, compte **personnel**, `/u/2/` dans Chrome). L'application `com.keyzavia.app` y est créée ; fiche en brouillon (fr, en, it), visuels envoyés, catégorie et politique de confidentialité enregistrées ; formulaires annonces, identifiant publicitaire, gouvernement, finance, santé et sécurité des données enregistrés | Toi : statut de commerçant |
+| 4 | Compte Google Play Console | ✅ décidé le 2026-12-11 : compte développeur **Kelenix Tech** (celui de tes autres apps, compte **personnel**, `/u/2/` dans Chrome). L'application `com.keyzavia.app` y est créée ; fiche en brouillon (fr, en, it), visuels envoyés, catégorie et politique de confidentialité enregistrées ; formulaires annonces, identifiant publicitaire, gouvernement, finance, santé et sécurité des données enregistrés | — (statut de commerçant déclaré par toi) |
 | 5 | Google Cloud (vérification des achats) | ✅ fait le 2026-12-11 : clé sur le serveur, notification de test reçue | — |
 | 6 | AdMob (app, 4 blocs, consentement) | ✅ fait le 2026-12-11 (identifiants dans la tâche, copiés dans `env/prod.json`) | — |
 | 7 | Connexion avec Google | ⏸️ plus tard, facultatif | — |
@@ -39,12 +39,12 @@
 
 ### Ordre de la suite
 
-1. **Claude** : ajouter les testeurs de licence dans la Play Console (comptes Gmail qui
-   achètent sans être débités).
+1. ✅ Testeur de licence ajouté le 2026-12-11 : `djouakalionel4@gmail.com`, liste « Keyzavia -
+   testeurs de licence » (Play Console › Gestisci account › Test licenza, valable pour toutes
+   les apps du compte). Achète avec ce compte sur le téléphone pour ne pas être débité.
 2. **Ensemble** : essais d'achat en test interne sur ton téléphone (un thème, Keyzavia Plus,
    « Supprimer les publicités »).
-3. **Toi** : statut de commerçant dans la Play Console.
-4. **Ensemble** : test fermé (compte personnel : 12 testeurs pendant 14 jours), puis la
+3. **Ensemble** : test fermé (compte personnel : 12 testeurs pendant 14 jours), puis la
    production.
 
 ---

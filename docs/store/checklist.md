@@ -52,7 +52,7 @@
 - [x] Compte Google Play Console : il existe déjà (tes autres apps) — **tâche 4**. C'est le
       compte **Kelenix Tech**, de type **personnel** : la Play Console demande le test fermé de
       l'étape 8 avant la production.
-- [ ] Déclarer le statut de **commerçant** (règlement européen sur les services numériques) :
+- [x] Déclarer le statut de **commerçant** (règlement européen sur les services numériques) :
       Keyzavia gagne de l'argent (publicités, achats), donc les coordonnées vérifiées du compte
       (adresse, téléphone, e-mail) seront affichées aux utilisateurs de l'Union européenne.
 - [ ] Créer le profil de paiement (compte marchand), nécessaire pour vendre des produits
@@ -105,7 +105,7 @@
 - [x] Application gouvernementale, fonctionnalités financières, santé : **Non** —
       `classification.md` § 8. Enregistré le 2026-12-11. Pas de déclaration « actualités »
       dans la liste de cette application.
-- [ ] Statut de commerçant et conditions d'utilisation (déclaration demandée par Google) :
+- [x] Statut de commerçant et conditions d'utilisation (déclaration demandée par Google) :
       à faire par l'utilisateur.
 
 ## Étape 5 — Compiler et envoyer le premier `.aab` en test interne
@@ -135,7 +135,7 @@
 
 ## Étape 6 — Produits intégrés et abonnement
 
-- [ ] Paramètres › Test des licences : ajouter les comptes Gmail des testeurs, pour acheter sans
+- [x] Paramètres › Test des licences : ajouter les comptes Gmail des testeurs, pour acheter sans
       être débité.
 - [x] Monétiser › Produits intégrés : créer chaque produit avec **exactement** l'identifiant
       affiché dans l'onglet Vente du back-office (`kz_remove_ads`, `kz_theme_…`, `kz_pack_…`,
